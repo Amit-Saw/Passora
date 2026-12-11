@@ -1,16 +1,93 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
+import { Dialog } from "../../components/ui/Dialog";
+import { FormField } from "../../components/ui/FormField";
+import { Input } from "../../components/ui/Input";
+import { ApiError } from "../../lib/api-client";
 import { formatCurrency, formatEventDate } from "../../lib/formatters";
-import { listAdminEvents } from "../events/events-api";
+import {
+  addSeats,
+  archiveEvent,
+  listAdminEvents,
+  type EventRecord,
+} from "../events/events-api";
 
 export function AdminEventsPage() {
+  const queryClient = useQueryClient();
+  const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
+  const [dialogMode, setDialogMode] = useState<"ADD_SEATS" | "DELETE" | null>(
+    null,
+  );
+  const [additionalSeats, setAdditionalSeats] = useState("");
+  const [operationError, setOperationError] = useState<string | null>(null);
   const query = useQuery({
     queryKey: ["admin-events"],
     queryFn: listAdminEvents,
   });
+
+  const addSeatsMutation = useMutation({
+    mutationFn: ({ eventId, seats }: { eventId: string; seats: number }) =>
+      addSeats(eventId, seats),
+    onSuccess: async () => {
+      setDialogMode(null);
+      setSelectedEvent(null);
+      setAdditionalSeats("");
+      setOperationError(null);
+      await queryClient.invalidateQueries({ queryKey: ["admin-events"] });
+    },
+    onError(error) {
+      setOperationError(
+        error instanceof ApiError
+          ? error.message
+          : "Unable to add seats. Try again.",
+      );
+    },
+  });
+
+  const archiveMutation = useMutation({
+    mutationFn: archiveEvent,
+    onSuccess: async () => {
+      setDialogMode(null);
+      setSelectedEvent(null);
+      setOperationError(null);
+      await queryClient.invalidateQueries({ queryKey: ["admin-events"] });
+    },
+    onError(error) {
+      setOperationError(
+        error instanceof ApiError
+          ? error.message
+          : "Unable to delete this event. Try again.",
+      );
+    },
+  });
+
+  function openDialog(event: EventRecord, mode: "ADD_SEATS" | "DELETE") {
+    setSelectedEvent(event);
+    setDialogMode(mode);
+    setAdditionalSeats("");
+    setOperationError(null);
+  }
+
+  function closeDialog() {
+    if (addSeatsMutation.isPending || archiveMutation.isPending) {
+      return;
+    }
+    setDialogMode(null);
+    setSelectedEvent(null);
+    setAdditionalSeats("");
+    setOperationError(null);
+  }
+
+  const seats = Number(additionalSeats);
+  const seatsInvalid =
+    additionalSeats === "" ||
+    !Number.isInteger(seats) ||
+    seats <= 0 ||
+    seats > 1_000_000;
 
   return (
     <Container>
@@ -86,12 +163,28 @@ export function AdminEventsPage() {
                       {event.available_seats} available
                     </td>
                     <td className="px-5 py-4">
-                      <Link
-                        to={`/admin/events/${event.id}/edit`}
-                        className="font-semibold text-primary"
-                      >
-                        Edit
-                      </Link>
+                      <div className="flex flex-wrap gap-3">
+                        <Link
+                          to={`/admin/events/${event.id}/edit`}
+                          className="font-semibold text-primary"
+                        >
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          className="font-semibold text-primary"
+                          onClick={() => openDialog(event, "ADD_SEATS")}
+                        >
+                          Add Seats
+                        </button>
+                        <button
+                          type="button"
+                          className="font-semibold text-danger"
+                          onClick={() => openDialog(event, "DELETE")}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -100,6 +193,117 @@ export function AdminEventsPage() {
           </div>
         ) : null}
       </div>
+
+      {selectedEvent && dialogMode === "ADD_SEATS" ? (
+        <Dialog
+          title="Add seats"
+          description={`Increase inventory for ${selectedEvent.name}.`}
+          onClose={closeDialog}
+        >
+          <dl className="grid grid-cols-2 gap-3 rounded-lg bg-muted p-4 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Current capacity</dt>
+              <dd className="mt-1 font-semibold">
+                {selectedEvent.total_capacity}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Current available</dt>
+              <dd className="mt-1 font-semibold">
+                {selectedEvent.available_seats}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Projected capacity</dt>
+              <dd className="mt-1 font-semibold">
+                {selectedEvent.total_capacity + (seatsInvalid ? 0 : seats)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Projected available</dt>
+              <dd className="mt-1 font-semibold">
+                {selectedEvent.available_seats + (seatsInvalid ? 0 : seats)}
+              </dd>
+            </div>
+          </dl>
+          <div className="mt-5">
+            <FormField
+              label="Additional seats"
+              htmlFor="additional-seats"
+              error={
+                additionalSeats !== "" && seatsInvalid
+                  ? "Additional seats must be a positive integer."
+                  : undefined
+              }
+            >
+              <Input
+                id="additional-seats"
+                type="number"
+                min="1"
+                max="1000000"
+                value={additionalSeats}
+                onChange={(event) => setAdditionalSeats(event.target.value)}
+              />
+            </FormField>
+          </div>
+          {operationError ? (
+            <p className="mt-4 text-sm text-danger" role="alert">
+              {operationError}
+            </p>
+          ) : null}
+          <div className="mt-6 flex justify-end gap-3">
+            <Button type="button" variant="ghost" onClick={closeDialog}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={seatsInvalid || addSeatsMutation.isPending}
+              onClick={() =>
+                addSeatsMutation.mutate({
+                  eventId: selectedEvent.id,
+                  seats,
+                })
+              }
+            >
+              {addSeatsMutation.isPending ? "Adding…" : "Add Seats"}
+            </Button>
+          </div>
+        </Dialog>
+      ) : null}
+
+      {selectedEvent && dialogMode === "DELETE" ? (
+        <Dialog
+          title="Delete event"
+          description="The event will be removed from normal discovery. Historical booking records are preserved."
+          onClose={closeDialog}
+        >
+          <div className="rounded-lg bg-muted p-4">
+            <p className="font-semibold">{selectedEvent.name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {selectedEvent.event_code}
+            </p>
+          </div>
+          {operationError ? (
+            <p className="mt-4 text-sm text-danger" role="alert">
+              {operationError}
+            </p>
+          ) : null}
+          <div className="mt-6 flex justify-end gap-3">
+            <Button type="button" variant="ghost" onClick={closeDialog}>
+              Keep Event
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="border-danger text-danger hover:bg-danger-subtle"
+              disabled={archiveMutation.isPending}
+              onClick={() => archiveMutation.mutate(selectedEvent.id)}
+            >
+              {archiveMutation.isPending ? "Deleting…" : "Delete Event"}
+            </Button>
+          </div>
+        </Dialog>
+      ) : null}
     </Container>
   );
 }
