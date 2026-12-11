@@ -114,6 +114,8 @@ describe("authentication interface", () => {
     expect(
       await screen.findByText(/invalid email or password/i),
     ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/login");
+    expect(window.location.search).toBe("");
   });
 
   it("shows server validation details beside the affected login field", async () => {
