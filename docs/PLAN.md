@@ -1949,6 +1949,47 @@ Acceptance:
 
 Prioritize QA-002 ahead of cosmetic enhancements when time is limited.
 
+## 14A. UI/UX Redesign Workstreams [P1]
+
+Source: `docs/PASSORA_UI_UX_DESIGN_GALLERY.md` (authoritative specification,
+v2.0). Branch: `feature/ux-redesign`. This is a frontend presentation
+enhancement: backend contracts, the demo catalogue, permissions, bookings and
+inventory behaviour are unchanged.
+
+| Task | Scope | Status |
+|---|---|---|
+| UX-001 | Theme foundation and semantic tokens | DONE |
+| UX-002 | Navigation and application shell | DONE |
+| UX-003 | Landing page and Canvas 2D atmosphere | DONE |
+| UX-004 | Discovery layout and premium event cards | DONE |
+| UX-005 | Event details and booking presentation | DONE |
+| UX-006 | Authentication and My Bookings | DONE |
+| UX-007 | Administrator workspace | DONE |
+| UX-008 | Complete visual regression audit | REVIEW |
+
+Verification (2026-12-12): 76 frontend tests pass (13 new behavioral tests for
+theme preference/persistence/system updates, the mobile drawer focus contract,
+and Canvas particle/reduced-motion behavior); ESLint, TypeScript and the
+production build pass; frontend statement coverage is 90.6%.
+
+Browser audit at 320/375/481/768/1024/1440/1920px found no page-level horizontal
+overflow across public pages, customer discovery/details/bookings, or admin
+management/create/edit, in both light and dark themes and for both roles.
+Contrast checks: all text pairs meet 4.5:1 (lowest 4.79 for P1 demo metadata),
+focus rings measure 6.75:1 (light) and 7.26:1 (dark), and input borders were
+strengthened to meet the 3:1 UI threshold. With `prefers-reduced-motion:
+reduce`, the Canvas remains undrawn (default 300×150) and the CSS gradient is
+the visible fallback. Decorative border/surface separators remain intentionally
+subtle (1.27:1 light, 1.44:1 dark); interactive boundaries use stronger tokens.
+
+Screenshots in `docs/screenshots/` were recaptured from the redesign in dark
+theme, with one light-theme discovery capture.
+
+Retained limitations: no screen-reader session has been run; the Playwright E2E
+suite (QA-002) is still P1; visual review was performed through emulated
+viewports. UX-008 and the branch remain unmerged pending human approval; no
+deployment occurred.
+
 ## 15. Phase 10 — Infrastructure and Deployment
 
 ### OPS-001 — Full-Stack Containers and CI
@@ -2420,6 +2461,14 @@ Include only relevant document references in each actual task prompt.
 | UI-005 | P0 | DONE |
 | UI-006 | P0 | DONE |
 | UI-007 | P0 | DONE |
+| UX-001 | P1 | DONE |
+| UX-002 | P1 | DONE |
+| UX-003 | P1 | DONE |
+| UX-004 | P1 | DONE |
+| UX-005 | P1 | DONE |
+| UX-006 | P1 | DONE |
+| UX-007 | P1 | DONE |
+| UX-008 | P1 | REVIEW |
 
 ### Verification, Enhancements, and Release
 
@@ -2441,8 +2490,8 @@ Include only relevant document references in each actual task prompt.
 | Category | Total | Completed |
 |---|---:|---:|
 | P0 tasks | 32 | 23 |
-| P1 tasks | 8 | 1 |
-| Planned implementation tasks | 40 | 24 |
+| P1 tasks | 16 | 9 |
+| Planned implementation tasks | 48 | 32 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
