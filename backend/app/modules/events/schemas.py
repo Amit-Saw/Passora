@@ -21,6 +21,11 @@ class EventMetadataRequest(BaseModel):
     starts_at: AwareDatetime
     ticket_price: Decimal
 
+    @field_validator("event_code", mode="before")
+    @classmethod
+    def trim_event_code_before_length(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("event_code", "name", "venue")
     @classmethod
     def require_non_blank_text(cls, value: str) -> str:
