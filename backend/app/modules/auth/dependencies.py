@@ -1,0 +1,50 @@
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings
+from app.core.dependencies import get_app_settings, get_db_session
+from app.modules.auth.exceptions import AuthenticationRequired, InvalidToken
+from app.modules.auth.models import UserRole
+from app.modules.auth.repository import UserRepository
+from app.modules.auth.tokens import decode_access_token
+
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+@dataclass(frozen=True)
+class Principal:
+    """Immutable identity resolved for the current request."""
+
+    id: UUID
+    name: str
+    email: str
+    role: UserRole
+    created_at: datetime
+
+
+def get_current_principal(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> Principal:
+    """Resolve the authenticated account and its current role from persistence."""
+    if credentials is None:
+        raise AuthenticationRequired
+
+    claims = decode_access_token(credentials.credentials, settings)
+    user = UserRepository(session).get_by_id(UUID(str(claims["sub"])))
+    if user is None:
+        raise InvalidToken
+    return Principal(
+        id=user.id,
+        name=user.name,
+        email=user.email,
+        role=UserRole(user.role),
+        created_at=user.created_at,
+    )

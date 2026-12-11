@@ -9,11 +9,16 @@ from app.api import api_router
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine_from_settings, create_session_factory
 from app.core.error_handlers import (
+    authentication_error_handler,
     email_already_exists_handler,
     invalid_credentials_handler,
     validation_exception_handler,
 )
-from app.modules.auth.exceptions import EmailAlreadyExists, InvalidCredentials
+from app.modules.auth.exceptions import (
+    AuthenticationError,
+    EmailAlreadyExists,
+    InvalidCredentials,
+)
 
 
 @asynccontextmanager
@@ -43,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
     application.add_exception_handler(EmailAlreadyExists, email_already_exists_handler)
     application.add_exception_handler(InvalidCredentials, invalid_credentials_handler)
+    application.add_exception_handler(AuthenticationError, authentication_error_handler)
     application.include_router(api_router)
     return application
 

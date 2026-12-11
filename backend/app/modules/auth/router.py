@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.dependencies import get_app_settings, get_db_session
+from app.modules.auth.dependencies import Principal, get_current_principal
 from app.modules.auth.models import User
 from app.modules.auth.schemas import (
     LoginRequest,
@@ -45,4 +46,17 @@ def login(
         access_token=create_access_token(user.id, settings),
         expires_in=settings.access_token_expire_minutes * 60,
         user=UserResponse.model_validate(user),
+    )
+
+
+@router.get("/me", response_model=UserResponse)
+def current_user(
+    principal: Annotated[Principal, Depends(get_current_principal)],
+) -> UserResponse:
+    return UserResponse(
+        id=principal.id,
+        name=principal.name,
+        email=principal.email,
+        role=principal.role,
+        created_at=principal.created_at,
     )

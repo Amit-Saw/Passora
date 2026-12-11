@@ -2,6 +2,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.requests import Request
 
+from app.modules.auth.exceptions import AuthenticationError
+
 
 async def validation_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """Normalize FastAPI request validation errors into the standard error contract."""
@@ -37,6 +39,17 @@ async def email_already_exists_handler(request: Request, exc: Exception) -> JSON
                 "message": "An account with this email already exists.",
             }
         },
+    )
+
+
+async def authentication_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 401 for missing, invalid, or expired authentication."""
+    if not isinstance(exc, AuthenticationError):
+        raise exc
+    return JSONResponse(
+        status_code=401,
+        content={"error": {"code": exc.code, "message": exc.message}},
+        headers={"WWW-Authenticate": "Bearer"},
     )
 
 
