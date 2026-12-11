@@ -207,3 +207,37 @@ def test_failed_booking_during_seat_addition_rolls_back_before_competitor_commit
             future.result(timeout=20)
 
     assert verify_event(test_engine, event.id)[:3] == (3, 3, 0)
+
+
+@pytest.mark.parametrize("operation", ["add", "reduce", "archive"])
+def test_administrative_lock_refreshes_event_after_competing_booking(
+    test_engine: Engine,
+    create_event_record: Callable[..., Event],
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    operation: str,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(total_capacity=2, available_seats=2)
+    with Session(test_engine, expire_on_commit=False) as admin_session:
+        initially_read = admin_session.get(Event, event.id)
+        assert initially_read is not None
+        assert initially_read.available_seats == 2
+        with Session(test_engine) as booking_session:
+            BookingService(booking_session).create(
+                event.id, BookingCreateRequest(tickets=1), user_id
+            )
+        service = EventService(admin_session)
+        if operation == "add":
+            service.add_seats(event.id, 1)
+            assert verify_event(test_engine, event.id)[:3] == (3, 2, 1)
+        elif operation == "reduce":
+            with pytest.raises(CapacityBelowAllocatedSeats):
+                service.update(event.id, update_request(event, total_capacity=0))
+            admin_session.rollback()
+            assert verify_event(test_engine, event.id)[:3] == (2, 1, 1)
+        else:
+            with pytest.raises(EventHasConfirmedBookings):
+                service.archive(event.id)
+            admin_session.rollback()
+            assert verify_event(test_engine, event.id)[4] is None
