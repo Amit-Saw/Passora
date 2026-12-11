@@ -25,6 +25,25 @@ class AuthenticationService:
         return verify_credentials(user, password)
 
 
+class AdminProvisioningService:
+    """Provision administrator accounts through a trusted CLI operation."""
+
+    def __init__(self, session: Session) -> None:
+        self._session = session
+        self._users = UserRepository(session)
+
+    def provision(self, *, name: str, email: str, password: str) -> User:
+        user = User(
+            name=name.strip(),
+            email=normalize_email(email),
+            password_hash=hash_password(password),
+            role=UserRole.ADMIN.value,
+        )
+        self._users.add(user)
+        self._session.commit()
+        return user
+
+
 class RegistrationService:
     """Register new customer accounts."""
 

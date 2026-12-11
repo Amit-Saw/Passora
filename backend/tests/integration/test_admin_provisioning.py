@@ -29,9 +29,11 @@ def test_cli_provisions_admin(
 
     assert exit_code == 0
     with test_engine.connect() as connection:
-        row = connection.execute(
-            text("SELECT name, email, role, password_hash FROM users")
-        ).mappings().one()
+        row = (
+            connection.execute(text("SELECT name, email, role, password_hash FROM users"))
+            .mappings()
+            .one()
+        )
     assert row["name"] == "Amit"
     assert row["email"] == "admin@example.com"
     assert row["role"] == "ADMIN"
