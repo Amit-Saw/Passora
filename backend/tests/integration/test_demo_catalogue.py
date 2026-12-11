@@ -19,6 +19,17 @@ pytestmark = pytest.mark.integration
 CATALOGUE = Path(__file__).resolve().parents[2] / "seed" / "demo-events.json"
 
 
+@pytest.fixture
+def development_seed_settings(integration_settings: Settings) -> Settings:
+    """Exercise the dev guard while writes use only the injected disposable test session."""
+    return integration_settings.model_copy(
+        update={
+            "app_env": "development",
+            "database_url": "postgresql+psycopg://passora_dev:unused@localhost:5432/passora",
+        }
+    )
+
+
 def test_catalogue_has_exactly_sixty_valid_original_records() -> None:
     catalogue = DemoCatalogue.model_validate(json.loads(CATALOGUE.read_text(encoding="utf-8")))
     assert catalogue.demo_only is True
@@ -57,7 +68,7 @@ def test_corrected_demo_images_match_their_events_without_branded_football() -> 
 
 
 def test_seed_is_opt_in_idempotent_and_never_modifies_existing_events(
-    test_engine: Engine, clean_events: None, integration_settings: Settings
+    test_engine: Engine, clean_events: None, development_seed_settings: Settings
 ) -> None:
     with test_engine.begin() as connection:
         connection.execute(
@@ -70,8 +81,8 @@ def test_seed_is_opt_in_idempotent_and_never_modifies_existing_events(
             {"starts_at": datetime.now(UTC) + timedelta(days=45)},
         )
     with Session(test_engine) as session:
-        assert seed_demo_events(session, integration_settings, CATALOGUE) == 59
-        assert seed_demo_events(session, integration_settings, CATALOGUE) == 0
+        assert seed_demo_events(session, development_seed_settings, CATALOGUE) == 59
+        assert seed_demo_events(session, development_seed_settings, CATALOGUE) == 0
     with test_engine.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM events")) == 60
         assert connection.execute(
@@ -97,26 +108,32 @@ def test_seed_is_opt_in_idempotent_and_never_modifies_existing_events(
 
 
 def test_seed_rejects_test_and_production_settings(
-    test_engine: Engine, clean_events: None, integration_settings: Settings
+    test_engine: Engine,
+    clean_events: None,
+    integration_settings: Settings,
+    development_seed_settings: Settings,
 ) -> None:
+    assert development_seed_settings.test_database_url == integration_settings.test_database_url
     with Session(test_engine) as session:
         for app_env in ("test", "production"):
             with pytest.raises(ValueError, match="development"):
                 seed_demo_events(
-                    session, integration_settings.model_copy(update={"app_env": app_env}), CATALOGUE
+                    session,
+                    development_seed_settings.model_copy(update={"app_env": app_env}),
+                    CATALOGUE,
                 )
         with pytest.raises(ValueError, match="test database"):
             seed_demo_events(
                 session,
-                integration_settings.model_copy(
-                    update={"database_url": integration_settings.test_database_url}
+                development_seed_settings.model_copy(
+                    update={"database_url": development_seed_settings.test_database_url}
                 ),
                 CATALOGUE,
             )
         with pytest.raises(ValueError, match="local development"):
             seed_demo_events(
                 session,
-                integration_settings.model_copy(
+                development_seed_settings.model_copy(
                     update={
                         "database_url": ("postgresql+psycopg://production@remote.example/passora")
                     }
@@ -130,7 +147,7 @@ def test_seed_does_not_change_confirmed_bookings_or_allocated_seats(
     user_headers: dict[str, str],
     create_event_record: Callable[..., Event],
     test_engine: Engine,
-    integration_settings: Settings,
+    development_seed_settings: Settings,
 ) -> None:
     event: Event = create_event_record(event_code="DEMO-MUS-001")
     booking = auth_client.post(
@@ -138,7 +155,7 @@ def test_seed_does_not_change_confirmed_bookings_or_allocated_seats(
     )
     assert booking.status_code == 201
     with Session(test_engine) as session:
-        assert seed_demo_events(session, integration_settings, CATALOGUE) == 59
+        assert seed_demo_events(session, development_seed_settings, CATALOGUE) == 59
     with test_engine.connect() as connection:
         assert connection.execute(
             text("SELECT total_capacity, available_seats FROM events WHERE id = :id"),
@@ -153,14 +170,14 @@ def test_seed_does_not_change_confirmed_bookings_or_allocated_seats(
 
 
 def test_invalid_or_expired_catalogue_is_rejected_before_writes(
-    test_engine: Engine, clean_events: None, integration_settings: Settings, tmp_path: Path
+    test_engine: Engine, clean_events: None, development_seed_settings: Settings, tmp_path: Path
 ) -> None:
     data = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     data["events"][0]["starts_at"] = "2020-01-01T00:00:00+05:30"
     expired = tmp_path / "expired.json"
     expired.write_text(json.dumps(data), encoding="utf-8")
     with Session(test_engine) as session, pytest.raises(ValueError, match="past"):
-        seed_demo_events(session, integration_settings, expired)
+        seed_demo_events(session, development_seed_settings, expired)
     with test_engine.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM events")) == 0
     data["events"][0]["image_url"] = "https://example.invalid/picture.jpg"
