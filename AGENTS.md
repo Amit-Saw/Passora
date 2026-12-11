@@ -166,16 +166,23 @@ Endpoint completion and main-branch integration must satisfy the protection gate
 
 When a task includes explicit commit authorization, routine RED, GREEN, and REFACTOR commits may proceed without separate approval. Otherwise, request approval before committing.
 
-Every AI-assisted commit must include accurate co-author attribution, including assistance with tests, documentation, debugging, and configuration.
+Every AI-assisted commit must include accurate co-author attribution using the actual AI tool and a verified, provider-controlled email address.
+
+- Keep Amit-Saw as the Git author.
+- Never use AI@users.noreply.github.com.
+- Never attribute contributions to an unrelated GitHub account.
+- For Codex: `Co-authored-by: Codex <noreply@openai.com>`
+- For OpenCode: `Co-authored-by: OpenCode <noreply@opencode.ai>`
+- If no verified provider-controlled identity exists for a contributing tool, omit its trailer, record the tool/model and limitation in prompts/INDEX.md, and request direction. Do not invent an address.
 
 Example commit message with two blank lines before the trailer:
 
     feat(auth): implement user registration
 
 
-    Co-authored-by: OpenCode <AI@users.noreply.github.com>
+    Co-authored-by: OpenCode <noreply@opencode.ai>
 
-Attribute other contributing AI tools where applicable.
+Attribute other contributing AI tools only when a verified provider-controlled identity is available.
 
 Follow ENGINEERING.md for detailed Git procedures.
 

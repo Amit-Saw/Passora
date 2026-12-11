@@ -1048,10 +1048,11 @@ Example:
 feat(booking): implement atomic ticket reservation
 
 
-Co-authored-by: OpenCode <AI@users.noreply.github.com>
+Co-authored-by: OpenCode <noreply@opencode.ai>
 ```
 
-The attribution identifies the actual contributing tool.
+The attribution identifies the actual contributing tool with a verified,
+provider-controlled email.
 
 ### Conversation Records
 

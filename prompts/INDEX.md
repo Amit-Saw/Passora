@@ -346,7 +346,7 @@ AI-assisted commits must contain the appropriate co-author trailers.
 
 Example:
 
-    Co-authored-by: OpenCode <AI@users.noreply.github.com>
+    Co-authored-by: OpenCode <noreply@opencode.ai>
 
 Follow the complete attribution format defined in docs/ENGINEERING.md.
 

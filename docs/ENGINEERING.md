@@ -433,7 +433,7 @@ Generated test reports are handled according to TESTING.md.
 
 ## 9. AI Co-Author Attribution
 
-Every commit containing AI-assisted work must include accurate co-author attribution.
+Every commit containing AI-assisted work must include accurate co-author attribution using the actual AI tool and a verified, provider-controlled email address.
 
 This applies to:
 
@@ -446,20 +446,31 @@ This applies to:
 - Configuration.
 - CI/CD workflows.
 
-Use the actual contributing AI tool name.
+Git author and co-author rules:
 
-For OpenCode:
+- Keep Amit-Saw as the Git author.
+- AI tools appear only as co-authors.
+- Never use AI@users.noreply.github.com.
+- Never attribute contributions to an unrelated GitHub account.
 
-    Co-authored-by: OpenCode <AI@users.noreply.github.com>
+Verified co-author identities:
+
+| AI tool | Co-author trailer |
+|---|---|
+| Codex | `Co-authored-by: Codex <noreply@openai.com>` |
+| OpenCode | `Co-authored-by: OpenCode <noreply@opencode.ai>` |
 
 Record the actual model in prompts/INDEX.md. Do not attribute OpenCode assistance to
 Codex. Attribute Codex only if it actually contributes in a separate recorded session.
 
-For ChatGPT:
+ChatGPT has no approved verified co-author identity. If it materially contributes,
+omit its trailer, record the limitation in prompts/INDEX.md, and request direction.
 
-    Co-authored-by: ChatGPT <AI@users.noreply.github.com>
+If any contributing tool has no verified provider-controlled identity, omit its
+trailer, record the tool/model and limitation in prompts/INDEX.md, and request
+direction. Do not invent an address or reuse another tool's identity.
 
-When multiple AI tools materially contribute, include the applicable trailers.
+When multiple AI tools materially contribute, include only their verified trailers.
 
 ### Commit Message Format
 
@@ -470,7 +481,7 @@ Illustrative commit message:
     feat(booking): implement atomic ticket reservation
 
 
-    Co-authored-by: OpenCode <AI@users.noreply.github.com>
+    Co-authored-by: OpenCode <noreply@opencode.ai>
 
 A commit body may be included when useful:
 
@@ -480,7 +491,7 @@ A commit body may be included when useful:
     within one service-owned transaction.
 
 
-    Co-authored-by: OpenCode <AI@users.noreply.github.com>
+    Co-authored-by: OpenCode <noreply@opencode.ai>
 
 Use a commit-message file or editor when necessary to preserve the required formatting.
 
@@ -494,9 +505,10 @@ The temporary message file must not be committed.
 
 Inspect the resulting commit:
 
-    git log -1 --format=%B
+    git log -1 --format='%an <%ae>%n%B'
 
-Review historical attribution before release.
+Review historical attribution before release. Reject commits that use
+AI@users.noreply.github.com, unverified addresses, or an unrelated GitHub account.
 
 A local commit-message helper may be introduced to reduce accidental omissions.
 
