@@ -15,12 +15,12 @@ export function EventImage({ event, banner = false }: EventImageProps) {
   const safeUrl = /^https:\/\/images\.pexels\.com\/photos\//.test(url);
 
   return (
-    <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-primary-subtle text-primary">
+    <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-gradient-to-br from-primary-subtle to-muted text-primary">
       {safeUrl && !failed ? (
         <img
           src={url}
           alt={event.image_alt || `Illustrative photo for ${event.name}`}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           loading="lazy"
           onError={() => setFailed(true)}
         />
