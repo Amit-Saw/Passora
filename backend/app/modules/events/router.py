@@ -15,6 +15,7 @@ from app.modules.events.schemas import EventCreateRequest, EventResponse
 from app.modules.events.service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
+admin_router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 @router.get("", response_model=list[EventResponse])
@@ -23,6 +24,14 @@ def list_upcoming_events(
     _: Annotated[Principal, Depends(get_current_principal)],
 ) -> list[Event]:
     return EventService(session).list_upcoming()
+
+
+@admin_router.get("/events", response_model=list[EventResponse])
+def list_events_for_admin(
+    session: Annotated[Session, Depends(get_db_session)],
+    _: Annotated[Principal, Depends(require_admin)],
+) -> list[Event]:
+    return EventService(session).list_for_admin()
 
 
 @router.get("/{event_id}", response_model=EventResponse)

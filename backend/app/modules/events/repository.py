@@ -33,3 +33,12 @@ class EventRepository:
                 .order_by(Event.starts_at.asc(), Event.id.asc())
             ).all()
         )
+
+    def list_all_active(self) -> list[Event]:
+        return list(
+            self._session.scalars(
+                select(Event)
+                .where(Event.deleted_at.is_(None))
+                .order_by(Event.starts_at.asc(), Event.id.asc())
+            ).all()
+        )

@@ -38,6 +38,9 @@ class EventService:
     def list_upcoming(self, *, now: datetime | None = None) -> list[Event]:
         return self._events.list_upcoming(now or utc_now())
 
+    def list_for_admin(self) -> list[Event]:
+        return self._events.list_all_active()
+
     def get_event(self, event_id: UUID) -> Event:
         event = self._events.get_active_by_id(event_id)
         if event is None:

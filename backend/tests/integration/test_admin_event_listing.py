@@ -71,9 +71,7 @@ def test_admin_listing_rejects_missing_or_invalid_authentication(
     assert missing.status_code == 401
     assert missing.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
 
-    invalid = auth_client.get(
-        "/api/admin/events", headers={"Authorization": "Bearer not-a-token"}
-    )
+    invalid = auth_client.get("/api/admin/events", headers={"Authorization": "Bearer not-a-token"})
     assert invalid.status_code == 401
     assert invalid.json()["error"]["code"] == "INVALID_TOKEN"
 
