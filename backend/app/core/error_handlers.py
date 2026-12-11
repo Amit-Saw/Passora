@@ -79,6 +79,45 @@ async def event_code_already_exists_handler(request: Request, exc: Exception) ->
     )
 
 
+async def event_has_confirmed_bookings_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 409 for operations blocked by confirmed bookings."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "EVENT_HAS_CONFIRMED_BOOKINGS",
+                "message": "The event has confirmed bookings.",
+            }
+        },
+    )
+
+
+async def capacity_below_allocated_seats_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 409 when capacity would invalidate allocations."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "CAPACITY_BELOW_ALLOCATED_SEATS",
+                "message": "Capacity cannot be reduced below allocated seats.",
+            }
+        },
+    )
+
+
+async def capacity_increase_not_allowed_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 when capacity is increased outside add-seats."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "CAPACITY_INCREASE_NOT_ALLOWED",
+                "message": "Capacity increases require the add-seats operation.",
+            }
+        },
+    )
+
+
 async def invalid_date_range_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 422 for inverted search date ranges."""
     return JSONResponse(

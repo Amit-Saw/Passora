@@ -10,6 +10,18 @@ class EventNotFound(Exception):
     """Raised when an event is unknown or archived."""
 
 
+class EventHasConfirmedBookings(Exception):
+    """Raised when an operation is prohibited while confirmed bookings exist."""
+
+
+class CapacityBelowAllocatedSeats(Exception):
+    """Raised when capacity would drop below already allocated seats."""
+
+
+class CapacityIncreaseNotAllowed(Exception):
+    """Raised when capacity is increased outside the add-seats operation."""
+
+
 class InvalidDateRange(Exception):
     """Raised when a search start-time lower bound exceeds its upper bound."""
 

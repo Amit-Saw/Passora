@@ -6,7 +6,10 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
 from app.modules.events.exceptions import (
+    CapacityBelowAllocatedSeats,
+    CapacityIncreaseNotAllowed,
     EventCodeAlreadyExists,
+    EventHasConfirmedBookings,
     EventNotFound,
     InvalidDateRange,
     InvalidEventStart,
@@ -67,7 +70,9 @@ class EventService:
     def list_for_admin(self) -> list[Event]:
         return self._events.list_all_active()
 
-    def update(self, event_id: UUID, payload: EventUpdateRequest) -> Event:
+    def update(
+        self, event_id: UUID, payload: EventUpdateRequest, *, now: datetime | None = None
+    ) -> Event:
         event = self._events.get_active_by_id_for_update(event_id)
         if event is None:
             raise EventNotFound(event_id)
@@ -77,15 +82,28 @@ class EventService:
         if existing is not None and existing.id != event.id:
             raise EventCodeAlreadyExists(event_code)
 
+        allocated_seats = event.total_capacity - event.available_seats
+        if payload.starts_at != event.starts_at:
+            if allocated_seats > 0:
+                raise EventHasConfirmedBookings(event_id)
+            validate_event_start(payload.starts_at, now or utc_now())
+
+        total_capacity = (
+            event.total_capacity if payload.total_capacity is None else payload.total_capacity
+        )
+        if total_capacity > event.total_capacity:
+            raise CapacityIncreaseNotAllowed(event_id)
+        if total_capacity < allocated_seats:
+            raise CapacityBelowAllocatedSeats(event_id)
+
         event.event_code = event_code
         event.name = payload.name
         event.venue = payload.venue
         event.category = payload.category.value
         event.starts_at = payload.starts_at
         event.ticket_price = payload.ticket_price
-        if payload.total_capacity is not None:
-            event.total_capacity = payload.total_capacity
-            event.available_seats = payload.total_capacity
+        event.total_capacity = total_capacity
+        event.available_seats = total_capacity - allocated_seats
         try:
             self._session.commit()
         except IntegrityError as error:
