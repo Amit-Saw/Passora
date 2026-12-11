@@ -23,9 +23,7 @@ def event_payload(**overrides: object) -> dict[str, object]:
     return payload
 
 
-def create_event(
-    client: TestClient, headers: dict[str, str], **overrides: object
-) -> Response:
+def create_event(client: TestClient, headers: dict[str, str], **overrides: object) -> Response:
     return client.post("/api/events", json=event_payload(**overrides), headers=headers)
 
 
@@ -60,9 +58,7 @@ def test_admin_creates_valid_event(
     }
 
     with test_engine.connect() as connection:
-        row = connection.execute(
-            text("SELECT total_capacity, available_seats FROM events")
-        ).one()
+        row = connection.execute(text("SELECT total_capacity, available_seats FROM events")).one()
     assert row == (100, 100)
 
 
