@@ -102,18 +102,17 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 4 checkpoint
-    Current task: Booking Checkpoint
-    Task status: REVIEW
-    Last completed task: BOOK-005
-    Backend status: Booking and cancellation workflows verified through APIs
+    Current phase: Phase 5 — Inventory and Concurrency
+    Current task: INV-002
+    Task status: TODO
+    Last completed task: INV-001
+    Backend status: Booking, cancellation, and administrative add-seats verified
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 209 backend tests passing
+    Test status: 227 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of the Booking Checkpoint; INV-001 requires
-      approval, and inventory-sensitive endpoint completion still needs
-      INV-001–INV-004
+    Next action: Begin INV-002; inventory-sensitive endpoint completion and
+      final booking approval still require INV-002–INV-004
 
 All subsequent implementation tasks remain TODO.
 
@@ -1053,6 +1052,9 @@ Before proceeding:
   until the Section 1 concurrency and administrative protection gates pass.
 - Human review is complete.
 
+Conditionally approved by the human on 2026-12-11 based on reported
+verification. Final booking approval remains gated by INV-003–INV-004.
+
 ## 10. Phase 5 — Inventory and Concurrency
 
 ### INV-001 — Administrative Inventory Management
@@ -1077,6 +1079,21 @@ Acceptance:
 - Seat addition increases capacity and availability equally.
 - Capacity reduction never invalidates confirmed bookings.
 - Archived events cannot receive additional seats.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE as an incremental milestone; the Section 1 event/capacity endpoint
+gate remains open through INV-002 and INV-004. CI run 48782491336 passed on
+`feature/inventory-gates`; no main integration is proposed yet.
+
+- Human approved the proposed 1,000,000-ticket maximum. The request boundary
+  and versioned database constraint enforce it.
+- ADMIN add-seats locks the active event, validates the resulting capacity,
+  increases capacity and availability together, and commits atomically.
+- Verified archived/unknown events, strict positive quantities, ADMIN access,
+  failed-commit rollback, direct-availability rejection, valid and invalid
+  reductions, and an actual confirmed-booking capacity boundary.
+- 227 backend tests pass; Ruff and mypy pass.
 
 ### INV-002 — Booking-Aware Event Restrictions
 
@@ -1943,7 +1960,7 @@ Include only relevant document references in each actual task prompt.
 | BOOK-003 | P0 | DONE |
 | BOOK-004 | P0 | DONE |
 | BOOK-005 | P0 | DONE |
-| INV-001 | P0 | TODO |
+| INV-001 | P0 | DONE |
 | INV-002 | P0 | TODO |
 | INV-003 | P0 | TODO |
 | INV-004 | P0 | TODO |
