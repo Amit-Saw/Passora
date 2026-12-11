@@ -108,10 +108,10 @@ A task must not be marked DONE merely because implementation code exists.
     Last completed task: UI-007 — Administrative Inventory and Archival
     Backend status: P0 approved and integrated into main
     Frontend status: UI-001–UI-007 implemented and verified
-    Database status: Demo metadata migration verified on test DB; development DB not seeded
+    Database status: Demo migration applied locally; 60 matching demo records already present
     Test status: 285 backend tests passing; 60 frontend tests passing
     Deployment status: Not deployed
-    Next action: Review corrective branch CI and remaining sports imagery before release
+    Next action: Verify main CI, then run the opt-in seed against local development only
 
 QA-001 and all subsequent implementation tasks remain TODO.
 
@@ -1602,14 +1602,14 @@ gate can be declared DONE.
 
 ### DEMO-001 — Fictional Demo Catalogue
 
-Status: REVIEW — implemented on `feature/demo-catalogue`; human imagery/
-licensing review remains pending; corrective branch CI passed.
+Status: REVIEW — integrated into `main` with human approval; main CI and
+explicit local seed verification remain pending.
 Source: `docs/passora-demo-events.json` and
 `docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` (user-provided, preserved).
 Add optional event metadata with an additive migration/API contract, explicit
 development-only non-overwriting seed, and safe customer/admin presentation.
 Verify dataset, image sources/CDN, backend and frontend regressions. No
-production seeding, deployment, or merge. Frontend Completion Gate remains REVIEW.
+production seeding or deployment. Frontend Completion Gate remains REVIEW.
 Migration: `8a4e61c0d2b7`. Local verification: 284 PostgreSQL-backed
 backend tests, 60 frontend tests, Ruff, mypy, TypeScript, ESLint, frontend
 build, and Alembic model drift check. 84/84 direct CDN image variants
@@ -1644,13 +1644,22 @@ URLs for each 1200px card and 1800px banner are recorded in
 `backend/seed/demo-events.json`; all six were requested and verified.
 The active catalogue has 60 `is_demo=true` events, 43 distinct photo sources,
 and 86 direct image variants. Original untracked inputs under `docs/` are
-unchanged. Other sports images still have apparent sport/event mismatches
-(e.g. cricket, badminton and volleyball listings depicting football), so
-public imagery review remains a separate blocker. No development seeding,
-merge or deployment.
+unchanged. At this checkpoint, some sports images depicted a different sport;
+the human later approved broad category-level matching and image reuse.
+No development seeding, merge or deployment had occurred at that checkpoint.
 Corrective code CI: [run 48853727910](https://github.com/Amit-Saw/Passora/actions/runs/48853727910)
 passed on `50bed16` (backend and frontend jobs). Documentation-only
 follow-up will receive its own CI verification after push.
+
+Integration approval, 2026-12-12: broad category-level matching and reuse of
+verified Pexels images are accepted; exact event/sport matching is not
+required. All 60 remain labeled fictional, with fallbacks and source links.
+Feature CI [48856256431](https://github.com/Amit-Saw/Passora/actions/runs/48856256431)
+passed. Approved merge commit `9227d63` is on local `main`. Read-only
+development preflight found migration `8a4e61c0d2b7` already applied and all
+60 matching demo records present with no bookings. The explicit seed command
+has not yet run in this execution; main CI must pass first. Public release
+still needs human review of third-party image rights; no deployment approved.
 
 ## 13. Phase 8 — Core Product Verification
 

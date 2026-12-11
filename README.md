@@ -582,10 +582,11 @@ misleading association, people/brands, and third-party rights; they do
 not themselves establish that every photo is suitable for a ticket listing.
 Human review of imagery and delivery terms remains required before public
 release. Do not deploy the demo imagery until that review is complete.
-Four demo entries now use visually reviewed neutral imagery for basketball,
-DJ sets and stage drama. Other sports listings still require a separate
-relevance review before public release; do not interpret illustrative stock
-photos as images of the fictional events.
+Four demo entries use visually reviewed neutral imagery for basketball,
+DJ sets and stage drama. Other listings use verified, licensed Pexels
+illustrations that broadly match their category, not necessarily their
+specific fictional event; reuse is intentional. Do not interpret illustrative
+stock photos as images of the fictional events.
 
 ## 9. Administrator Provisioning
 
