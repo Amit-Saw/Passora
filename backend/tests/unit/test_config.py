@@ -63,6 +63,16 @@ def test_rejects_placeholder_production_signing_secret(
         Settings(_env_file=None)
 
 
+def test_rejects_wildcard_production_cors_origins(
+    configured_environment: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", '["*"]')
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
 def test_rejects_non_psycopg_database_url(
     configured_environment: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
