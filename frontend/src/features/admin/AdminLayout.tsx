@@ -20,7 +20,7 @@ export function AdminLayout() {
         </p>
         <nav
           aria-label="Administration"
-          className="mt-4 flex gap-2 lg:flex-col"
+          className="mt-4 flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap"
         >
           <NavLink
             to="/admin/events"
