@@ -2,12 +2,43 @@ import logging
 
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 
 from app.modules.auth.exceptions import AuthenticationError
 
 logger = logging.getLogger(__name__)
+
+
+async def operational_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Classify retryable PostgreSQL failures without disclosing database details."""
+    if not isinstance(exc, OperationalError):
+        raise exc
+    sqlstate = getattr(exc.orig, "sqlstate", None)
+    if sqlstate in {"40P01", "55P03", "57014"}:
+        code, message, status_code = (
+            "TRANSACTION_CONFLICT",
+            "The operation is temporarily blocked; please retry.",
+            503,
+        )
+    elif exc.connection_invalidated or (sqlstate and sqlstate.startswith("08")):
+        code, message, status_code = (
+            "SERVICE_UNAVAILABLE",
+            "The service is temporarily unavailable.",
+            503,
+        )
+    else:
+        code, message, status_code = (
+            "INTERNAL_ERROR",
+            "An unexpected error occurred.",
+            500,
+        )
+    logger.error("Database operation failed with SQLSTATE %s", sqlstate or "unknown")
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": {"code": code, "message": message}},
+    )
 
 
 async def internal_error_handler(request: Request, exc: Exception) -> JSONResponse:

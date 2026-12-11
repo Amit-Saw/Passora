@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import api_router
@@ -31,6 +32,7 @@ from app.core.error_handlers import (
     invalid_date_range_handler,
     invalid_event_start_handler,
     invalid_price_range_handler,
+    operational_error_handler,
     validation_exception_handler,
 )
 from app.modules.auth.exceptions import (
@@ -86,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    application.add_exception_handler(OperationalError, operational_error_handler)
     application.add_exception_handler(Exception, internal_error_handler)
     application.add_exception_handler(EmailAlreadyExists, email_already_exists_handler)
     application.add_exception_handler(InvalidCredentials, invalid_credentials_handler)
