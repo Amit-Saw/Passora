@@ -1,0 +1,65 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from httpx import Response
+from sqlalchemy import Engine, text
+
+pytestmark = pytest.mark.integration
+
+
+def event_payload(**overrides: object) -> dict[str, object]:
+    payload: dict[str, object] = {
+        "event_code": "MUSIC-001",
+        "name": "Winter Music Festival",
+        "venue": "City Convention Centre",
+        "category": "CONCERT",
+        "starts_at": (datetime.now(UTC) + timedelta(days=30)).isoformat(),
+        "ticket_price": "499.99",
+        "available_seats": 100,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def create_event(
+    client: TestClient, headers: dict[str, str], **overrides: object
+) -> Response:
+    return client.post("/api/events", json=event_payload(**overrides), headers=headers)
+
+
+def count_events(engine: Engine) -> int:
+    with engine.connect() as connection:
+        return int(connection.execute(text("SELECT count(*) FROM events")).scalar_one())
+
+
+def test_past_or_current_start_time_is_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+) -> None:
+    response = create_event(
+        auth_client,
+        admin_headers,
+        starts_at=(datetime.now(UTC) - timedelta(minutes=1)).isoformat(),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_EVENT_START"
+    assert count_events(test_engine) == 0
+
+
+def test_timezone_naive_start_time_is_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+) -> None:
+    naive_start = (datetime.now() + timedelta(days=1)).isoformat()
+
+    response = create_event(auth_client, admin_headers, starts_at=naive_start)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert count_events(test_engine) == 0
