@@ -35,9 +35,7 @@ def test_concurrent_duplicate_event_creation_persists_at_most_one(
     barrier = threading.Barrier(2, timeout=10)
     original_get_by_code = EventRepository.get_by_code
 
-    def synchronized_get_by_code(
-        self: EventRepository, event_code: str
-    ) -> Event | None:
+    def synchronized_get_by_code(self: EventRepository, event_code: str) -> Event | None:
         result = original_get_by_code(self, event_code)
         barrier.wait()
         return result

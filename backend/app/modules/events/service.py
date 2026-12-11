@@ -1,9 +1,10 @@
 from datetime import datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
-from app.modules.events.exceptions import InvalidEventStart
+from app.modules.events.exceptions import EventCodeAlreadyExists, InvalidEventStart
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
 from app.modules.events.schemas import EventCreateRequest
@@ -31,8 +32,11 @@ class EventService:
 
     def create(self, payload: EventCreateRequest, *, now: datetime | None = None) -> Event:
         validate_event_start(payload.starts_at, now or utc_now())
+        event_code = normalize_event_code(payload.event_code)
+        if self._events.get_by_code(event_code) is not None:
+            raise EventCodeAlreadyExists(event_code)
         event = Event(
-            event_code=normalize_event_code(payload.event_code),
+            event_code=event_code,
             name=payload.name,
             venue=payload.venue,
             category=payload.category.value,
@@ -42,5 +46,11 @@ class EventService:
             available_seats=payload.available_seats,
         )
         self._events.add(event)
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            if "uq_events_event_code" in str(error.orig):
+                raise EventCodeAlreadyExists(event_code) from error
+            raise
         return event

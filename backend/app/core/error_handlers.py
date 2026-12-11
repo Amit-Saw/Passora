@@ -66,6 +66,19 @@ async def invalid_event_start_handler(request: Request, exc: Exception) -> JSONR
     )
 
 
+async def event_code_already_exists_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Translate duplicate normalized event codes into a conflict response."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "EVENT_CODE_ALREADY_EXISTS",
+                "message": "An event with this code already exists.",
+            }
+        },
+    )
+
+
 async def forbidden_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 403 when the current role is insufficient."""
     return JSONResponse(
