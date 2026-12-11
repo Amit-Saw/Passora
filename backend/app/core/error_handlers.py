@@ -53,6 +53,19 @@ async def authentication_error_handler(request: Request, exc: Exception) -> JSON
     )
 
 
+async def forbidden_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 403 when the current role is insufficient."""
+    return JSONResponse(
+        status_code=403,
+        content={
+            "error": {
+                "code": "FORBIDDEN",
+                "message": "Insufficient permissions.",
+            }
+        },
+    )
+
+
 async def invalid_credentials_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return the same generic authentication failure for all invalid logins."""
     return JSONResponse(

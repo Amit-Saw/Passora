@@ -27,9 +27,7 @@ def create_user(engine: Engine, email: str, role: UserRole) -> None:
 
 
 def login(client: TestClient, email: str) -> str:
-    response = client.post(
-        "/api/auth/login", json={"email": email, "password": PASSWORD}
-    )
+    response = client.post("/api/auth/login", json={"email": email, "password": PASSWORD})
     assert response.status_code == 200
     return response.json()["access_token"]
 
@@ -46,9 +44,7 @@ def test_user_cannot_access_admin_endpoint(auth_app: FastAPI, test_engine: Engin
 
     with TestClient(auth_app) as client:
         token = login(client, "user@example.com")
-        response = client.get(
-            "/api/admin/probe", headers={"Authorization": f"Bearer {token}"}
-        )
+        response = client.get("/api/admin/probe", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 403
     error = response.json()["error"]
@@ -62,9 +58,7 @@ def test_admin_can_access_admin_endpoint(auth_app: FastAPI, test_engine: Engine)
 
     with TestClient(auth_app) as client:
         token = login(client, "admin@example.com")
-        response = client.get(
-            "/api/admin/probe", headers={"Authorization": f"Bearer {token}"}
-        )
+        response = client.get("/api/admin/probe", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}

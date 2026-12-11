@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.core.dependencies import get_app_settings, get_db_session
 from app.modules.auth.exceptions import (
     AuthenticationRequired,
+    Forbidden,
     InvalidToken,
     TokenExpired,
 )
@@ -67,3 +68,12 @@ def get_current_principal(
         role=UserRole(user.role),
         created_at=user.created_at,
     )
+
+
+def require_admin(
+    principal: Annotated[Principal, Depends(get_current_principal)],
+) -> Principal:
+    """Allow only administrators to reach the protected operation."""
+    if principal.role != UserRole.ADMIN:
+        raise Forbidden
+    return principal
