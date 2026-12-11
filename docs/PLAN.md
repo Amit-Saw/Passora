@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: UI-005 — Personal Bookings and Cancellation
-    Task status: REVIEW
-    Last completed task: UI-004 — Event Details and Reservation
+    Current task: UI-006 — Event Management and Forms
+    Task status: TODO
+    Last completed task: UI-005 — Personal Bookings and Cancellation
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-005 implemented and verified
+    Frontend status: UI-001–UI-005 merged; UI-006 not started
     Database status: Users, events, bookings, and capacity migrations applied
     Test status: 278 backend tests passing; 45 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await UI-005 review before starting UI-006
+    Next action: Begin UI-006 with TDD after main integration
 
 UI-006 and all subsequent implementation tasks remain TODO.
 
@@ -1500,15 +1500,16 @@ Acceptance:
 - Eligible cancellations work.
 - Affected booking and event data refresh correctly.
 
-Status: REVIEW — implementation and verification completed 2026-12-11.
+Status: DONE — verified and approved 2026-12-11.
 Personal history now uses the real booking API, applies upcoming/past/cancelled
 classification, preserves historical prices, and provides accessible
 cancellation confirmation with cache refresh and failure-state preservation.
 
 Verification: 45 frontend tests pass, 93.55% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
-The UI-005 test-first history includes seven history/cancellation scenarios.
-Human review is pending before UI-006.
+CI run 48837576627 passed on `7356136`, with both frontend and backend jobs
+successful. The UI-005 test-first history includes seven history/cancellation
+scenarios. Human review is complete.
 
 ## 12. Phase 7 — Administrative Frontend
 
@@ -2177,7 +2178,7 @@ Include only relevant document references in each actual task prompt.
 | UI-002 | P0 | DONE |
 | UI-003 | P0 | DONE |
 | UI-004 | P0 | DONE |
-| UI-005 | P0 | REVIEW |
+| UI-005 | P0 | DONE |
 | UI-006 | P0 | TODO |
 | UI-007 | P0 | TODO |
 
