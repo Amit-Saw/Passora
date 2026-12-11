@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 3 — Event Management
     Current task: EVT-003
-    Task status: TODO
+    Task status: IN_PROGRESS
     Last completed task: EVT-002
-    Backend status: Event creation and validation verified
+    Backend status: Event creation and validation verified; retrieval in progress
     Frontend status: Not implemented
     Database status: Users and events migrations applied
     Test status: 98 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin EVT-003 (upcoming events, details, admin listing)
+    Next action: Complete EVT-003 Red-Green-Refactor cycles and verification
 
 All subsequent implementation tasks remain TODO.
 
@@ -1799,7 +1799,7 @@ Include only relevant document references in each actual task prompt.
 | AUTH-005 | P0 | DONE |
 | EVT-001 | P0 | DONE |
 | EVT-002 | P0 | DONE |
-| EVT-003 | P0 | TODO |
+| EVT-003 | P0 | IN_PROGRESS |
 | EVT-004 | P0 | TODO |
 | EVT-005 | P0 | TODO |
 | EVT-006 | P0 | TODO |

@@ -1,5 +1,9 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
+from typing import Any
+from uuid import uuid4
 
 import pytest
 from alembic import command
@@ -13,9 +17,11 @@ from app.core.config import Settings
 from app.main import create_app
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.security import hash_password
+from app.modules.events.models import Event
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 ADMIN_EMAIL = "admin@example.com"
+USER_EMAIL = "user@example.com"
 ADMIN_PASSWORD = "correct horse battery staple"
 
 
@@ -89,6 +95,48 @@ def auth_app(integration_settings: Settings, clean_users: None) -> Iterator[Fast
 def auth_client(auth_app: FastAPI) -> Iterator[TestClient]:
     with TestClient(auth_app) as client:
         yield client
+
+
+@pytest.fixture
+def user_headers(auth_client: TestClient) -> dict[str, str]:
+    """Register a customer account and return its bearer headers."""
+    registration = auth_client.post(
+        "/api/auth/register",
+        json={"name": "Amit", "email": USER_EMAIL, "password": ADMIN_PASSWORD},
+    )
+    assert registration.status_code == 201
+    response = auth_client.post(
+        "/api/auth/login", json={"email": USER_EMAIL, "password": ADMIN_PASSWORD}
+    )
+    assert response.status_code == 200
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+def create_event_record(
+    test_engine: Engine, clean_events: None
+) -> Callable[..., Event]:
+    """Persist an event directly so tests can control lifecycle and inventory."""
+
+    def _create(**overrides: Any) -> Event:
+        values: dict[str, Any] = {
+            "event_code": f"EVT-{uuid4().hex[:10].upper()}",
+            "name": "Winter Music Festival",
+            "venue": "City Convention Centre",
+            "category": "CONCERT",
+            "starts_at": datetime.now(UTC) + timedelta(days=30),
+            "ticket_price": Decimal("499.99"),
+            "total_capacity": 100,
+            "available_seats": 100,
+        }
+        values.update(overrides)
+        with Session(test_engine, expire_on_commit=False) as session:
+            event = Event(**values)
+            session.add(event)
+            session.commit()
+            return event
+
+    return _create
 
 
 @pytest.fixture
