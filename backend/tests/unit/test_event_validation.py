@@ -3,9 +3,17 @@ from decimal import Decimal
 
 import pytest
 
-from app.modules.events.exceptions import InvalidEventStart
-from app.modules.events.schemas import EventCreateRequest
-from app.modules.events.service import normalize_event_code, validate_event_start
+from app.modules.events.exceptions import (
+    InvalidDateRange,
+    InvalidEventStart,
+    InvalidPriceRange,
+)
+from app.modules.events.schemas import EventCreateRequest, EventSearchParams
+from app.modules.events.service import (
+    normalize_event_code,
+    validate_event_start,
+    validate_search_ranges,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -29,6 +37,31 @@ def test_validate_event_start_rejects_past_or_current_time(starts_at: datetime) 
 def test_validate_event_start_requires_timezone_aware_value() -> None:
     with pytest.raises(InvalidEventStart):
         validate_event_start(datetime(2026, 12, 11, 13, 0), NOW)
+
+
+def test_validate_search_ranges_accepts_equal_and_ordered_bounds() -> None:
+    validate_search_ranges(
+        EventSearchParams(
+            date_from=NOW,
+            date_to=NOW,
+            min_price=Decimal("10.00"),
+            max_price=Decimal("10.00"),
+        )
+    )
+
+
+def test_validate_search_ranges_rejects_inverted_date_range() -> None:
+    with pytest.raises(InvalidDateRange):
+        validate_search_ranges(
+            EventSearchParams(date_from=NOW, date_to=NOW - timedelta(seconds=1))
+        )
+
+
+def test_validate_search_ranges_rejects_inverted_price_range() -> None:
+    with pytest.raises(InvalidPriceRange):
+        validate_search_ranges(
+            EventSearchParams(min_price=Decimal("2.00"), max_price=Decimal("1.99"))
+        )
 
 
 def test_event_create_request_accepts_free_event_and_zero_capacity() -> None:

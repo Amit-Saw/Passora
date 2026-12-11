@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -74,6 +75,79 @@ def test_search_without_filters_matches_discovery(
 
     assert response.status_code == 200
     assert returned_ids(response) == returned_ids(discovery)
+
+
+def test_inclusive_date_boundaries(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    matching = create_event_record(starts_at=datetime.now(UTC) + timedelta(days=5))
+    create_event_record(starts_at=datetime.now(UTC) + timedelta(days=6))
+    boundary = matching.starts_at.isoformat()
+
+    response = search(auth_client, admin_headers, date_from=boundary, date_to=boundary)
+
+    assert response.status_code == 200
+    assert returned_ids(response) == [str(matching.id)]
+
+
+def test_inclusive_price_boundaries(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    matching = create_event_record(ticket_price=Decimal("499.99"))
+    create_event_record(ticket_price=Decimal("500.00"))
+
+    response = search(auth_client, admin_headers, min_price="499.99", max_price="499.99")
+
+    assert response.status_code == 200
+    assert returned_ids(response) == [str(matching.id)]
+
+
+def test_multiple_filters_use_and_semantics(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    matching = create_event_record(name="Winter Music Festival", category="CONCERT")
+    create_event_record(name="Winter Music Festival", category="SPORTS")
+    create_event_record(name="Summer Festival", category="CONCERT")
+
+    response = search(
+        auth_client,
+        admin_headers,
+        name="Winter",
+        category="CONCERT",
+        max_price="1000",
+    )
+
+    assert response.status_code == 200
+    assert returned_ids(response) == [str(matching.id)]
+
+
+def test_inverted_date_range_is_rejected(
+    auth_client: TestClient, admin_headers: dict[str, str], clean_events: None
+) -> None:
+    response = search(
+        auth_client,
+        admin_headers,
+        date_from="2026-12-12T00:00:00Z",
+        date_to="2026-12-11T00:00:00Z",
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_DATE_RANGE"
+
+
+def test_inverted_price_range_is_rejected(
+    auth_client: TestClient, admin_headers: dict[str, str], clean_events: None
+) -> None:
+    response = search(auth_client, admin_headers, min_price="100", max_price="50")
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_PRICE_RANGE"
 
 
 def test_no_matching_events_returns_empty_array(
