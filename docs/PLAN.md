@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 4 — Booking and Cancellation
-    Current task: BOOK-002
+    Current task: BOOK-004
     Task status: TODO
-    Last completed task: BOOK-001
-    Backend status: Atomic booking creation verified
+    Last completed task: BOOK-003
+    Backend status: Booking creation, failure handling, and history verified
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 179 backend tests passing
+    Test status: 190 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin BOOK-002 (booking validation and failure handling)
+    Next action: Begin BOOK-004 (atomic cancellation)
 
 All subsequent implementation tasks remain TODO.
 
@@ -909,6 +909,20 @@ Acceptance:
 - Failed operations leave inventory unchanged.
 - Exact event-start boundaries are enforced.
 
+#### Implementation progress — 2026-12-11
+
+Status: DONE for the BOOK-002 milestone; endpoint completion remains gated by the
+Section 1 concurrency/integrity verification. Verified by tests and CI run
+48777221680.
+
+- Extended failure-path coverage with a flushed-then-failed commit proving that
+  booking persistence and inventory deduction roll back together.
+- Verified monetary overflow returns 422 BOOKING_VALUE_LIMIT_EXCEEDED without
+  inventory or booking changes, exact Decimal totals, archived-event rejection,
+  and the remaining quantity/start-boundary paths from UT-B01–UT-B05 and
+  IT-B05–IT-B17, IT-D05.
+- The full suite has 190 passing tests; Ruff check/format and mypy passed.
+
 ### BOOK-003 — Personal Booking History
 
 Priority: P0
@@ -932,6 +946,19 @@ Acceptance:
 - Multiple bookings remain independent.
 - Event price changes do not modify historical booking values.
 - Archived event history remains accessible.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE for the BOOK-003 milestone. Verified by tests and CI run
+48777221680.
+
+- Added authenticated GET /api/bookings/me using the principal identity and a
+  single joined query returning each booking with its event summary.
+- Results include confirmed and cancelled bookings for archived events, ordered
+  by booking timestamp descending with UUID tie-breaking.
+- Covered IT-B11, IT-B12, IT-C01–IT-C04, and IT-E22; historical price snapshots
+  remain unchanged after an event price update.
+- The full suite has 190 passing tests; Ruff check/format and mypy passed.
 
 ### BOOK-004 — Atomic Cancellation
 
@@ -1882,8 +1909,8 @@ Include only relevant document references in each actual task prompt.
 | EVT-005 | P0 | DONE |
 | EVT-006 | P0 | DONE |
 | BOOK-001 | P0 | DONE |
-| BOOK-002 | P0 | TODO |
-| BOOK-003 | P0 | TODO |
+| BOOK-002 | P0 | DONE |
+| BOOK-003 | P0 | DONE |
 | BOOK-004 | P0 | TODO |
 | BOOK-005 | P0 | TODO |
 | INV-001 | P0 | TODO |
