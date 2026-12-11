@@ -216,7 +216,7 @@ describe("authentication interface", () => {
     );
 
     await waitFor(() => expect(window.location.pathname).toBe("/login"));
-    expect(screen.getByText(/account created/i)).toBeInTheDocument();
+    expect(await screen.findByText(/account created/i)).toBeInTheDocument();
   });
 
   it("shows duplicate-email errors near the email field", async () => {

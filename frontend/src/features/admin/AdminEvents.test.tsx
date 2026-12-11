@@ -8,9 +8,22 @@ import { App } from "../../app/App";
 import { setAccessToken } from "../../lib/api-client";
 import { queryClient } from "../../lib/query-client";
 
+const event = {
+  id: "550e8400-e29b-41d4-a716-446655440010",
+  event_code: "MUSIC-001",
+  name: "Winter Music Festival",
+  venue: "City Convention Centre",
+  category: "CONCERT",
+  starts_at: "2027-01-20T13:30:00Z",
+  ticket_price: "499.99",
+  total_capacity: 100,
+  available_seats: 80,
+  created_at: "2026-12-11T06:00:00Z",
+};
+
 const server = setupServer(
   http.get("http://localhost:8000/api/admin/events", () =>
-    HttpResponse.json([]),
+    HttpResponse.json([event]),
   ),
 );
 
@@ -30,20 +43,7 @@ const admin = {
   created_at: "2026-12-11T06:00:00Z",
 };
 
-const event = {
-  id: "550e8400-e29b-41d4-a716-446655440010",
-  event_code: "MUSIC-001",
-  name: "Winter Music Festival",
-  venue: "City Convention Centre",
-  category: "CONCERT",
-  starts_at: "2027-01-20T13:30:00Z",
-  ticket_price: "499.99",
-  total_capacity: 100,
-  available_seats: 80,
-  created_at: "2026-12-11T06:00:00Z",
-};
-
-async function authenticateAsAdmin(path = "/admin/events") {
+async function authenticateAsAdmin() {
   server.use(
     http.post("http://localhost:8000/api/auth/login", () =>
       HttpResponse.json({
@@ -70,11 +70,7 @@ async function authenticateAsAdmin(path = "/admin/events") {
     screen.getByRole("button", { name: /log in/i }),
   );
   await waitFor(() => expect(window.location.pathname).toBe("/admin/events"));
-
-  if (path !== "/admin/events") {
-    window.history.pushState({}, "", path);
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  }
+  await screen.findByRole("heading", { name: /manage events/i });
 }
 
 describe("administrative event management", () => {
@@ -89,7 +85,7 @@ describe("administrative event management", () => {
     expect(
       await screen.findByRole("heading", { name: event.name }),
     ).toBeInTheDocument();
-    expect(screen.getByText(event.event_code)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(event.event_code))).toBeInTheDocument();
     expect(screen.getByText(/80 available/i)).toBeInTheDocument();
   });
 
@@ -104,7 +100,10 @@ describe("administrative event management", () => {
         HttpResponse.json([event]),
       ),
     );
-    await authenticateAsAdmin("/admin/events/new");
+    await authenticateAsAdmin();
+    await userEvent
+      .setup()
+      .click(screen.getAllByRole("link", { name: /create event/i })[0]);
 
     const userEventInstance = userEvent.setup();
     await userEventInstance.type(
@@ -127,10 +126,7 @@ describe("administrative event management", () => {
       screen.getByLabelText(/event date/i),
       "2027-01-20",
     );
-    await userEventInstance.type(
-      screen.getByLabelText(/event time/i),
-      "13:30",
-    );
+    await userEventInstance.type(screen.getByLabelText(/event time/i), "13:30");
     await userEventInstance.type(
       screen.getByLabelText(/ticket price/i),
       "499.99",
@@ -152,8 +148,8 @@ describe("administrative event management", () => {
       ticket_price: "499.99",
       available_seats: 100,
     });
-    expect(submittedPayload?.starts_at).toMatch(
-      /^2027-01-20T13:30:00(?:\.000)?Z$/,
+    expect(submittedPayload?.starts_at).toBe(
+      new Date("2027-01-20T13:30").toISOString(),
     );
   });
 
@@ -165,11 +161,14 @@ describe("administrative event management", () => {
         return HttpResponse.json(event, { status: 201 });
       }),
     );
-    await authenticateAsAdmin("/admin/events/new");
+    await authenticateAsAdmin();
+    await userEvent
+      .setup()
+      .click(screen.getAllByRole("link", { name: /create event/i })[0]);
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /create event/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /create event/i }));
 
     expect(screen.getByText(/event code is required/i)).toBeInTheDocument();
     expect(screen.getByText(/event name is required/i)).toBeInTheDocument();
@@ -182,12 +181,15 @@ describe("administrative event management", () => {
         HttpResponse.json(event),
       ),
     );
-    await authenticateAsAdmin(`/admin/events/${event.id}/edit`);
+    await authenticateAsAdmin();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("link", { name: /^edit$/i }));
 
     expect(await screen.findByDisplayValue(event.name)).toBeInTheDocument();
     expect(screen.getByDisplayValue(event.venue)).toBeInTheDocument();
     expect(screen.getByDisplayValue("499.99")).toBeInTheDocument();
-    expect(screen.getByText(/80 allocated seats/i)).toBeInTheDocument();
+    expect(screen.getByText(/20 allocated seats/i)).toBeInTheDocument();
   });
 
   it("updates only approved editable fields", async () => {
@@ -210,14 +212,17 @@ describe("administrative event management", () => {
         HttpResponse.json([event]),
       ),
     );
-    await authenticateAsAdmin(`/admin/events/${event.id}/edit`);
+    await authenticateAsAdmin();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("link", { name: /^edit$/i }));
 
     const venue = await screen.findByLabelText(/^venue$/i);
     await userEvent.setup().clear(venue);
     await userEvent.setup().type(venue, "Main Convention Centre");
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /save changes/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(window.location.pathname).toBe("/admin/events"));
     expect(submittedPayload).toMatchObject({
@@ -236,29 +241,30 @@ describe("administrative event management", () => {
       http.get(`http://localhost:8000/api/events/${event.id}`, () =>
         HttpResponse.json(event),
       ),
-      http.put(
-        `http://localhost:8000/api/events/${event.id}`,
-        () =>
-          HttpResponse.json(
-            {
-              error: {
-                code: "CAPACITY_BELOW_ALLOCATED_SEATS",
-                message: "Capacity cannot be below allocated seats.",
-                details: null,
-              },
+      http.put(`http://localhost:8000/api/events/${event.id}`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "CAPACITY_BELOW_ALLOCATED_SEATS",
+              message: "Capacity cannot be below allocated seats.",
+              details: null,
             },
-            { status: 409 },
-          ),
+          },
+          { status: 409 },
+        ),
       ),
     );
-    await authenticateAsAdmin(`/admin/events/${event.id}/edit`);
+    await authenticateAsAdmin();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("link", { name: /^edit$/i }));
 
     const capacity = await screen.findByLabelText(/total capacity/i);
     await userEvent.setup().clear(capacity);
     await userEvent.setup().type(capacity, "10");
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /save changes/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /save changes/i }));
 
     expect(
       await screen.findByText(/capacity cannot be below allocated seats/i),
