@@ -118,6 +118,18 @@ class EventService:
         event.ticket_price = payload.ticket_price
         event.total_capacity = total_capacity
         event.available_seats = total_capacity - allocated_seats
+        for field in (
+            "description",
+            "image_url",
+            "banner_url",
+            "image_alt",
+            "image_source",
+            "image_source_url",
+            "image_credit",
+            "is_demo",
+        ):
+            if field in payload.model_fields_set:
+                setattr(event, field, getattr(payload, field))
         try:
             self._session.commit()
         except IntegrityError as error:
@@ -158,6 +170,18 @@ class EventService:
             ticket_price=payload.ticket_price,
             total_capacity=payload.available_seats,
             available_seats=payload.available_seats,
+            **payload.model_dump(
+                include={
+                    "description",
+                    "image_url",
+                    "banner_url",
+                    "image_alt",
+                    "image_source",
+                    "image_source_url",
+                    "image_credit",
+                    "is_demo",
+                }
+            ),
         )
         self._events.add(event)
         try:

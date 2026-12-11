@@ -9,6 +9,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import create_engine_from_settings, create_session_factory
 from app.modules.auth.exceptions import EmailAlreadyExists
 from app.modules.auth.service import AdminProvisioningService
+from app.modules.events.demo_seed import seed_demo_events, validate_seed_environment
 
 PASSWORD_ENV_VAR = "PASSORA_ADMIN_PASSWORD"
 
@@ -19,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     create_admin = subparsers.add_parser("create-admin", help="Provision an administrator account.")
     create_admin.add_argument("--name", required=True)
     create_admin.add_argument("--email", required=True)
+    subparsers.add_parser("seed-demo-events", help="Insert fictional events into development only.")
     return parser
 
 
@@ -33,10 +35,24 @@ def resolve_password() -> str:
 def main(argv: list[str] | None = None, settings: Settings | None = None) -> int:
     args = build_parser().parse_args(argv)
     resolved_settings = settings or get_settings()
+    if args.command == "seed-demo-events":
+        try:
+            validate_seed_environment(resolved_settings)
+        except ValueError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 1
     engine = create_engine_from_settings(resolved_settings)
     try:
         session_factory = create_session_factory(engine)
         with session_factory() as session:
+            if args.command == "seed-demo-events":
+                try:
+                    count = seed_demo_events(session, resolved_settings)
+                except (ValueError, ValidationError, OSError) as error:
+                    print(f"Error: {error}", file=sys.stderr)
+                    return 1
+                print(f"Inserted {count} fictional demo events (existing event codes unchanged).")
+                return 0
             try:
                 user = AdminProvisioningService(session).provision(
                     name=args.name, email=args.email, password=resolve_password()

@@ -1,8 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
+from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from app.modules.events.models import EventCategory
 
@@ -20,6 +21,36 @@ class EventMetadataRequest(BaseModel):
     category: EventCategory
     starts_at: AwareDatetime
     ticket_price: Decimal
+    description: str | None = Field(default=None, max_length=5000)
+    image_url: str | None = Field(default=None, max_length=500)
+    banner_url: str | None = Field(default=None, max_length=500)
+    image_alt: str | None = Field(default=None, max_length=300)
+    image_source: str | None = Field(default=None, max_length=100)
+    image_source_url: str | None = Field(default=None, max_length=500)
+    image_credit: str | None = Field(default=None, max_length=200)
+    is_demo: bool = Field(default=False, strict=True)
+
+    @field_validator("image_url", "banner_url", "image_source_url")
+    @classmethod
+    def require_trusted_image_host(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if value is None:
+            return None
+        expected_host = (
+            "www.pexels.com" if info.field_name == "image_source_url" else "images.pexels.com"
+        )
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname != expected_host
+            or parsed.port is not None
+            or parsed.username is not None
+            or parsed.password is not None
+            or not parsed.path.startswith(
+                "/photo/" if info.field_name == "image_source_url" else "/photos/"
+            )
+        ):
+            raise ValueError("Only approved Pexels HTTPS image links are supported.")
+        return value
 
     @field_validator("event_code", mode="before")
     @classmethod
@@ -93,4 +124,12 @@ class EventResponse(BaseModel):
     ticket_price: Decimal
     total_capacity: int
     available_seats: int
+    description: str | None = None
+    image_url: str | None = None
+    banner_url: str | None = None
+    image_alt: str | None = None
+    image_source: str | None = None
+    image_source_url: str | None = None
+    image_credit: str | None = None
+    is_demo: bool = False
     created_at: datetime

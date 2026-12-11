@@ -30,7 +30,9 @@ def test_catalogue_has_exactly_sixty_valid_original_records() -> None:
         "THEATRE": 15,
     }
     assert sum(event.available_seats == 0 for event in catalogue.events) == 4
-    assert all(event.starts_at.utcoffset() == timedelta(hours=5, minutes=30) for event in catalogue.events)
+    assert all(
+        event.starts_at.utcoffset() == timedelta(hours=5, minutes=30) for event in catalogue.events
+    )
 
 
 def test_seed_is_opt_in_idempotent_and_never_modifies_existing_events(
@@ -85,9 +87,8 @@ def test_invalid_or_expired_catalogue_is_rejected_before_writes(
     data["events"][0]["starts_at"] = "2020-01-01T00:00:00+05:30"
     expired = tmp_path / "expired.json"
     expired.write_text(json.dumps(data), encoding="utf-8")
-    with Session(test_engine) as session:
-        with pytest.raises(ValueError, match="past"):
-            seed_demo_events(session, integration_settings, expired)
+    with Session(test_engine) as session, pytest.raises(ValueError, match="past"):
+        seed_demo_events(session, integration_settings, expired)
     with test_engine.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM events")) == 0
     data["events"][0]["image_url"] = "https://example.invalid/picture.jpg"
@@ -117,14 +118,36 @@ def test_admin_metadata_round_trip_and_validation(
     assert response.json()["image_url"] == payload["image_url"]
     assert response.json()["is_demo"] is True
     event_id = response.json()["id"]
-    assert auth_client.get(f"/api/events/{event_id}").json()["image_alt"] == payload["image_alt"]
+    assert (
+        auth_client.get(f"/api/events/{event_id}", headers=admin_headers).json()["image_alt"]
+        == payload["image_alt"]
+    )
     update = {key: value for key, value in payload.items() if key != "available_seats"}
     update["total_capacity"] = 0
     update["description"] = "Updated description"
-    assert auth_client.put(
-        f"/api/events/{event_id}", headers=admin_headers, json=update
-    ).json()["description"] == "Updated description"
-    assert auth_client.post(
-        "/api/events", headers=admin_headers, json={**payload, "image_url": "javascript:alert(1)"}
-    ).status_code == 422
+    assert (
+        auth_client.put(f"/api/events/{event_id}", headers=admin_headers, json=update).json()[
+            "description"
+        ]
+        == "Updated description"
+    )
+    legacy_update = {
+        key: value
+        for key, value in update.items()
+        if key not in {"description", "image_url", "image_alt", "is_demo"}
+    }
+    assert (
+        auth_client.put(
+            f"/api/events/{event_id}", headers=admin_headers, json=legacy_update
+        ).json()["description"]
+        == "Updated description"
+    )
+    assert (
+        auth_client.post(
+            "/api/events",
+            headers=admin_headers,
+            json={**payload, "image_url": "javascript:alert(1)"},
+        ).status_code
+        == 422
+    )
     assert EventCreateRequest.model_validate(payload).is_demo is True
