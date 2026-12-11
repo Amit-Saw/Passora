@@ -1,10 +1,17 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.modules.auth.exceptions import EmailAlreadyExists
+from app.modules.auth.exceptions import EmailAlreadyExists, InvalidCredentials
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.repository import UserRepository
-from app.modules.auth.security import hash_password, normalize_email
+from app.modules.auth.security import hash_password, normalize_email, verify_password
+
+
+def verify_credentials(user: User | None, password: str) -> User:
+    """Return the account for valid credentials or raise a generic failure."""
+    if user is None or not verify_password(user.password_hash, password):
+        raise InvalidCredentials
+    return user
 
 
 class RegistrationService:
