@@ -6,6 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
 from app.modules.bookings.exceptions import (
+    BookingAlreadyCancelled,
+    BookingNotFound,
+    BookingOwnershipRequired,
     BookingValueLimitExceeded,
     EventAlreadyStarted,
     InsufficientSeats,
@@ -38,6 +41,18 @@ def calculate_booking_total(unit_price: Decimal, tickets: int) -> Decimal:
     return total
 
 
+def validate_cancellation(
+    booking: Booking, event: Event | None, principal_id: UUID, now: datetime
+) -> None:
+    """Revalidate ownership, status, and event timing against locked state."""
+    if booking.user_id != principal_id:
+        raise BookingOwnershipRequired(booking.id)
+    if booking.status != BookingStatus.CONFIRMED.value:
+        raise BookingAlreadyCancelled(booking.id)
+    if event is None or event.starts_at <= now:
+        raise EventAlreadyStarted(booking.event_id)
+
+
 class BookingService:
     """Coordinate booking creation within one service-owned transaction."""
 
@@ -48,6 +63,34 @@ class BookingService:
 
     def list_for_user(self, user_id: UUID) -> list[tuple[Booking, Event]]:
         return self._bookings.list_for_user(user_id)
+
+    def cancel(
+        self,
+        booking_id: UUID,
+        principal_id: UUID,
+        *,
+        now: datetime | None = None,
+    ) -> tuple[Booking, Event]:
+        booking = self._bookings.get_by_id(booking_id)
+        if booking is None:
+            raise BookingNotFound(booking_id)
+        if booking.user_id != principal_id:
+            raise BookingOwnershipRequired(booking_id)
+
+        event = self._events.get_by_id_for_update(booking.event_id)
+        locked_booking = self._bookings.get_by_id_for_update(booking_id)
+        if locked_booking is None:
+            raise BookingNotFound(booking_id)
+
+        current_time = now or utc_now()
+        validate_cancellation(locked_booking, event, principal_id, current_time)
+
+        locked_booking.status = BookingStatus.CANCELLED.value
+        locked_booking.cancelled_at = current_time
+        assert event is not None
+        event.available_seats += locked_booking.ticket_count
+        self._session.commit()
+        return locked_booking, event
 
     def create(
         self,

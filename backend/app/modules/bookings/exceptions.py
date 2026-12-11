@@ -20,3 +20,27 @@ class InsufficientSeats(Exception):
 
 class BookingValueLimitExceeded(Exception):
     """Raised when a booking total exceeds the supported monetary range."""
+
+
+class BookingNotFound(Exception):
+    """Raised when a booking identifier does not resolve to a persisted booking."""
+
+    def __init__(self, booking_id: UUID) -> None:
+        self.booking_id = booking_id
+        super().__init__(str(booking_id))
+
+
+class BookingOwnershipRequired(Exception):
+    """Raised when a booking operation is attempted by a non-owner."""
+
+    def __init__(self, booking_id: UUID) -> None:
+        self.booking_id = booking_id
+        super().__init__(str(booking_id))
+
+
+class BookingAlreadyCancelled(Exception):
+    """Raised when a cancellation targets a booking that is not confirmed."""
+
+    def __init__(self, booking_id: UUID) -> None:
+        self.booking_id = booking_id
+        super().__init__(str(booking_id))

@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -57,9 +57,7 @@ def create_booking(
         return booking.id
 
 
-def cancel(
-    client: TestClient, headers: dict[str, str], booking_id: UUID
-) -> Response:
+def cancel(client: TestClient, headers: dict[str, str], booking_id: UUID) -> Response:
     return client.post(f"/api/bookings/{booking_id}/cancel", headers=headers)
 
 
@@ -117,9 +115,7 @@ def test_cancellation_restores_exact_ticket_quantity(
 ) -> None:
     user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
     event = create_event_record(total_capacity=10, available_seats=8)
-    booking_id = create_booking(
-        test_engine, user_id=user_id, event_id=event.id, ticket_count=2
-    )
+    booking_id = create_booking(test_engine, user_id=user_id, event_id=event.id, ticket_count=2)
 
     response = cancel(auth_client, user_headers, booking_id)
 

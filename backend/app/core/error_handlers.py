@@ -79,6 +79,45 @@ async def event_code_already_exists_handler(request: Request, exc: Exception) ->
     )
 
 
+async def booking_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 404 for unknown bookings."""
+    return JSONResponse(
+        status_code=404,
+        content={
+            "error": {
+                "code": "BOOKING_NOT_FOUND",
+                "message": "The requested booking is not available.",
+            }
+        },
+    )
+
+
+async def booking_ownership_required_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 403 when a booking operation is not owner-initiated."""
+    return JSONResponse(
+        status_code=403,
+        content={
+            "error": {
+                "code": "BOOKING_OWNERSHIP_REQUIRED",
+                "message": "Only the booking owner may perform this operation.",
+            }
+        },
+    )
+
+
+async def booking_already_cancelled_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 409 for repeated cancellation attempts."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "BOOKING_ALREADY_CANCELLED",
+                "message": "The booking is already cancelled.",
+            }
+        },
+    )
+
+
 async def event_already_started_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 409 when a booking targets a started event."""
     return JSONResponse(

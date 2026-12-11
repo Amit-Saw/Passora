@@ -17,6 +17,17 @@ class BookingRepository:
         self._session.add(booking)
         return booking
 
+    def get_by_id(self, booking_id: UUID) -> Booking | None:
+        return self._session.get(Booking, booking_id)
+
+    def get_by_id_for_update(self, booking_id: UUID) -> Booking | None:
+        return self._session.scalar(
+            select(Booking)
+            .where(Booking.id == booking_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
     def list_for_user(self, user_id: UUID) -> list[tuple[Booking, Event]]:
         rows = self._session.execute(
             select(Booking, Event)

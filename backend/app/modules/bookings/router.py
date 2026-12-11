@@ -43,6 +43,16 @@ def list_my_bookings(
     return [booking_response(booking, event) for booking, event in records]
 
 
+@history_router.post("/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: UUID,
+    session: Annotated[Session, Depends(get_db_session)],
+    principal: Annotated[Principal, Depends(get_current_principal)],
+) -> BookingResponse:
+    booking, event = BookingService(session).cancel(booking_id, principal.id)
+    return booking_response(booking, event)
+
+
 @router.post(
     "/{event_id}/book",
     response_model=BookingResponse,
