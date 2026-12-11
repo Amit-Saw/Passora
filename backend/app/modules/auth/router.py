@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.dependencies import get_app_settings, get_db_session
+from app.core.schemas import error_responses
 from app.modules.auth.dependencies import Principal, get_current_principal
 from app.modules.auth.models import User
 from app.modules.auth.schemas import (
@@ -19,7 +20,12 @@ from app.modules.auth.tokens import create_access_token
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses=error_responses(409, 422),
+)
 def register(
     payload: RegisterRequest,
     session: Annotated[Session, Depends(get_db_session)],
@@ -31,7 +37,7 @@ def register(
     )
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, responses=error_responses(401, 422))
 def login(
     payload: LoginRequest,
     response: Response,
@@ -49,7 +55,7 @@ def login(
     )
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get("/me", response_model=UserResponse, responses=error_responses(401))
 def current_user(
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> UserResponse:

@@ -1,8 +1,44 @@
+import logging
+
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 
 from app.modules.auth.exceptions import AuthenticationError
+
+logger = logging.getLogger(__name__)
+
+
+async def internal_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a safe error and allow configured browser origins to see it."""
+    logger.error("Unhandled backend error: %s", type(exc).__name__)
+    origin = request.headers.get("origin")
+    allowed_origins = request.app.state.settings.cors_allowed_origins
+    headers: dict[str, str] = {}
+    if origin is not None and origin in allowed_origins:
+        headers = {"Access-Control-Allow-Origin": origin, "Vary": "Origin"}
+    return JSONResponse(
+        status_code=500,
+        content={"error": {"code": "INTERNAL_ERROR", "message": "An unexpected error occurred."}},
+        headers=headers,
+    )
+
+
+async def http_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Normalize framework route/method failures without exposing internal details."""
+    if not isinstance(exc, StarletteHTTPException):
+        raise exc
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+    message = {
+        404: "The requested resource is not available.",
+        405: "The requested method is not allowed.",
+    }.get(exc.status_code, "The request could not be completed.")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"code": code, "message": message}},
+        headers=exc.headers,
+    )
 
 
 async def validation_exception_handler(request: Request, exc: Exception) -> JSONResponse:

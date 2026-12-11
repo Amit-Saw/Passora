@@ -44,9 +44,7 @@ def test_cors_rejects_unapproved_methods_and_headers(
 def test_cors_headers_are_present_on_authentication_errors(
     auth_client: TestClient,
 ) -> None:
-    response = auth_client.get(
-        "/api/events", headers={"Origin": "http://localhost:5173"}
-    )
+    response = auth_client.get("/api/events", headers={"Origin": "http://localhost:5173"})
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
@@ -78,9 +76,7 @@ def test_unexpected_failures_are_safe_json_with_cors(auth_app: FastAPI) -> None:
         raise RuntimeError("sensitive internal database detail")
 
     with TestClient(auth_app, raise_server_exceptions=False) as client:
-        response = client.get(
-            "/api/probe/failure", headers={"Origin": "http://localhost:5173"}
-        )
+        response = client.get("/api/probe/failure", headers={"Origin": "http://localhost:5173"})
 
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "INTERNAL_ERROR"

@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import api_router
 from app.core.config import Settings, get_settings
@@ -23,7 +24,9 @@ from app.core.error_handlers import (
     event_has_confirmed_bookings_handler,
     event_not_found_handler,
     forbidden_handler,
+    http_exception_handler,
     insufficient_seats_handler,
+    internal_error_handler,
     invalid_credentials_handler,
     invalid_date_range_handler,
     invalid_event_start_handler,
@@ -77,11 +80,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_allowed_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
     )
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
+    application.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    application.add_exception_handler(Exception, internal_error_handler)
     application.add_exception_handler(EmailAlreadyExists, email_already_exists_handler)
     application.add_exception_handler(InvalidCredentials, invalid_credentials_handler)
     application.add_exception_handler(AuthenticationError, authentication_error_handler)

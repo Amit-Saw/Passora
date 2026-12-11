@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db_session
+from app.core.schemas import error_responses
 from app.modules.auth.dependencies import Principal, get_current_principal
 from app.modules.bookings.models import Booking, BookingStatus
 from app.modules.bookings.schemas import (
@@ -34,7 +35,7 @@ def booking_response(booking: Booking, event: Event) -> BookingResponse:
     )
 
 
-@history_router.get("/me", response_model=list[BookingResponse])
+@history_router.get("/me", response_model=list[BookingResponse], responses=error_responses(401))
 def list_my_bookings(
     session: Annotated[Session, Depends(get_db_session)],
     principal: Annotated[Principal, Depends(get_current_principal)],
@@ -43,7 +44,11 @@ def list_my_bookings(
     return [booking_response(booking, event) for booking, event in records]
 
 
-@history_router.post("/{booking_id}/cancel", response_model=BookingResponse)
+@history_router.post(
+    "/{booking_id}/cancel",
+    response_model=BookingResponse,
+    responses=error_responses(401, 403, 404, 409, 422),
+)
 def cancel_booking(
     booking_id: UUID,
     session: Annotated[Session, Depends(get_db_session)],
@@ -57,6 +62,7 @@ def cancel_booking(
     "/{event_id}/book",
     response_model=BookingResponse,
     status_code=status.HTTP_201_CREATED,
+    responses=error_responses(401, 404, 409, 422),
 )
 def create_booking(
     event_id: UUID,
