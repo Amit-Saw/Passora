@@ -79,6 +79,54 @@ async def event_code_already_exists_handler(request: Request, exc: Exception) ->
     )
 
 
+async def event_already_started_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 409 when a booking targets a started event."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "EVENT_ALREADY_STARTED",
+                "message": "The event has already started.",
+            }
+        },
+    )
+
+
+async def insufficient_seats_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 409 with the observed seat availability."""
+    from app.modules.bookings.exceptions import InsufficientSeats
+
+    details = None
+    if isinstance(exc, InsufficientSeats):
+        details = {
+            "requested_tickets": exc.requested,
+            "available_seats": exc.available,
+        }
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "INSUFFICIENT_SEATS",
+                "message": "The requested number of tickets is unavailable.",
+                "details": details,
+            }
+        },
+    )
+
+
+async def booking_value_limit_exceeded_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 when a booking total exceeds monetary limits."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "BOOKING_VALUE_LIMIT_EXCEEDED",
+                "message": "The booking value exceeds the supported limit.",
+            }
+        },
+    )
+
+
 async def event_has_confirmed_bookings_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 409 for operations blocked by confirmed bookings."""
     return JSONResponse(

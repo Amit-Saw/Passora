@@ -10,13 +10,16 @@ from app.core.config import Settings, get_settings
 from app.core.database import create_engine_from_settings, create_session_factory
 from app.core.error_handlers import (
     authentication_error_handler,
+    booking_value_limit_exceeded_handler,
     capacity_below_allocated_seats_handler,
     capacity_increase_not_allowed_handler,
     email_already_exists_handler,
+    event_already_started_handler,
     event_code_already_exists_handler,
     event_has_confirmed_bookings_handler,
     event_not_found_handler,
     forbidden_handler,
+    insufficient_seats_handler,
     invalid_credentials_handler,
     invalid_date_range_handler,
     invalid_event_start_handler,
@@ -28,6 +31,11 @@ from app.modules.auth.exceptions import (
     EmailAlreadyExists,
     Forbidden,
     InvalidCredentials,
+)
+from app.modules.bookings.exceptions import (
+    BookingValueLimitExceeded,
+    EventAlreadyStarted,
+    InsufficientSeats,
 )
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
@@ -83,6 +91,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.add_exception_handler(
         CapacityIncreaseNotAllowed, capacity_increase_not_allowed_handler
+    )
+    application.add_exception_handler(EventAlreadyStarted, event_already_started_handler)
+    application.add_exception_handler(InsufficientSeats, insufficient_seats_handler)
+    application.add_exception_handler(
+        BookingValueLimitExceeded, booking_value_limit_exceeded_handler
     )
     application.include_router(api_router)
     return application

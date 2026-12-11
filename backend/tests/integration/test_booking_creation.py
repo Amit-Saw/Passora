@@ -34,9 +34,7 @@ def current_user_id(client: TestClient, headers: dict[str, str]) -> str:
 def event_inventory(engine: Engine, event_id: UUID) -> tuple[int, int]:
     with engine.connect() as connection:
         row = connection.execute(
-            text(
-                "SELECT total_capacity, available_seats FROM events WHERE id = :id"
-            ),
+            text("SELECT total_capacity, available_seats FROM events WHERE id = :id"),
             {"id": event_id},
         ).one()
     return int(row[0]), int(row[1])

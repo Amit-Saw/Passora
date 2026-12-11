@@ -1,0 +1,22 @@
+from uuid import UUID
+
+
+class EventAlreadyStarted(Exception):
+    """Raised when booking targets an event that has already started."""
+
+    def __init__(self, event_id: UUID) -> None:
+        self.event_id = event_id
+        super().__init__(str(event_id))
+
+
+class InsufficientSeats(Exception):
+    """Raised when requested tickets exceed the current availability."""
+
+    def __init__(self, requested: int, available: int) -> None:
+        self.requested = requested
+        self.available = available
+        super().__init__(f"requested={requested} available={available}")
+
+
+class BookingValueLimitExceeded(Exception):
+    """Raised when a booking total exceeds the supported monetary range."""
