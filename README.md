@@ -8,7 +8,7 @@ The project emphasizes reliable inventory management, secure authentication, tra
 
 > Project status: Planning and development.
 >
-> The functionality, setup commands, and infrastructure described below represent the intended implementation. Verification results will be updated as development progresses.
+> This document describes implemented functionality and verification results recorded on 2026-12-12. Deployment has not occurred.
 
 ## Table of Contents
 
@@ -103,51 +103,51 @@ The current implementation status is maintained in docs/PLAN.md.
 
 | Technology | Purpose |
 |---|---|
-| Python 3.12 | Backend programming language |
-| FastAPI | REST API development |
-| SQLAlchemy 2 | Object-relational mapping |
+| Python 3.12.6 | Backend programming language |
+| FastAPI 0.167.0 | REST API development |
+| SQLAlchemy 2.1.10 | Object-relational mapping |
 | PostgreSQL 17 | Persistent relational database |
-| Alembic | Database schema migrations |
-| Pydantic | Validation and configuration |
-| JWT | Token-based authentication |
-| Argon2id | Password hashing |
-| Uvicorn | ASGI application server |
-| uv | Python dependency management |
+| Alembic 1.20.1 | Database schema migrations |
+| Pydantic 2.14.4 | Validation and configuration |
+| PyJWT 2.15.1 | Token-based authentication |
+| argon2-cffi 25.1.0 (Argon2id) | Password hashing |
+| Uvicorn 0.56.0 | ASGI application server |
+| uv 0.13.14 | Python dependency management |
 
 ### Frontend
 
 | Technology | Purpose |
 |---|---|
-| React | Component-based user interface |
-| TypeScript | Type-safe frontend development |
-| Vite | Development and build tooling |
+| React 19.3.1 | Component-based user interface |
+| TypeScript 5.9.3 | Type-safe frontend development |
+| Vite 6.4.6 | Development and build tooling |
 | HTML5 and CSS3 | Web structure and styling |
-| Tailwind CSS | Responsive styling |
-| TanStack Query | Server-state management |
+| Tailwind CSS 4.3.5 | Responsive styling |
+| TanStack Query 5.108.7 | Server-state management |
 | React Context | Authentication state |
-| React Hook Form | Form management |
-| Zod | Frontend validation |
-| shadcn/ui | Selected reusable UI components |
-| Lucide | Interface icons |
+| React Hook Form 7.93.0 | Form management |
+| Zod 4.6.7 | Frontend validation |
+| Local UI primitives | Reusable components following shadcn/ui conventions (no runtime dependency) |
+| Lucide React 0.468.0 | Interface icons |
 
 ### Testing and Engineering
 
 | Technology | Purpose |
 |---|---|
-| Pytest | Backend testing |
-| HTTPX | API integration testing |
-| pytest-cov | Backend coverage |
-| Vitest | Frontend testing |
-| React Testing Library | Component interaction testing |
-| MSW | Controlled frontend API responses |
-| Playwright | End-to-end testing |
-| Ruff | Python linting and formatting |
-| Mypy | Python static type checking |
-| ESLint and Prettier | Frontend code quality |
+| Pytest 9.2.0 | Backend testing |
+| HTTPX 0.29.0 | API integration testing |
+| pytest-cov 7.1.0 | Backend coverage |
+| Vitest 3.2.7 | Frontend testing |
+| React Testing Library 16.3.0 | Component interaction testing |
+| MSW 2.15.0 | Controlled frontend API responses |
+| Playwright | Planned end-to-end testing [P1] |
+| Ruff 0.17.7 | Python linting and formatting |
+| Mypy 2.4.1 | Python static type checking |
+| ESLint 9.39.5 and Prettier 3.10.2 | Frontend code quality |
 | Docker Compose | Local infrastructure |
 | GitHub Actions | Continuous integration |
 
-These are selected technologies and target runtime versions.
+Versions are the locked dependency versions observed on 2026-12-12.
 
 ### Baseline Tool Inspection — 2026-12-11
 
@@ -166,9 +166,9 @@ These observations include the SET-001 follow-up environment verification.
 
 Package metadata supports the approved runtime direction. Node.js 20.17.0 is the
 project baseline; compatible frontend versions are pinned in ARCHITECTURE.md and
-resolved successfully with engine-strict npm metadata. Application and database
-integration are implemented incrementally under SET-002 and later tasks.
-See SET-001 in docs/PLAN.md for baseline findings and verification evidence.
+resolved successfully with engine-strict npm metadata. The P0 application and
+database integration are implemented and verified. See SET-001 in docs/PLAN.md
+for baseline findings and later entries for implementation evidence.
 
 ## 4. Architecture
 
@@ -325,7 +325,7 @@ passora/
 └── README.md
 ```
 
-Directories and configuration files will be introduced incrementally as their functionality is implemented.
+Directories and configuration files reflect the implemented application.
 
 ## 6. Getting Started
 
@@ -352,9 +352,9 @@ docker --version
 docker compose version
 ```
 
-The following development workflow is being verified incrementally. Backend
-commands were verified for SET-002; the UI-001 frontend foundation is implemented
-and verified locally.
+The setup below was re-verified from a fresh clone on 2026-12-12: dependency
+installation, migrations on a new database, both test suites, the production
+build, and live backend and frontend servers all succeeded.
 
 ### Step 1 — Clone the Repository
 
@@ -363,7 +363,7 @@ git clone https://github.com/Amit-Saw/Passora.git
 cd Passora
 ```
 
-The baseline commit is pushed to main at this origin.
+The current release state is on main at this origin.
 
 ### Step 2 — Configure Environment Files
 
@@ -594,22 +594,20 @@ Public registration creates ordinary customer accounts.
 
 Administrator accounts are provisioned through a dedicated backend CLI.
 
-Proposed command:
+Command:
 
 ```bash
 cd backend
-uv run python -m app.cli.create_admin
+uv run python -m app.cli create-admin --name "Administrator Name" --email admin@example.com
 ```
 
-The CLI should securely collect:
+The CLI securely collects:
 
-- Administrator name.
-- Email address.
-- Password.
+- Administrator name (argument).
+- Email address (argument).
+- Password (`PASSORA_ADMIN_PASSWORD` environment variable, or a hidden prompt).
 
 Passwords must not be embedded in source code or exposed in terminal output.
-
-The exact CLI invocation will be updated after implementation.
 
 No default administrator credentials are included in the repository.
 
@@ -715,7 +713,7 @@ Run specific test layers:
 ```bash
 uv run pytest tests/unit -q
 uv run pytest tests/integration -q
-uv run pytest tests/concurrency -q
+uv run pytest -m concurrency -q
 ```
 
 Generate coverage:
@@ -785,69 +783,101 @@ npm run build
 
 | Verification area | Target | Actual result |
 |---|---|---|
-| Backend statement coverage | At least 85% | Pending |
-| Critical business services | Aim for 95% or higher | Pending |
-| Frontend coverage | Aim for 75% or higher | 80.18% statements |
-| Backend unit tests | Pass | Pending |
-| API integration tests | Pass | Pending |
-| PostgreSQL concurrency tests | Pass | Pending |
-| Frontend interaction tests | Pass | 6 tests |
-| End-to-end journeys | Pass when implemented | Pending |
-| Linting | Pass | Pending |
-| Type checking | Pass | Pending |
-| Production build | Pass | Pending |
-| Database migration verification | Pass | Pending |
-| Inventory consistency | Zero inconsistent events | Pending |
-| Fresh-clone verification | Pass | Pending |
+| Backend statement coverage | At least 85% | 95% (branch-enabled run) |
+| Critical business services | Aim for 95% or higher | Bookings 98%, auth service 96%, events service 93% |
+| Frontend coverage | Aim for 75% or higher | 93.9% statements, 83.9% branches |
+| Backend unit tests | Pass | 285 tests pass in total (unit, integration, concurrency) |
+| API integration tests | Pass | Pass |
+| PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
+| Frontend interaction tests | Pass | 63 tests pass |
+| End-to-end journeys | Pass when implemented | Deferred [P1] (QA-002); no Playwright suite yet |
+| Linting | Pass | Ruff and ESLint pass |
+| Type checking | Pass | Mypy and TypeScript pass |
+| Production build | Pass | Vite production build passes |
+| Database migration verification | Pass | Fresh database upgraded through 5 revisions to `8a4e61c0d2b7`; Alembic reports no model drift |
+| Inventory consistency | Zero inconsistent events | Integrity audit tests pass |
+| Fresh-clone verification | Pass | Clone of `0025c89` installed, migrated, tested, built and served successfully on 2026-12-12 |
 
-No test execution or coverage result has been recorded yet.
+Results recorded 2026-12-12. Backend coverage is measured with `--cov-branch`;
+frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 
-Update this table using actual verification evidence before release.
+### Known Limitations
+
+- Automated Playwright end-to-end tests (QA-002) are P1 and not implemented.
+- Responsive checks used emulated viewports; no physical-device or screen-reader
+  testing has been performed. No formal WCAG compliance is claimed.
+- Original ChatGPT and OpenCode conversation exports are not yet preserved in
+  `prompts/`; REL-001 remains blocked on that mandatory deliverable.
+- Pexels image rights and delivery terms still require human review before
+  public release of the demo catalogue.
+- Local development and QA data (demo events, review accounts, one archived
+  event, one cancelled booking, one confirmed booking) remain in the local
+  PostgreSQL database; they are not production data.
+- Health endpoints, metrics, booking idempotency, rate limiting and public
+  event endpoints are P1 and not implemented.
 
 The complete testing strategy is available in [Testing Documentation](docs/TESTING.md).
 
 ## 12. Application Screenshots
 
-Screenshots will be captured from the actual running application after the corresponding features are implemented.
+Captured from the running application on 2026-12-12 at 1440×900 (desktop) and
+375×812 (mobile emulation) from the local development database. These are
+actual application screenshots, not mockups.
 
 ### Customer Experience
 
-| Screen | Status |
-|---|---|
-| Landing page | Pending |
-| Login and registration | Pending |
-| Event discovery | Pending |
-| Event details | Pending |
-| Booking confirmation | Pending |
-| Personal booking history | Pending |
+![Landing page](docs/screenshots/customer-landing.png)
+
+_Landing page._
+
+![Login](docs/screenshots/customer-login.png)
+
+_Login._
+
+![Registration](docs/screenshots/customer-registration.png)
+
+_Registration._
+
+![Event discovery](docs/screenshots/customer-event-discovery.png)
+
+_Event discovery with the demo catalogue._
+
+![Event details](docs/screenshots/customer-event-details.png)
+
+_Event details and reservation controls._
+
+![Booking confirmation](docs/screenshots/customer-booking-confirmation.png)
+
+_Booking confirmation with the persisted server response._
+
+![My bookings](docs/screenshots/customer-my-bookings.png)
+
+_Personal booking history._
 
 ### Administrative Experience
 
-| Screen | Status |
-|---|---|
-| Event management | Pending |
-| Event creation | Pending |
-| Event editing | Pending |
-| Inventory management | Pending |
-| Administrative overview | Pending |
+![Event management](docs/screenshots/admin-event-management.png)
+
+_Event management._
+
+![Event creation](docs/screenshots/admin-event-creation.png)
+
+_Event creation._
+
+![Event editing](docs/screenshots/admin-event-editing.png)
+
+_Event editing._
+
+![Inventory dialog](docs/screenshots/admin-inventory-dialog.png)
+
+_Add-seats inventory dialog._
 
 ### Responsive Experience
 
-Mobile and tablet screenshots will be captured after responsive verification.
+![Event discovery at 375px](docs/screenshots/responsive-event-discovery-375.png)
 
-Proposed screenshot directory:
-
-```text
-docs/screenshots/
-```
-
-Example Markdown reference to add after capturing an actual screenshot:
-
-```markdown
-![Event discovery interface](docs/screenshots/event-discovery.png)
-```
-
-Do not publish broken image references or conceptual mockups as implemented application screenshots.
+_Event discovery at 375×812. Tablet and desktop layouts were checked through
+emulated 768/1024/1440px viewports during the P0 audit._
 
 ## 13. Deployment
 
@@ -858,13 +888,13 @@ The intended deployment architecture is:
 | Frontend | Vercel | Not deployed |
 | Backend | Render | Not deployed |
 | Database | Neon PostgreSQL | Not provisioned |
-| CI/CD | GitHub Actions | Not configured |
+| CI/CD | GitHub Actions | CI configured and passing on main; no deployment |
 
 ### Application Links
 
 | Resource | Address |
 |---|---|
-| Source repository | https://github.com/Amit-Saw/Passora — public; no refs advertised at baseline inspection |
+| Source repository | https://github.com/Amit-Saw/Passora — public; main and feature branches published |
 | Live frontend | Not available |
 | Live backend | Not available |
 | Production API documentation | Not available |
@@ -994,10 +1024,18 @@ Actual Git history will reflect executed development activities rather than pred
 
 | Tool | Usage | Current status |
 |---|---|---|
-| ChatGPT | Requirements analysis, architecture planning, documentation, and engineering discussions | Used during planning |
-| OpenCode with OpenAI GPT-6 Astra | SET-001 baseline inspection, Git initialization, configuration drafts, and documentation corrections | Used; completion review and conversation preservation pending |
+| ChatGPT | Requirements analysis, architecture planning, documentation, and engineering discussions | Used during planning (AI-001) |
+| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, and release verification | Used across several sessions (AI-002, AI-003, AI-006, AI-007) |
+| Copilot SDK in VS Code | UI-001 frontend foundation and UI-002 authentication interface | Used (AI-004, AI-005) |
 
-Update this table to reflect all tools actually used during development.
+OpenCode sessions used different models (OpenAI GPT-6 Astra, OpenAI GPT-6
+Sol, and SubQ Savant 1.4 Free for the current continuation); the model for each
+session is recorded in [prompts/INDEX.md](prompts/INDEX.md).
+
+Original conversation exports have not yet been preserved. The approved
+preservation methods are original exports, accessible share links, or complete
+verbatim transcripts; REL-001 remains blocked until those records are supplied.
+Nothing has been fabricated to fill the gap.
 
 ### How AI Has Been Used So Far
 
@@ -1017,18 +1055,22 @@ ChatGPT has supported the planning stage of Passora through discussions covering
 
 The initial documentation approach was reviewed and consolidated into eleven primary documents to reduce repetition and unnecessary context consumption during implementation.
 
-During SET-001, OpenCode with OpenAI GPT-6 Astra inspected the local files, Git
-configuration, remote accessibility, tool versions, and package metadata. It prepared
-safe baseline configuration drafts, then initialized Git and corrected documentation
-after explicit approval. The sequence review moved booking/cancellation protection
-checks into initial milestones and added endpoint integration gates. Remaining setup
-decisions are tracked in PLAN.md. Application implementation and automated application
-testing have not begun.
+During SET-001, an OpenCode session inspected the local files, Git configuration,
+remote accessibility, tool versions, and package metadata. It prepared safe
+baseline configuration drafts, then initialized Git and corrected documentation
+after explicit approval. Later OpenCode sessions implemented and verified the P0
+backend, inventory concurrency protections, the fictional demo catalogue, the
+frontend gate, the P0 audit and release verification, with the human developer
+approving each task. A Copilot SDK session in VS Code contributed the UI-001
+foundation and UI-002 authentication interface. Automated application testing is
+established: 285 backend and 63 frontend tests pass.
 
 ### Planned Implementation Workflow
 
-OpenCode is the current primary development agent. This session uses OpenAI GPT-6
-Astra (openai/gpt-6-astra); record the actual tool and model for future sessions.
+OpenCode is the current primary development agent. This continuation uses SubQ
+Savant 1.4 Free (opencode/subq-savant-1.4-free); earlier sessions used other
+models as recorded in prompts/INDEX.md. Record the actual tool and model for
+each session.
 
 The planned workflow is:
 
@@ -1064,17 +1106,22 @@ During planning, the documentation structure was reconsidered because the origin
 
 The resulting approach consolidates related specifications while preserving important implementation decisions.
 
-Additional implementation-stage examples will be recorded after actual development.
+Implementation-stage examples:
 
-For each meaningful example, document:
+- **Flaky booking-confirmation test (FIX-001).** An AI-assisted test asserted
+  the confirmation heading synchronously after the URL changed. CI failed on a
+  documentation-only commit, proving the test was timing-dependent. The fix
+  awaited the same heading with `findByText`; the assertion was not weakened,
+  and main CI then passed.
+- **Dialog keyboard handling.** Browser review found that opening a
+  confirmation dialog left focus on the trigger behind it. RED tests required
+  focus to move inside, Tab to wrap, Escape to close, and focus to return; the
+  implementation was corrected to satisfy them.
+- **Administrative overflow at 375px.** Browser measurement found a 479px
+  document in a 375px viewport. A regression test required the navigation to
+  wrap; the layout was corrected and re-measured at 375/768/1024/1440px.
 
-- The problem being addressed.
-- The AI-generated suggestion.
-- The concern or defect identified.
-- The human decision or correction.
-- The verification performed.
-- The resulting lesson.
-
+These examples were reviewed by the human developer as part of task approval.
 Do not invent implementation incidents or claim reviews that have not occurred.
 
 ### AI Attribution in Git
@@ -1103,9 +1150,7 @@ prompts/
 
 See [AI Conversation Index](prompts/INDEX.md).
 
-Original conversation records or accessible share links will be preserved, with sensitive information redacted where necessary.
-
-The index does not replace the original conversations.
+Original exports, accessible share links, or complete verbatim transcripts are the approved preservation methods and will be committed with sensitive information redacted where necessary. None has been supplied yet; REL-001 is blocked on this deliverable. The index does not replace the original conversations.
 
 ### Reflection
 
@@ -1113,19 +1158,21 @@ The planning process has demonstrated that AI can help structure a complex softw
 
 It has also highlighted the importance of controlling scope and avoiding unnecessary documentation or architectural complexity.
 
-The final reflection will be expanded after implementation to describe actual development experiences, AI-generated defects, corrections, verification practices, and lessons learned.
+Implementation confirmed the value of verification over assumption: CI exposed a timing-dependent test, browser review exposed keyboard-focus and narrow-layout defects, and each was corrected test-first. The remaining limits are recorded honestly rather than presented as complete.
 
 ## 17. Known Limitations
 
 ### Current Development Status
 
-- Backend foundation is implemented; product features are pending.
-- Alembic executes successfully; schema migrations have not yet been created.
-- 10 backend foundation tests pass; product/domain tests are pending.
-- Coverage results are not yet recorded.
-- Application screenshots are not available.
+- The P0 backend, frontend, and demo catalogue are implemented; selected P1
+  enhancements are deferred.
+- Five versioned Alembic migrations exist; head is `8a4e61c0d2b7`.
+- 285 backend and 63 frontend tests pass.
+- Measured coverage: backend 95%, frontend 93.9% statements.
+- Application screenshots are captured in `docs/screenshots/`.
 - Live infrastructure has not been provisioned.
-- Backend local setup is verified; frontend setup commands await implementation.
+- Backend and frontend setup are verified from a fresh clone.
+- AI conversation records remain unpreserved (see above).
 
 ### Initial Product Scope
 
@@ -1166,7 +1213,7 @@ Performance, scalability, accessibility, and security claims must be supported b
 |---|---|
 | Release version | Pending |
 | Final commit SHA | Pending |
-| Repository URL | Pending |
+| Repository URL | https://github.com/Amit-Saw/Passora |
 | Git bundle | Pending |
 | Bundle verification | Pending |
 | Source archive | Pending |

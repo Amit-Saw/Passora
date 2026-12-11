@@ -100,6 +100,12 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-004 | Copilot SDK in VS Code | UI-001 frontend foundation, tests, CI integration, and task tracking | UI-001 | Session 4f710ef6-7d7c-4dac-8adb-ac1c3d8af035; complete original export pending | PENDING |
 | AI-005 | Copilot SDK in VS Code | UI-002 authentication interface, route guards, session handling, and TDD | UI-002 | Session 4f710ef6-7d7c-4dac-8adb-ac1c3d8af035; complete original export pending | PENDING |
 | AI-006 | OpenCode with OpenAI GPT-6 Sol | Fictional demo catalogue metadata, seed, UI and verification | DEMO-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+
+Release audit note (2026-12-12): no original export, accessible share link, or
+complete verbatim transcript has been supplied for AI-001–AI-007. Those three
+are the approved preservation methods. Nothing was fabricated to fill the gap,
+and REL-001 remains BLOCKED only on this mandatory deliverable.
 
 ### AI-006 — Fictional Demo Catalogue
 
@@ -226,6 +232,27 @@ Redaction review: Pending.
 Human verification: Pending.
 
 This metadata is not a replacement for the complete session record.
+
+### AI-007 — Frontend Gate, P0 Audit, and Release Verification
+
+Tool: OpenCode. Model: SubQ Savant 1.4 Free (opencode/subq-savant-1.4-free).
+
+Session: ses_d9c0eeb55ffeffh0765OqNOjjc (continuation), 2026-12-12.
+
+Contribution: Frontend Completion Gate browser verification and keyboard fixes,
+QA-001 P0 audit with FIX-001, and REL-001 README, screenshots, and fresh-clone
+verification.
+
+Commits: 239d349 (dialog RED), a634eea (dialog GREEN), e44d12f (admin-nav RED),
+7902d2e (admin-nav GREEN), 02491fd (gate record); main integration c3c63e8 and
+94e740c; b7ae433 (FIX-001); 9d909c6 and 0025c89 (audit/release records).
+
+Main CI 48865657773, 48866239490, 48867880377 and 48868216841 passed. An
+intermediate docs-only run 48867068140 failed because of the FIX-001 flake.
+
+Preservation status: PENDING; no original export, share link, or complete
+verbatim transcript was supplied. The session ID above is a continuation of the
+same OpenCode session recorded for AI-003 and AI-006.
 
 ## 6. Session Status Definitions
 
@@ -551,6 +578,11 @@ Before release, verify:
 - [ ] README.md accurately describes actual AI usage.
 - [ ] Preservation limitations are documented.
 - [ ] Human verification is complete.
+
+Audit note (2026-12-12): all tools and sessions are indexed, but no conversation
+record has been preserved, so the record-related checklist items above remain
+open. The documented limitation is that no export, share link, or verbatim
+transcript has been supplied; see the release audit note in Section 5.
 
 ## 16. Current Preservation Summary
 

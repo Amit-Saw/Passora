@@ -1795,8 +1795,7 @@ Audit results (actual):
 - API contract: the running backend exposes exactly 14 operations
   (11 paths), matching the documented P0 and supporting endpoint set; no P1
   metrics, idempotency, or logout-only surface is presented as complete.
-  Contract tests pass. Health endpoints are outside `/openapi.json` by
-  design.
+  Contract tests pass. The P1 health endpoints are not implemented.
 - Security/data integrity: no credential patterns found in tracked files;
   no generated dependency, coverage, or build directories are tracked;
   production dependency audit reports 0 vulnerabilities; the earlier P0
@@ -2032,14 +2031,33 @@ Acceptance:
 - Fresh-clone setup succeeds.
 - Human review is complete.
 
-Status: BLOCKED (2026-12-12) — the mandatory original AI conversation records
-are not present in `prompts/`, which contains only `INDEX.md`. The register
-marks AI-001 (ChatGPT) through AI-006 (OpenCode/Copilot) as PENDING, with no
-export or share link available, and no export mechanism is exposed by the
-current tooling. Do not fabricate substitutes. README finalization,
-screenshots, fresh-clone verification, and the remaining REL-001 checks should
-resume once the originals are supplied or a documented preservation method is
-approved.
+Status: BLOCKED (2026-12-12) — only on the mandatory original AI conversation
+records. Approved preservation methods are original exports, accessible share
+links, or complete verbatim transcripts. None has been supplied for AI-001
+(ChatGPT) through AI-007 (OpenCode); `prompts/` contains only `INDEX.md`, which
+records the sessions and this limitation. No export mechanism is exposed by the
+current tooling. Nothing was fabricated.
+
+Independent release tasks completed on 2026-12-12:
+- README finalized with actual versions, setup commands, screenshots, test and
+  coverage results, trade-offs, AI usage, known limitations and deployment
+  status. Screenshots are real captures at 1440×900 and 375×812, checked for
+  non-blank pixel content.
+- Fresh-clone verification: cloned `0025c89` from GitHub, `uv sync --locked`,
+  `npm ci`, `.env` template copied, a brand-new `passora_rel001_verify` database
+  migrated through 5 revisions to `8a4e61c0d2b7` (no drift), 285 backend and
+  63 frontend tests passed, the production build passed, the backend started
+  and served 14 OpenAPI operations, admin login and event retrieval worked,
+  and the frontend dev server returned the application shell. The temporary
+  database was left in local PostgreSQL because dropping it requires approval.
+- Environment configuration: root, backend and frontend templates match the
+  settings the application reads.
+- Dependency audit: production frontend dependencies report 0 vulnerabilities;
+  the full development tree reports 13 (11 moderate, 2 critical, in dev
+  tooling) and is recorded as a limitation rather than silently ignored.
+- Conversation preservation remains the sole blocker; REL-001 cannot be marked
+  complete until the records are supplied or a preservation method is executed
+  and verified.
 
 ### REL-002 — Repository and Release Packaging
 
