@@ -23,6 +23,7 @@ AI governance and commit attribution requirements are defined in AGENTS.md and d
 | ChatGPT | Requirements analysis, planning, architecture, documentation, and technical discussions | Used |
 | OpenCode with OpenAI GPT-6 Astra | Repository baseline review and configuration/documentation assistance | Used |
 | OpenCode with OpenAI GPT-6 Sol | Inventory implementation and concurrency/integrity verification | Used |
+| Copilot SDK in VS Code | UI-001 frontend foundation implementation and verification | Used |
 
 Add other AI tools only when they are actually used.
 
@@ -95,6 +96,7 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-001 | ChatGPT | Complete project planning and consolidated documentation | SET-001 | Pending export or share link | PENDING |
 | AI-002 | OpenCode with OpenAI GPT-6 Astra | Repository baseline inspection, approved Git initialization, and documentation corrections | SET-001 | Pending complete session record | PENDING |
 | AI-003 | OpenCode with OpenAI GPT-6 Sol | Inventory capacity, concurrency, and P0 backend readiness audit | INV-001–INV-004; Backend Completion Gate | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc; complete original export pending | PENDING |
+| AI-004 | Copilot SDK in VS Code | UI-001 frontend foundation, tests, CI integration, and task tracking | UI-001 | Session 4f710ef6-7d7c-4dac-8adb-ac1c3d8af035; complete original export pending | PENDING |
 
 ### AI-003 — Inventory and Concurrency
 

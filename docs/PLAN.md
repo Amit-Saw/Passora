@@ -102,19 +102,18 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 5 — Backend Completion Gate
-    Current task: Backend Completion Gate
+    Current phase: Phase 6 — Customer Frontend
+    Current task: UI-001 — Frontend Foundation
     Task status: DONE
-    Last completed task: Backend Completion Gate
+    Last completed task: UI-001 — Frontend Foundation
     Backend status: P0 approved and integrated into main
-    Frontend status: Not implemented
+    Frontend status: Foundation implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 98% app coverage
+    Test status: 278 backend tests passing; 6 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await explicit authorization to start UI-001;
-      frontend development has not begun
+    Next action: Await explicit authorization to start UI-002
 
-All subsequent implementation tasks remain TODO.
+UI-002 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1320,6 +1319,53 @@ Acceptance:
 - API connectivity and error handling are verified.
 - Initial frontend smoke tests pass.
 
+Status: DONE — verified 2026-12-11. React 19.3.1, TypeScript 5.9.3, Vite
+6.4.6, Tailwind CSS 4.3.5, TanStack Query 5.108.7, React Router 7.18.5,
+Vitest 3.2.7, MSW 2.15.0, ESLint 9.39.5, and Prettier 3.10.2 are installed
+from a committed lockfile. The foundation includes semantic design tokens,
+responsive customer layout, landing and not-found routes, shared UI
+primitives, a typed API client with contract error mapping, query provider,
+and in-memory authentication context. No production mock data or
+unapproved business workflows were added.
+
+Verification: 6 frontend tests pass, 80.18% statement coverage, ESLint,
+Prettier, TypeScript, and production build pass. Production dependencies
+report zero vulnerabilities. CI now includes the frontend quality gates.
+CI run 48798804375 passed on `7935ed7`, with both frontend and backend jobs
+successful. The UI-001 implementation is ready for human review before UI-002.
+
+#### UI-001 development dependency security review — 2026-12-11
+
+Status: APPROVED — no critical exploitable production or development risk
+remains. `npm audit` reports 13 development-only advisories: 2 critical labels
+and 11 moderate advisories. Production dependencies report zero
+vulnerabilities. No `npm audit fix --force` command or major dependency
+upgrade was used.
+
+| Advisory group | Installed package chain | Severity | Risk assessment | Compatible remediation |
+|---|---|---|---|---|
+| Tinypool prototype-pollution RCE | `vitest@3.2.7` -> `tinypool@1.1.1` | Critical label | Not exploitable in this project: tests run locally/CI with fixed configuration, no external worker-options input, and no exposed Vitest server. | Deferred major upgrade to `vitest@4.1.12` or later. |
+| Vitest mocker traversal/code injection | `vitest@3.2.7` -> `@vitest/mocker@3.2.7` | Critical label / moderate advisories | Not remotely reachable: CI uses `vitest run`, jsdom, and MSW Node handlers; no browser/UI test server or unauthenticated mock endpoint is exposed. | Deferred paired upgrade to `vitest@4.1.12` and `@vitest/coverage-v8@4.1.12` or later. |
+| Coverage dependency chain | `@vitest/coverage-v8@3.2.7` -> `test-exclude@7.0.2` -> `glob@10.5.0` / `minimatch` | Moderate | Development/CI-only. Coverage patterns are repository-controlled and do not accept external glob input. | Deferred with the Vitest/Coverage-v8 major upgrade; npm currently recommends `@vitest/coverage-v8@5.1.2`. |
+| TypeScript ESLint dependency chain | `typescript-eslint@8.46.4` -> parser/plugin/type-utils/typescript-estree -> `minimatch@9.0.9` | Moderate | Development/CI-only. ESLint processes repository-owned source files; no network-facing parser service exists. | Compatible non-breaking upgrade to `typescript-eslint@8.75.0` is available and tracked for later remediation. |
+
+The 13 findings comprise:
+
+- 2 critical labels: `tinypool` and `vitest`.
+- 11 moderate advisories: `@vitest/mocker`, `@vitest/coverage-v8`,
+  `test-exclude`, `glob`, three `minimatch` installations, `typescript-eslint`,
+  `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`,
+  `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`,
+  and `@typescript-eslint/utils`.
+
+Exploitability conclusion: the critical Tinypool and Vitest advisories require
+attacker-controlled worker or mock-server inputs that the project does not
+expose. The moderate advisories are confined to local/CI tooling and
+repository-controlled file patterns. The production bundle and runtime API
+surface are unaffected. Dependency remediation remains deferred because the
+compatible Vitest fixes require a major upgrade; it will be handled in a later
+approved task after regression validation.
+
 ### UI-002 — Authentication Interface
 
 Priority: P0
@@ -2077,7 +2123,7 @@ Include only relevant document references in each actual task prompt.
 
 | Task | Priority | Status |
 |---|---|---|
-| UI-001 | P0 | TODO |
+| UI-001 | P0 | DONE |
 | UI-002 | P0 | TODO |
 | UI-003 | P0 | TODO |
 | UI-004 | P0 | TODO |
@@ -2104,9 +2150,9 @@ Include only relevant document references in each actual task prompt.
 
 | Category | Total | Completed |
 |---|---:|---:|
-| P0 tasks | 32 | 0 |
-| P1 tasks | 8 | 0 |
-| Planned implementation tasks | 40 | 0 |
+| P0 tasks | 32 | 23 |
+| P1 tasks | 8 | 1 |
+| Planned implementation tasks | 40 | 24 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
@@ -2146,6 +2192,62 @@ Template:
 Store detailed transient execution logs outside this document.
 
 Keep PLAN.md focused on current progress, decisions, blockers, and concise completion evidence.
+
+### UI-001 — Frontend Foundation
+
+Status: DONE
+
+Requirement references: UI-08, UI-09, UI-10.
+
+Test scenario references: Initial frontend smoke tests and API client contract
+tests.
+
+Implementation summary:
+
+- Initialized the React/TypeScript/Vite/Tailwind frontend with pinned,
+  lockfile-managed dependencies.
+- Added responsive application layout, semantic design tokens, shared UI
+  primitives, landing page, routing, and not-found state.
+- Added typed API/error handling, TanStack Query, MSW, and an in-memory
+  authentication provider boundary.
+
+Files changed:
+
+- `frontend/`
+- `.github/workflows/ci.yml`
+- `README.md`
+- `docs/PLAN.md`
+- `prompts/INDEX.md`
+
+Verification:
+
+- Tests executed: 6
+- Passed: 6
+- Failed: 0
+- Skipped: 0
+- Coverage: 80.18% statements
+- Quality checks: ESLint, Prettier, TypeScript, and production build pass
+- Production dependency audit: 0 vulnerabilities
+- Development dependency audit: 13 advisories; 2 critical labels and 11
+  moderate, none exploitable in the project’s test/CI usage
+- Security review: approved; major dependency remediation deferred
+
+Commit references: `63207fa`, `2b13d9c`, and `7935ed7`. CI run:
+`48798804375`.
+
+AI contribution: Copilot SDK in VS Code; conversation preservation pending.
+
+Known limitations:
+
+- Authentication, event discovery, bookings, and administrative workflows
+  remain intentionally unimplemented.
+- Full frontend coverage and browser-based responsive/accessibility review
+  remain part of later verification work.
+- AI conversation preservation remains pending.
+
+Human review: Pending.
+
+Next eligible task: UI-002, only after explicit authorization.
 
 ## 25. Risk Register
 
