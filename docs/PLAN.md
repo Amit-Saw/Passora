@@ -103,15 +103,16 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 2 — Authentication
-    Current task: AUTH-004
+    Current task: AUTH-005
     Task status: REVIEW
-    Last completed task: AUTH-003
-    Backend status: Registration, login, and role-based authorization verified
+    Last completed task: AUTH-004
+    Backend status: Authentication, authorization, and admin provisioning verified
     Frontend status: Not implemented
     Database status: Users migration applied to development and test databases
-    Test status: 57 backend tests passing
+    Test status: 63 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of AUTH-004; starting AUTH-005 requires approval
+    Next action: Human review of AUTH-005 and the Authentication Checkpoint;
+      starting EVT-001 requires approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -526,7 +527,7 @@ Acceptance:
 
 #### Implementation progress — 2026-12-11
 
-Status: REVIEW; implementation and verification complete, awaiting human review.
+Status: DONE; human review accepted 2026-12-11.
 
 - Added bearer authentication with standardized 401 responses for missing,
   invalid-signature, expired, and unsupported-algorithm tokens.
@@ -558,6 +559,21 @@ Acceptance:
 
 - Administrators can be provisioned without hardcoded credentials.
 - Public registration remains restricted to USER accounts.
+
+#### Implementation progress — 2026-12-11
+
+Status: REVIEW; implementation and verification complete, awaiting human review.
+
+- Added `python -m app.cli create-admin` with non-secret arguments and a password
+  read from PASSORA_ADMIN_PASSWORD or a secure interactive prompt; no password
+  argument is accepted.
+- Provisioning reuses the registration validation and hashing rules, always
+  assigns ADMIN, and rejects duplicate normalized emails with a safe message.
+- Shared account persistence now handles duplicate identities consistently for
+  registration and provisioning.
+- Covered IT-A16 and IT-A17; public registration remains USER-only. The full
+  suite has 63 passing tests.
+- Ruff check/format and mypy passed; CI run 48753497481 succeeded.
 
 ### Authentication Checkpoint
 
@@ -1753,8 +1769,8 @@ Include only relevant document references in each actual task prompt.
 | AUTH-001 | P0 | DONE |
 | AUTH-002 | P0 | DONE |
 | AUTH-003 | P0 | DONE |
-| AUTH-004 | P0 | REVIEW |
-| AUTH-005 | P0 | TODO |
+| AUTH-004 | P0 | DONE |
+| AUTH-005 | P0 | REVIEW |
 | EVT-001 | P0 | TODO |
 | EVT-002 | P0 | TODO |
 | EVT-003 | P0 | TODO |
