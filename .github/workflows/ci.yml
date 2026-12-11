@@ -16,7 +16,9 @@ concurrency:
 
 env:
   APP_ENV: test
-  DATABASE_URL: postgresql+psycopg://passora_test:ci_test_password@localhost:5433/passora_test
+  # The test service is authoritative for CI connectivity. The development URL
+  # remains distinct so configuration-isolation checks detect shared databases.
+  DATABASE_URL: postgresql+psycopg://passora_test:ci_test_password@localhost:5433/passora_ci_dev
   TEST_DATABASE_URL: postgresql+psycopg://passora_test:ci_test_password@localhost:5433/passora_test
   JWT_SECRET: ci-only-jwt-secret-0123456789abcdef
   JWT_ALGORITHM: HS256
