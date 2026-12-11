@@ -2,11 +2,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import api_router
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine_from_settings, create_session_factory
+from app.core.error_handlers import validation_exception_handler
 
 
 @asynccontextmanager
@@ -33,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.add_exception_handler(RequestValidationError, validation_exception_handler)
     application.include_router(api_router)
     return application
 

@@ -1,17 +1,37 @@
+import re
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.auth.models import UserRole
+from app.modules.auth.security import normalize_email
+
+EMAIL_MAX_LENGTH = 254
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=100)
-    email: str = Field(min_length=1, max_length=254)
-    password: str = Field(min_length=1)
+    email: str = Field(min_length=1, max_length=EMAIL_MAX_LENGTH)
+    password: str = Field(min_length=15, max_length=128)
+
+    @field_validator("name")
+    @classmethod
+    def require_non_blank_name(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Name must not be blank.")
+        return value.strip()
+
+    @field_validator("email")
+    @classmethod
+    def require_valid_email(cls, value: str) -> str:
+        normalized = normalize_email(value)
+        if len(normalized) > EMAIL_MAX_LENGTH or not EMAIL_PATTERN.fullmatch(normalized):
+            raise ValueError("Email must be a valid address.")
+        return value
 
 
 class UserResponse(BaseModel):
