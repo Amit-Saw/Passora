@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 8 — Core Product Verification
-    Current task: QA-001 — P0 Product Audit
-    Task status: REVIEW
-    Last completed task: Frontend Completion Gate
+    Current task: REL-001 — Documentation and Final Verification
+    Task status: BLOCKED
+    Last completed task: QA-001 — P0 Product Audit
     Backend status: P0 approved and integrated into main
     Frontend status: P0 gate approved; UI-001–UI-007 implemented and verified
     Database status: Demo migration applied; 60 matching local development events
     Test status: 285 backend tests passing; 63 frontend tests passing
     Deployment status: Not deployed
-    Next action: Request QA-001 approval, then proceed to REL-001 release verification
+    Next action: Obtain original AI conversation records before resuming REL-001
 
 QA-002, REL-001, REL-002 and subsequent tasks remain TODO.
 
@@ -1769,8 +1769,9 @@ Example:
 
 Do not silently expand the original implementation tasks.
 
-Status: REVIEW — P0 audit executed 2026-12-12 on merged `main`; awaiting human
-approval. One release-blocking CI flake was found and fixed as FIX-001.
+Status: DONE — approved 2026-12-12 by the human developer. The P0 audit was
+executed on merged `main`. One release-blocking CI flake was found and fixed
+as FIX-001. Retained limitations are recorded below.
 
 FIX-001 — Flaky post-navigation confirmation assertion. Main CI
 [48867068140](https://github.com/Amit-Saw/Passora/actions/runs/48867068140)
@@ -2030,6 +2031,15 @@ Acceptance:
 - Known limitations and deferred enhancements are recorded.
 - Fresh-clone setup succeeds.
 - Human review is complete.
+
+Status: BLOCKED (2026-12-12) — the mandatory original AI conversation records
+are not present in `prompts/`, which contains only `INDEX.md`. The register
+marks AI-001 (ChatGPT) through AI-006 (OpenCode/Copilot) as PENDING, with no
+export or share link available, and no export mechanism is exposed by the
+current tooling. Do not fabricate substitutes. README finalization,
+screenshots, fresh-clone verification, and the remaining REL-001 checks should
+resume once the originals are supplied or a documented preservation method is
+approved.
 
 ### REL-002 — Repository and Release Packaging
 
@@ -2397,7 +2407,7 @@ Include only relevant document references in each actual task prompt.
 
 | Task | Priority | Status |
 |---|---|---|
-| QA-001 | P0 | TODO |
+| QA-001 | P0 | DONE |
 | EXT-001 | P1 | TODO |
 | EXT-002 | P1 | TODO |
 | EXT-003 | P1 | TODO |
@@ -2405,7 +2415,7 @@ Include only relevant document references in each actual task prompt.
 | QA-002 | P1 | TODO |
 | OPS-001 | P1 | TODO |
 | OPS-002 | P1 | TODO |
-| REL-001 | P0 | TODO |
+| REL-001 | P0 | BLOCKED |
 | REL-002 | P0 | TODO |
 
 ### Progress Summary
