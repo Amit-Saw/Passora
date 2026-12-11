@@ -75,6 +75,7 @@ async function authenticate() {
     screen.getByRole("button", { name: /log in/i }),
   );
   await waitFor(() => expect(window.location.pathname).toBe("/events"));
+  await screen.findByRole("searchbox", { name: /search events/i });
 }
 
 describe("event discovery", () => {
@@ -206,6 +207,9 @@ describe("event discovery", () => {
     await authenticate();
 
     expect(screen.getByRole("status")).toHaveTextContent(/loading events/i);
+    expect(
+      await screen.findByRole("heading", { name: event.name }),
+    ).toBeInTheDocument();
   });
 
   it("distinguishes no upcoming events from filtered empty results", async () => {
