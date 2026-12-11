@@ -1770,7 +1770,18 @@ Example:
 Do not silently expand the original implementation tasks.
 
 Status: REVIEW — P0 audit executed 2026-12-12 on merged `main`; awaiting human
-approval. No release-blocking defects were found, so no FIX task was opened.
+approval. One release-blocking CI flake was found and fixed as FIX-001.
+
+FIX-001 — Flaky post-navigation confirmation assertion. Main CI
+[48867068140](https://github.com/Amit-Saw/Passora/actions/runs/48867068140)
+failed on a documentation-only commit (`73d9d2a`) after the same test code had
+passed in earlier runs, proving a timing-dependent test rather than a product
+regression. `EventDetails.test.tsx` asserted the confirmation heading
+synchronously right after the URL changed, before React had necessarily
+committed the confirmation page. Fixed in `b7ae433` by awaiting the same
+`/booking confirmed/i` text with `findByText`; the assertion was not weakened.
+Main CI [48867880377](https://github.com/Amit-Saw/Passora/actions/runs/48867880377)
+then passed both backend and frontend jobs on `b7ae433`.
 
 Audit results (actual):
 - Backend: all 285 tests pass; 95% total coverage with branch coverage
@@ -1800,6 +1811,10 @@ Audit results (actual):
   because this Windows checkout uses CRLF while Prettier expects LF; CI on
   Linux passes the same command. All changed files were formatted before
   merge. This is a known environment artifact, not a release blocker.
+
+Main CI history for this integration: `48865657773` passed on merge `c3c63e8`;
+`48866239490` passed on gate-close docs `94e740c`; `48867068140` failed on docs
+`73d9d2a` because of FIX-001; `48867880377` passed after the fix `b7ae433`.
 
 Remaining limitations: human audit approval; automated Playwright E2E (QA-002)
 is P1; local QA data remains in the development database; public image-rights
