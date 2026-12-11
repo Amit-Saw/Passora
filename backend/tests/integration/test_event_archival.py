@@ -12,9 +12,7 @@ from app.modules.events.models import Event
 pytestmark = pytest.mark.integration
 
 
-def delete_event(
-    client: TestClient, headers: dict[str, str], event_id: UUID
-) -> Response:
+def delete_event(client: TestClient, headers: dict[str, str], event_id: UUID) -> Response:
     return client.delete(f"/api/events/{event_id}", headers=headers)
 
 

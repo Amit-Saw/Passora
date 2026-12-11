@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db_session
@@ -55,6 +55,16 @@ def get_event(
     _: Annotated[Principal, Depends(get_current_principal)],
 ) -> Event:
     return EventService(session).get_event(event_id)
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: UUID,
+    session: Annotated[Session, Depends(get_db_session)],
+    _: Annotated[Principal, Depends(require_admin)],
+) -> Response:
+    EventService(session).archive(event_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/{event_id}", response_model=EventResponse)

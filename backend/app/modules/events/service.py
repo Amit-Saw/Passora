@@ -113,6 +113,17 @@ class EventService:
             raise
         return event
 
+    def archive(self, event_id: UUID, *, now: datetime | None = None) -> None:
+        current_time = now or utc_now()
+        event = self._events.get_active_by_id_for_update(event_id)
+        if event is None:
+            raise EventNotFound(event_id)
+        allocated_seats = event.total_capacity - event.available_seats
+        if event.starts_at > current_time and allocated_seats > 0:
+            raise EventHasConfirmedBookings(event_id)
+        event.deleted_at = current_time
+        self._session.commit()
+
     def get_event(self, event_id: UUID) -> Event:
         event = self._events.get_active_by_id(event_id)
         if event is None:
