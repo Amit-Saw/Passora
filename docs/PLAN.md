@@ -102,17 +102,16 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 2 — Authentication
-    Current task: AUTH-005
-    Task status: REVIEW
-    Last completed task: AUTH-004
-    Backend status: Authentication, authorization, and admin provisioning verified
+    Current phase: Phase 3 — Event Management
+    Current task: EVT-001
+    Task status: IN_PROGRESS
+    Last completed task: AUTH-005
+    Backend status: Authentication complete; event persistence in progress
     Frontend status: Not implemented
-    Database status: Users migration applied to development and test databases
+    Database status: Users migration applied; events migration in progress
     Test status: 63 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of AUTH-005 and the Authentication Checkpoint;
-      starting EVT-001 requires approval
+    Next action: Complete EVT-001 Red-Green-Refactor cycles and verification
 
 All subsequent implementation tasks remain TODO.
 
@@ -562,7 +561,7 @@ Acceptance:
 
 #### Implementation progress — 2026-12-11
 
-Status: REVIEW; implementation and verification complete, awaiting human review.
+Status: DONE; human review accepted 2026-12-11, including the Authentication Checkpoint.
 
 - Added `python -m app.cli create-admin` with non-secret arguments and a password
   read from PASSORA_ADMIN_PASSWORD or a secure interactive prompt; no password
@@ -1770,7 +1769,7 @@ Include only relevant document references in each actual task prompt.
 | AUTH-002 | P0 | DONE |
 | AUTH-003 | P0 | DONE |
 | AUTH-004 | P0 | DONE |
-| AUTH-005 | P0 | REVIEW |
+| AUTH-005 | P0 | DONE |
 | EVT-001 | P0 | TODO |
 | EVT-002 | P0 | TODO |
 | EVT-003 | P0 | TODO |

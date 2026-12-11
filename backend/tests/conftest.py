@@ -52,6 +52,18 @@ def clean_users(test_engine: Engine, migrated_test_database: None) -> Iterator[N
 
 
 @pytest.fixture
+def clean_events(test_engine: Engine, migrated_test_database: None) -> Iterator[None]:
+    """Isolate each test from events persisted by another test."""
+    with test_engine.begin() as connection:
+        connection.execute(text("TRUNCATE TABLE events"))
+    try:
+        yield
+    finally:
+        with test_engine.begin() as connection:
+            connection.execute(text("TRUNCATE TABLE events"))
+
+
+@pytest.fixture
 def db_session(test_engine: Engine, clean_users: None) -> Iterator[Session]:
     with Session(test_engine, autoflush=False, expire_on_commit=False) as session:
         yield session
