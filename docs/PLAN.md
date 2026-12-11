@@ -1400,7 +1400,8 @@ Verification: 19 frontend tests pass, 93.84% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
 The UI-002 test-first history includes a genuine RED test for server
 validation-field mapping and the corresponding GREEN implementation.
-Human review is pending before UI-003.
+CI run 48803146701 passed on `4a8eec3`, with both frontend and backend jobs
+successful. Human review is pending before UI-003.
 
 ### UI-003 — Event Discovery Interface
 
