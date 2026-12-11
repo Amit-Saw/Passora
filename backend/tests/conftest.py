@@ -1,21 +1,58 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.main import create_app
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def integration_settings() -> Settings:
     """Load the local integration configuration from the ignored repository .env."""
     return Settings(_env_file=("../.env", ".env"))
 
 
+@pytest.fixture(scope="session")
+def migrated_test_database(integration_settings: Settings) -> None:
+    """Apply the incremental migrations to the disposable test database."""
+    config = Config()
+    config.set_main_option("script_location", str(BACKEND_ROOT / "migrations"))
+    config.attributes["database_url"] = integration_settings.test_database_url
+    command.upgrade(config, "head")
+
+
 @pytest.fixture
-def test_engine(integration_settings: Settings) -> Iterator[Engine]:
+def test_engine(integration_settings: Settings, migrated_test_database: None) -> Iterator[Engine]:
     engine = create_engine(integration_settings.test_database_url, pool_pre_ping=True)
     try:
         yield engine
     finally:
         engine.dispose()
+
+
+@pytest.fixture
+def db_session(
+    test_engine: Engine, migrated_test_database: None
+) -> Iterator[Session]:
+    with Session(test_engine, autoflush=False, expire_on_commit=False) as session:
+        yield session
+
+
+@pytest.fixture
+def auth_client(
+    integration_settings: Settings, migrated_test_database: None
+) -> Iterator[TestClient]:
+    application = create_app(integration_settings)
+    try:
+        with TestClient(application) as client:
+            yield client
+    finally:
+        application.state.engine.dispose()
