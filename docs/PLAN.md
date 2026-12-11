@@ -152,7 +152,8 @@ Verification: Repository inspection, Git status, tool version checks.
 
 Status: COMPLETE — resolved 2026-12-11. Node.js 20.17.0 is the approved project
 baseline; uv 0.13.14 is installed; compatible frontend pins are verified; and the
-initial commit, push, and SET-002 implementation are authorized. AI-001 and AI-002
+initial commit, push, and SET-002 implementation are authorized. Initial baseline
+commit 804e2d3 was created and pushed to origin/main. AI-001 and AI-002
 preservation remain PENDING and are tracked for completion before final delivery.
 
 Scope authorized: Baseline inspection, safe configuration examples, local Git
