@@ -1,4 +1,5 @@
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 pytestmark = pytest.mark.integration
@@ -69,3 +70,19 @@ def test_unknown_routes_and_methods_follow_standard_error_contract(
     assert response.status_code == status_code
     assert response.json()["error"]["code"] == code
     assert response.json()["error"]["message"]
+
+
+def test_unexpected_failures_are_safe_json_with_cors(auth_app: FastAPI) -> None:
+    @auth_app.get("/api/probe/failure")
+    def failure_probe() -> None:
+        raise RuntimeError("sensitive internal database detail")
+
+    with TestClient(auth_app, raise_server_exceptions=False) as client:
+        response = client.get(
+            "/api/probe/failure", headers={"Origin": "http://localhost:5173"}
+        )
+
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "INTERNAL_ERROR"
+    assert "sensitive" not in response.text
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
