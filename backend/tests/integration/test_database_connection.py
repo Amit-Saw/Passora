@@ -17,4 +17,6 @@ def test_test_database_is_reachable_and_isolated(
 
     with test_engine.connect() as connection:
         assert connection.execute(text("SELECT 1")).scalar_one() == 1
-        assert connection.execute(text("SELECT current_database()")).scalar_one() == expected_database
+        assert (
+            connection.execute(text("SELECT current_database()")).scalar_one() == expected_database
+        )

@@ -66,7 +66,9 @@ def test_rejects_placeholder_production_signing_secret(
 def test_rejects_non_psycopg_database_url(
     configured_environment: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("DATABASE_URL", "postgresql://passora_dev:dev_password@localhost:5432/passora")
+    monkeypatch.setenv(
+        "DATABASE_URL", "postgresql://passora_dev:dev_password@localhost:5432/passora"
+    )
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)

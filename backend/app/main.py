@@ -1,0 +1,40 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import api_router
+from app.core.config import Settings, get_settings
+from app.core.database import create_engine_from_settings, create_session_factory
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    yield
+    application.state.engine.dispose()
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Compose the FastAPI application from validated settings."""
+    resolved_settings = settings or get_settings()
+    engine = create_engine_from_settings(resolved_settings)
+    session_factory = create_session_factory(engine)
+
+    application = FastAPI(title="Passora API", version="0.1.0", lifespan=lifespan)
+    application.state.settings = resolved_settings
+    application.state.engine = engine
+    application.state.session_factory = session_factory
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=resolved_settings.cors_allowed_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    application.include_router(api_router)
+    return application
+
+
+app = create_app()
