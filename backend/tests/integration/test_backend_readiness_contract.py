@@ -1,6 +1,13 @@
+from collections.abc import Callable, Iterator
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import get_db_session
+from app.modules.events.models import Event
 
 pytestmark = pytest.mark.integration
 
@@ -82,3 +89,44 @@ def test_unexpected_failures_are_safe_json_with_cors(auth_app: FastAPI) -> None:
     assert response.json()["error"]["code"] == "INTERNAL_ERROR"
     assert "sensitive" not in response.text
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_lock_timeout_is_retryable_and_does_not_change_inventory(
+    auth_app: FastAPI,
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    event = create_event_record(total_capacity=2, available_seats=2)
+
+    def short_lock_timeout() -> Iterator[Session]:
+        with Session(test_engine, autoflush=False, expire_on_commit=False) as session:
+            session.execute(text("SET LOCAL lock_timeout = '100ms'"))
+            yield session
+
+    auth_app.dependency_overrides[get_db_session] = short_lock_timeout
+    try:
+        with Session(test_engine) as blocker:
+            blocker.get(Event, event.id, with_for_update=True)
+            response = auth_client.post(
+                f"/api/events/{event.id}/book",
+                json={"tickets": 1},
+                headers=user_headers,
+            )
+    finally:
+        auth_app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "TRANSACTION_CONFLICT"
+    with test_engine.connect() as connection:
+        row = connection.execute(
+            text("SELECT total_capacity, available_seats FROM events WHERE id = :id"),
+            {"id": event.id},
+        ).one()
+        bookings = connection.execute(
+            text("SELECT count(*) FROM bookings WHERE event_id = :id"),
+            {"id": event.id},
+        ).scalar_one()
+    assert row == (2, 2)
+    assert bookings == 0
