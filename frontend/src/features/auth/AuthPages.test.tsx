@@ -10,6 +10,9 @@ import { queryClient } from "../../lib/query-client";
 
 const server = setupServer(
   http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
+  http.get("http://localhost:8000/api/admin/events", () =>
+    HttpResponse.json([]),
+  ),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -216,7 +219,7 @@ describe("authentication interface", () => {
     );
 
     await waitFor(() => expect(window.location.pathname).toBe("/login"));
-    expect(screen.getByText(/account created/i)).toBeInTheDocument();
+    expect(await screen.findByText(/account created/i)).toBeInTheDocument();
   });
 
   it("shows duplicate-email errors near the email field", async () => {

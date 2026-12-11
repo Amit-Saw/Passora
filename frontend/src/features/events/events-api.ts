@@ -64,3 +64,35 @@ export async function getEvent(eventId: string) {
   const response = await apiClient.get<unknown>(`/api/events/${eventId}`);
   return eventSchema.parse(response);
 }
+
+export type EventCreateInput = {
+  event_code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  starts_at: string;
+  ticket_price: string;
+  available_seats: number;
+};
+
+export type EventUpdateInput = Omit<EventCreateInput, "available_seats"> & {
+  total_capacity: number;
+};
+
+export async function listAdminEvents() {
+  const response = await apiClient.get<unknown>("/api/admin/events");
+  return eventListSchema.parse(response);
+}
+
+export async function createEvent(input: EventCreateInput) {
+  const response = await apiClient.post<unknown>("/api/events", input);
+  return eventSchema.parse(response);
+}
+
+export async function updateEvent(eventId: string, input: EventUpdateInput) {
+  const response = await apiClient.put<unknown>(
+    `/api/events/${eventId}`,
+    input,
+  );
+  return eventSchema.parse(response);
+}
