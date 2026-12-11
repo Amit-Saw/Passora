@@ -103,16 +103,16 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 5 — Inventory and Concurrency
-    Current task: INV-003
+    Current task: INV-004
     Task status: TODO
-    Last completed task: INV-002
-    Backend status: Booking-aware event restrictions and add-seats verified
+    Last completed task: INV-003
+    Backend status: Booking/cancellation contention and lock-wait boundaries verified
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 230 backend tests passing
+    Test status: 237 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin INV-003 concurrency verification; inventory-sensitive
-      endpoint completion and final booking approval still require INV-003–INV-004
+    Next action: Begin INV-004 administrative races and database integrity;
+      final booking approval remains gated by INV-004
 
 All subsequent implementation tasks remain TODO.
 
@@ -1156,6 +1156,20 @@ Acceptance:
 
 Concurrency tests should be introduced before any required corrective implementation.
 
+#### Implementation progress — 2026-12-11
+
+Status: DONE as an incremental verification milestone; booking/cancellation
+endpoint completion remains gated by INV-004.
+
+- Independent PostgreSQL sessions and synchronized event-lock attempts cover
+  CT-01–CT-05, including final-seat, over-capacity, double cancellation, and
+  booking-vs-cancellation outcomes.
+- CT-13–CT-14 hold the event lock across the start boundary and verify that
+  both booking and cancellation reject after acquiring it.
+- The cross-table allocation query matches final inventory in each test.
+  No corrective implementation was required. 237 backend tests pass; Ruff
+  and mypy pass.
+
 ### INV-004 — Administrative Races and Integrity Audit
 
 Priority: P0
@@ -1975,7 +1989,7 @@ Include only relevant document references in each actual task prompt.
 | BOOK-005 | P0 | DONE |
 | INV-001 | P0 | DONE |
 | INV-002 | P0 | DONE |
-| INV-003 | P0 | TODO |
+| INV-003 | P0 | DONE |
 | INV-004 | P0 | TODO |
 
 ### Frontend
