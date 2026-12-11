@@ -103,17 +103,17 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: UI-007 — Administrative Inventory and Archival
+    Current task: Frontend Completion Gate
     Task status: REVIEW
-    Last completed task: UI-006 — Event Management and Forms
+    Last completed task: UI-007 — Administrative Inventory and Archival
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-007 implemented and verified
+    Frontend status: UI-001–UI-007 implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
     Test status: 278 backend tests passing; 56 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await UI-007 review before frontend completion gate
+    Next action: Complete frontend gate review before QA-001
 
-UI-007 and all subsequent implementation tasks remain TODO.
+QA-001 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1571,15 +1571,16 @@ Acceptance:
 - Eligible archival works.
 - Failed mutations preserve accurate interface state.
 
-Status: REVIEW — implementation and verification completed 2026-12-11.
+Status: DONE — verified and approved 2026-12-11.
 Administrators can add positive inventory quantities with projected totals,
 refresh affected event data, confirm archival, and preserve records after
 failed deletion. No bulk actions or unapproved inventory changes are present.
 
 Verification: 56 frontend tests pass, 93.40% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
-The UI-007 test-first history includes five inventory/archival scenarios.
-Human review is pending before the frontend completion gate.
+CI run 48843576687 passed on `3e751d4`, with both frontend and backend jobs
+successful. The UI-007 test-first history includes five inventory/archival
+scenarios. Human review is complete.
 
 ### Frontend Completion Gate
 
@@ -1592,6 +1593,12 @@ Before proceeding:
 - Responsive and keyboard interaction checks are completed.
 - Frontend tests, type checks, linting, and build pass.
 - Human review is complete.
+
+Status: REVIEW — automated frontend gates pass with 56 tests and 93.40%
+statement coverage. Customer and administrative workflows use real API
+contracts and include loading, empty, error, and conflict states. Browser-based
+responsive and keyboard/accessibility verification remains pending before this
+gate can be declared DONE.
 
 ## 13. Phase 8 — Core Product Verification
 
@@ -2202,7 +2209,7 @@ Include only relevant document references in each actual task prompt.
 | UI-004 | P0 | DONE |
 | UI-005 | P0 | DONE |
 | UI-006 | P0 | DONE |
-| UI-007 | P0 | REVIEW |
+| UI-007 | P0 | DONE |
 
 ### Verification, Enhancements, and Release
 
