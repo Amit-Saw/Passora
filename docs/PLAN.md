@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 3 — Event Management
-    Current task: EVT-003
-    Task status: IN_PROGRESS
-    Last completed task: EVT-002
-    Backend status: Event creation and validation verified; retrieval in progress
+    Current task: EVT-005
+    Task status: TODO
+    Last completed task: EVT-004
+    Backend status: Event creation, retrieval, and search verified
     Frontend status: Not implemented
     Database status: Users and events migrations applied
-    Test status: 98 backend tests passing
+    Test status: 127 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete EVT-003 Red-Green-Refactor cycles and verification
+    Next action: Begin EVT-005 (event metadata updates)
 
 All subsequent implementation tasks remain TODO.
 
@@ -689,6 +689,18 @@ Acceptance:
 Verify archival exclusion with persisted archived fixtures here, then repeat the
 affected visibility checks against actual archival in EVT-006.
 
+#### Implementation progress — 2026-12-11
+
+Status: DONE; verified by tests and CI run 48764933651.
+
+- Added authenticated GET /api/events returning upcoming non-archived events,
+  authenticated GET /api/events/{id} with 404 EVENT_NOT_FOUND for unknown or
+  archived events, and ADMIN-only GET /api/admin/events.
+- Applied the approved start-time-ascending, UUID-ascending ordering to every
+  listing, and excluded archived events from all normal retrieval.
+- Covered IT-E09–IT-E15 and IT-M01–IT-M06; the full suite has 112 passing tests.
+- Ruff check/format and mypy passed.
+
 ### EVT-004 — Search and Filtering
 
 Priority: P0
@@ -710,6 +722,22 @@ Acceptance:
 - Individual and combined filters work correctly.
 - Invalid ranges are rejected.
 - Search input cannot alter query structure.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE; verified by tests and CI run 48766254992.
+
+- Added authenticated GET /api/events/search with optional name, venue,
+  category, date, and price filters combined using AND semantics, registered
+  before the dynamic detail route.
+- Search is limited to upcoming non-archived events and preserves the approved
+  deterministic ordering; blank text filters are treated as absent.
+- LIKE wildcard characters are escaped so user input remains a literal
+  substring, and parameterized SQLAlchemy queries prevent SQL injection.
+- Inverted date and price ranges return 422 INVALID_DATE_RANGE and
+  INVALID_PRICE_RANGE.
+- Covered UT-E04 and IT-S01–IT-S12; the full suite has 127 passing tests.
+- Ruff check/format and mypy passed.
 
 ### EVT-005 — Event Metadata Updates
 
@@ -1799,8 +1827,8 @@ Include only relevant document references in each actual task prompt.
 | AUTH-005 | P0 | DONE |
 | EVT-001 | P0 | DONE |
 | EVT-002 | P0 | DONE |
-| EVT-003 | P0 | IN_PROGRESS |
-| EVT-004 | P0 | TODO |
+| EVT-003 | P0 | DONE |
+| EVT-004 | P0 | DONE |
 | EVT-005 | P0 | TODO |
 | EVT-006 | P0 | TODO |
 | BOOK-001 | P0 | TODO |
