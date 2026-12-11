@@ -102,18 +102,18 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 7 — Administrative Frontend / completion gate
-    Current task: Frontend Completion Gate
-    Task status: REVIEW
-    Last completed task: DEMO-001 — Fictional Demo Catalogue
+    Current phase: Phase 8 — Core Product Verification
+    Current task: QA-001 — P0 Product Audit
+    Task status: IN_PROGRESS
+    Last completed task: Frontend Completion Gate
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-001–UI-007 implemented and verified
+    Frontend status: P0 gate approved; UI-001–UI-007 implemented and verified
     Database status: Demo migration applied; 60 matching local development events
     Test status: 285 backend tests passing; 63 frontend tests passing
     Deployment status: Not deployed
-    Next action: Request human gate review of recorded browser results before QA-001
+    Next action: Execute the P0 audit and record actual results before REL-001
 
-QA-001 and all subsequent implementation tasks remain TODO.
+QA-002, REL-001, REL-002 and subsequent tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1594,12 +1594,19 @@ Before proceeding:
 - Frontend tests, type checks, linting, and build pass.
 - Human review is complete.
 
-Status: REVIEW — automated gates and browser-based responsive/keyboard
-verification are complete (63 frontend tests) and the fixes passed CI, but
-final human approval remains before this gate can be declared DONE. Customer
-and administrative workflows use real API contracts and include loading,
-empty, error, and conflict states. Two browser-confirmed defects were fixed
-test-first. Do not begin QA-001 until this gate is resolved.
+Status: DONE — approved 2026-12-12 by the human developer based on the recorded
+browser verification and passing CI. TDD history was preserved and merged into
+`main` with merge commit `c3c63e8`; main CI
+[48865657773](https://github.com/Amit-Saw/Passora/actions/runs/48865657773)
+passed both backend and frontend jobs. Customer and administrative workflows
+use real API contracts and include loading, empty, error, and conflict states.
+Two browser-confirmed defects were fixed test-first.
+
+Retained limitations (accepted for the gate, not resolved): viewports were
+emulated rather than checked on physical devices; no screen-reader testing has
+been performed; local QA data remains in the development database (two users,
+one admin, one archived event, one cancelled booking); the automated Playwright
+E2E suite is P1 and not present; Pexels image rights still need human review.
 
 Browser verification (2026-12-12): exact 375/768/1024/1440px
 viewports were emulated through headless Chrome DevTools Protocol against the
