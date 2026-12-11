@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 6 — Customer Frontend
     Current task: UI-007 — Administrative Inventory and Archival
-    Task status: TODO
+    Task status: REVIEW
     Last completed task: UI-006 — Event Management and Forms
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-001–UI-006 merged; UI-007 not started
+    Frontend status: UI-007 implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 51 frontend tests passing
+    Test status: 278 backend tests passing; 56 frontend tests passing
     Deployment status: Not deployed
-    Next action: Begin UI-007 with TDD after main integration
+    Next action: Await UI-007 review before frontend completion gate
 
 UI-007 and all subsequent implementation tasks remain TODO.
 
@@ -1571,6 +1571,16 @@ Acceptance:
 - Eligible archival works.
 - Failed mutations preserve accurate interface state.
 
+Status: REVIEW — implementation and verification completed 2026-12-11.
+Administrators can add positive inventory quantities with projected totals,
+refresh affected event data, confirm archival, and preserve records after
+failed deletion. No bulk actions or unapproved inventory changes are present.
+
+Verification: 56 frontend tests pass, 93.40% statement coverage, ESLint,
+Prettier, TypeScript, production build, and production dependency audit pass.
+The UI-007 test-first history includes five inventory/archival scenarios.
+Human review is pending before the frontend completion gate.
+
 ### Frontend Completion Gate
 
 Before proceeding:
@@ -2192,7 +2202,7 @@ Include only relevant document references in each actual task prompt.
 | UI-004 | P0 | DONE |
 | UI-005 | P0 | DONE |
 | UI-006 | P0 | DONE |
-| UI-007 | P0 | TODO |
+| UI-007 | P0 | REVIEW |
 
 ### Verification, Enhancements, and Release
 
