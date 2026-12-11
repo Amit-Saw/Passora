@@ -103,16 +103,16 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 5 — Inventory and Concurrency
-    Current task: INV-002
+    Current task: INV-003
     Task status: TODO
-    Last completed task: INV-001
-    Backend status: Booking, cancellation, and administrative add-seats verified
+    Last completed task: INV-002
+    Backend status: Booking-aware event restrictions and add-seats verified
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 227 backend tests passing
+    Test status: 230 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin INV-002; inventory-sensitive endpoint completion and
-      final booking approval still require INV-002–INV-004
+    Next action: Begin INV-003 concurrency verification; inventory-sensitive
+      endpoint completion and final booking approval still require INV-003–INV-004
 
 All subsequent implementation tasks remain TODO.
 
@@ -1118,6 +1118,19 @@ Acceptance:
 - Confirmed bookings prevent prohibited rescheduling.
 - Cancelled bookings do not unnecessarily restrict valid operations.
 
+#### Implementation progress — 2026-12-11
+
+Status: DONE as an incremental verification milestone; Section 1 event lifecycle
+endpoint completion remains gated by INV-004.
+
+- Real API booking/cancellation tests verify confirmed-booking rescheduling
+  and archival restrictions, unchanged-start metadata updates, and valid
+  rescheduling and archival after cancellation.
+- Archived history retains cancelled booking status and historical prices;
+  failed operations leave confirmed bookings and inventory unchanged.
+- No corrective implementation was necessary. 230 backend tests pass; Ruff
+  check/format and mypy pass.
+
 ### INV-003 — Concurrent Booking and Cancellation
 
 Priority: P0
@@ -1961,7 +1974,7 @@ Include only relevant document references in each actual task prompt.
 | BOOK-004 | P0 | DONE |
 | BOOK-005 | P0 | DONE |
 | INV-001 | P0 | DONE |
-| INV-002 | P0 | TODO |
+| INV-002 | P0 | DONE |
 | INV-003 | P0 | TODO |
 | INV-004 | P0 | TODO |
 
