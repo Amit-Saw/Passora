@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: Frontend Completion Gate
+    Current task: DEMO-001 — Fictional Demo Catalogue (approved enhancement)
     Task status: REVIEW
     Last completed task: UI-007 — Administrative Inventory and Archival
     Backend status: P0 approved and integrated into main
     Frontend status: UI-001–UI-007 implemented and verified
-    Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 56 frontend tests passing
+    Database status: Demo metadata migration verified on test DB; development DB not seeded
+    Test status: 284 backend tests passing; 60 frontend tests passing
     Deployment status: Not deployed
-    Next action: Complete frontend gate review before QA-001
+    Next action: Human image/license review and approval to push branch for CI
 
 QA-001 and all subsequent implementation tasks remain TODO.
 
@@ -1599,6 +1599,28 @@ statement coverage. Customer and administrative workflows use real API
 contracts and include loading, empty, error, and conflict states. Browser-based
 responsive and keyboard/accessibility verification remains pending before this
 gate can be declared DONE.
+
+### DEMO-001 — Fictional Demo Catalogue
+
+Status: REVIEW — implemented on `feature/demo-catalogue`; human imagery/
+licensing review and branch CI remain pending.
+Source: `docs/passora-demo-events.json` and
+`docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` (user-provided, preserved).
+Add optional event metadata with an additive migration/API contract, explicit
+development-only non-overwriting seed, and safe customer/admin presentation.
+Verify dataset, image sources/CDN, backend and frontend regressions. No
+production seeding, deployment, or merge. Frontend Completion Gate remains REVIEW.
+Migration: `8a4e61c0d2b7`. Local verification: 284 PostgreSQL-backed
+backend tests, 60 frontend tests, Ruff, mypy, TypeScript, ESLint, frontend
+build, and Alembic model drift check. 84/84 direct CDN image variants
+returned valid JPEG bytes; 42/42 Pexels source pages contained matching
+photo IDs on a second read-only HTTP path (local HTTP requests returned 403).
+Pexels license and October 2026 terms reviewed; per-photo rights/suitability
+still require human release review. All touched frontend files pass Prettier; the
+repository-wide check flags 51 unrelated existing files. The seed command
+was exercised only against the disposable test database through explicit
+integration tests, not against the development database. No branch CI was
+triggered because pushing needs human approval.
 
 ## 13. Phase 8 — Core Product Verification
 
