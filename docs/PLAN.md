@@ -103,17 +103,17 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: UI-001 — Frontend Foundation
-    Task status: DONE
+    Current task: UI-002 — Authentication Interface
+    Task status: REVIEW
     Last completed task: UI-001 — Frontend Foundation
     Backend status: P0 approved and integrated into main
-    Frontend status: Foundation implemented and verified
+    Frontend status: UI-001 merged; UI-002 implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 6 frontend tests passing
+    Test status: 278 backend tests passing; 19 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await explicit authorization to start UI-002
+    Next action: Await human review of UI-002 before starting UI-003
 
-UI-002 and all subsequent implementation tasks remain TODO.
+UI-003 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1390,6 +1390,18 @@ Acceptance:
 - Protected routes enforce expected navigation behaviour.
 - Logout clears sensitive application state.
 
+Status: REVIEW — implementation and verification completed 2026-12-11.
+Login, registration, protected routes, role-aware navigation, logout,
+session expiry, 401 handling, safe intended destinations, and server
+validation-field mapping are implemented through the real API contract.
+No tokens or user-sensitive query data are persisted in browser storage.
+
+Verification: 19 frontend tests pass, 93.84% statement coverage, ESLint,
+Prettier, TypeScript, production build, and production dependency audit pass.
+The UI-002 test-first history includes a genuine RED test for server
+validation-field mapping and the corresponding GREEN implementation.
+Human review is pending before UI-003.
+
 ### UI-003 — Event Discovery Interface
 
 Priority: P0
@@ -2124,7 +2136,7 @@ Include only relevant document references in each actual task prompt.
 | Task | Priority | Status |
 |---|---|---|
 | UI-001 | P0 | DONE |
-| UI-002 | P0 | TODO |
+| UI-002 | P0 | REVIEW |
 | UI-003 | P0 | TODO |
 | UI-004 | P0 | TODO |
 | UI-005 | P0 | TODO |
