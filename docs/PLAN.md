@@ -1334,6 +1334,38 @@ report zero vulnerabilities. CI now includes the frontend quality gates.
 CI run 48798804375 passed on `7935ed7`, with both frontend and backend jobs
 successful. The UI-001 implementation is ready for human review before UI-002.
 
+#### UI-001 development dependency security review — 2026-12-11
+
+Status: APPROVED — no critical exploitable production or development risk
+remains. `npm audit` reports 13 development-only advisories: 2 critical labels
+and 11 moderate advisories. Production dependencies report zero
+vulnerabilities. No `npm audit fix --force` command or major dependency
+upgrade was used.
+
+| Advisory group | Installed package chain | Severity | Risk assessment | Compatible remediation |
+|---|---|---|---|---|
+| Tinypool prototype-pollution RCE | `vitest@3.2.7` -> `tinypool@1.1.1` | Critical label | Not exploitable in this project: tests run locally/CI with fixed configuration, no external worker-options input, and no exposed Vitest server. | Deferred major upgrade to `vitest@4.1.12` or later. |
+| Vitest mocker traversal/code injection | `vitest@3.2.7` -> `@vitest/mocker@3.2.7` | Critical label / moderate advisories | Not remotely reachable: CI uses `vitest run`, jsdom, and MSW Node handlers; no browser/UI test server or unauthenticated mock endpoint is exposed. | Deferred paired upgrade to `vitest@4.1.12` and `@vitest/coverage-v8@4.1.12` or later. |
+| Coverage dependency chain | `@vitest/coverage-v8@3.2.7` -> `test-exclude@7.0.2` -> `glob@10.5.0` / `minimatch` | Moderate | Development/CI-only. Coverage patterns are repository-controlled and do not accept external glob input. | Deferred with the Vitest/Coverage-v8 major upgrade; npm currently recommends `@vitest/coverage-v8@5.1.2`. |
+| TypeScript ESLint dependency chain | `typescript-eslint@8.46.4` -> parser/plugin/type-utils/typescript-estree -> `minimatch@9.0.9` | Moderate | Development/CI-only. ESLint processes repository-owned source files; no network-facing parser service exists. | Compatible non-breaking upgrade to `typescript-eslint@8.75.0` is available and tracked for later remediation. |
+
+The 13 findings comprise:
+
+- 2 critical labels: `tinypool` and `vitest`.
+- 11 moderate advisories: `@vitest/mocker`, `@vitest/coverage-v8`,
+  `test-exclude`, `glob`, three `minimatch` installations, `typescript-eslint`,
+  `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`,
+  `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`,
+  and `@typescript-eslint/utils`.
+
+Exploitability conclusion: the critical Tinypool and Vitest advisories require
+attacker-controlled worker or mock-server inputs that the project does not
+expose. The moderate advisories are confined to local/CI tooling and
+repository-controlled file patterns. The production bundle and runtime API
+surface are unaffected. Dependency remediation remains deferred because the
+compatible Vitest fixes require a major upgrade; it will be handled in a later
+approved task after regression validation.
+
 ### UI-002 — Authentication Interface
 
 Priority: P0
@@ -2196,6 +2228,9 @@ Verification:
 - Coverage: 80.18% statements
 - Quality checks: ESLint, Prettier, TypeScript, and production build pass
 - Production dependency audit: 0 vulnerabilities
+- Development dependency audit: 13 advisories; 2 critical labels and 11
+  moderate, none exploitable in the project’s test/CI usage
+- Security review: approved; major dependency remediation deferred
 
 Commit references: `63207fa`, `2b13d9c`, and `7935ed7`. CI run:
 `48798804375`.
