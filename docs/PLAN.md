@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 2 — Authentication
-    Current task: AUTH-001
-    Task status: REVIEW
-    Last completed task: SET-003
-    Backend status: User registration implemented and verified
+    Current task: AUTH-002
+    Task status: IN_PROGRESS
+    Last completed task: AUTH-001
+    Backend status: Registration implemented; validation hardening in progress
     Frontend status: Not implemented
     Database status: Users migration applied to development and test databases
-    Test status: 17 backend tests passing locally
+    Test status: 17 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of AUTH-001; starting AUTH-002 requires approval
+    Next action: Complete AUTH-002 Red-Green-Refactor cycles and verification
 
 All subsequent implementation tasks remain TODO.
 
@@ -412,7 +412,7 @@ Acceptance:
 
 #### Implementation progress — 2026-12-11
 
-Status: REVIEW; implementation and local verification complete, awaiting human review.
+Status: DONE; human review accepted 2026-12-11 and CI run 48748466073 passed.
 
 - Added the users ORM model and Alembic migration 02aa587bc3b1 with normalized
   email uniqueness, role and non-empty check constraints, and UTC timestamps.
@@ -1709,7 +1709,7 @@ Include only relevant document references in each actual task prompt.
 
 | Task | Priority | Status |
 |---|---|---|
-| AUTH-001 | P0 | REVIEW |
+| AUTH-001 | P0 | DONE |
 | AUTH-002 | P0 | TODO |
 | AUTH-003 | P0 | TODO |
 | AUTH-004 | P0 | TODO |
