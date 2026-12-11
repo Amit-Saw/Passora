@@ -113,9 +113,7 @@ def user_headers(auth_client: TestClient) -> dict[str, str]:
 
 
 @pytest.fixture
-def create_event_record(
-    test_engine: Engine, clean_events: None
-) -> Callable[..., Event]:
+def create_event_record(test_engine: Engine, clean_events: None) -> Callable[..., Event]:
     """Persist an event directly so tests can control lifecycle and inventory."""
 
     def _create(**overrides: Any) -> Event:

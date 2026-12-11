@@ -30,6 +30,9 @@ class EventService:
         self._session = session
         self._events = EventRepository(session)
 
+    def list_upcoming(self, *, now: datetime | None = None) -> list[Event]:
+        return self._events.list_upcoming(now or utc_now())
+
     def create(self, payload: EventCreateRequest, *, now: datetime | None = None) -> Event:
         validate_event_start(payload.starts_at, now or utc_now())
         event_code = normalize_event_code(payload.event_code)
