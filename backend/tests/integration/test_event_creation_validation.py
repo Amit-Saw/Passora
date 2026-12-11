@@ -48,6 +48,24 @@ def test_past_or_current_start_time_is_rejected(
     assert count_events(test_engine) == 0
 
 
+def test_duplicate_normalized_event_code_is_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+) -> None:
+    first = create_event(auth_client, admin_headers, event_code="music-001")
+
+    assert first.status_code == 201
+    assert first.json()["event_code"] == "MUSIC-001"
+
+    duplicate = create_event(auth_client, admin_headers, event_code=" MUSIC-001 ")
+
+    assert duplicate.status_code == 409
+    assert duplicate.json()["error"]["code"] == "EVENT_CODE_ALREADY_EXISTS"
+    assert count_events(test_engine) == 1
+
+
 def test_timezone_naive_start_time_is_rejected(
     auth_client: TestClient,
     admin_headers: dict[str, str],
