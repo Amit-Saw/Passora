@@ -78,7 +78,7 @@ const cancelled: BookingRecord = {
 };
 
 async function authenticateAndOpenBookings(
-  bookings: BookingRecord[] = [upcoming],
+  bookings: BookingRecord[] | (() => BookingRecord[]) = [upcoming],
 ) {
   server.use(
     http.post("http://localhost:8000/api/auth/login", () =>
@@ -90,7 +90,7 @@ async function authenticateAndOpenBookings(
       }),
     ),
     http.get("http://localhost:8000/api/bookings/me", () =>
-      HttpResponse.json(bookings),
+      HttpResponse.json(typeof bookings === "function" ? bookings() : bookings),
     ),
   );
   window.history.pushState({}, "", "/login");
@@ -164,11 +164,19 @@ describe("personal booking history", () => {
 
   it("cancels and refreshes booking history", async () => {
     let cancelledRequest = false;
+    let bookingHistory: BookingRecord[] = [upcoming];
     server.use(
       http.post(
         `http://localhost:8000/api/bookings/${upcoming.id}/cancel`,
         () => {
           cancelledRequest = true;
+          bookingHistory = [
+            {
+              ...upcoming,
+              status: "CANCELLED",
+              cancelled_at: "2026-12-11T07:00:00Z",
+            },
+          ];
           return HttpResponse.json({
             ...upcoming,
             status: "CANCELLED",
@@ -177,18 +185,7 @@ describe("personal booking history", () => {
         },
       ),
     );
-    await authenticateAndOpenBookings();
-    server.use(
-      http.get("http://localhost:8000/api/bookings/me", () =>
-        HttpResponse.json([
-          {
-            ...upcoming,
-            status: "CANCELLED",
-            cancelled_at: "2026-12-11T07:00:00Z",
-          },
-        ]),
-      ),
-    );
+    await authenticateAndOpenBookings(() => bookingHistory);
 
     await userEvent
       .setup()
