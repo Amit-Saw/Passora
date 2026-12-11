@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: UI-002 — Authentication Interface
-    Task status: REVIEW
-    Last completed task: UI-001 — Frontend Foundation
+    Current task: UI-003 — Event Discovery Interface
+    Task status: TODO
+    Last completed task: UI-002 — Authentication Interface
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-001 merged; UI-002 implemented and verified
+    Frontend status: UI-001 and UI-002 merged; UI-003 not started
     Database status: Users, events, bookings, and capacity migrations applied
     Test status: 278 backend tests passing; 19 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await human review of UI-002 before starting UI-003
+    Next action: Begin UI-003 with TDD after main integration
 
 UI-003 and all subsequent implementation tasks remain TODO.
 
@@ -1390,7 +1390,7 @@ Acceptance:
 - Protected routes enforce expected navigation behaviour.
 - Logout clears sensitive application state.
 
-Status: REVIEW — implementation and verification completed 2026-12-11.
+Status: DONE — verified and approved 2026-12-11.
 Login, registration, protected routes, role-aware navigation, logout,
 session expiry, 401 handling, safe intended destinations, and server
 validation-field mapping are implemented through the real API contract.
@@ -1400,8 +1400,9 @@ Verification: 19 frontend tests pass, 93.84% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
 The UI-002 test-first history includes a genuine RED test for server
 validation-field mapping and the corresponding GREEN implementation.
-CI run 48803146701 passed on `4a8eec3`, with both frontend and backend jobs
-successful. Human review is pending before UI-003.
+CI run 48828263759 passed on `e30bcd9`, with both frontend and backend jobs
+successful. The public-auth 401 regression was verified by a genuine RED/
+GREEN cycle. Human review is complete.
 
 ### UI-003 — Event Discovery Interface
 
@@ -2137,7 +2138,7 @@ Include only relevant document references in each actual task prompt.
 | Task | Priority | Status |
 |---|---|---|
 | UI-001 | P0 | DONE |
-| UI-002 | P0 | REVIEW |
+| UI-002 | P0 | DONE |
 | UI-003 | P0 | TODO |
 | UI-004 | P0 | TODO |
 | UI-005 | P0 | TODO |
