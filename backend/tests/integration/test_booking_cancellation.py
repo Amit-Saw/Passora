@@ -1,7 +1,7 @@
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -85,6 +85,120 @@ def booking_row(engine: Engine, booking_id: UUID) -> dict[str, object]:
             .one()
         )
     return dict(row)
+
+
+def register_and_login(client: TestClient, email: str) -> dict[str, str]:
+    client.post(
+        "/api/auth/register",
+        json={"name": "Other", "email": email, "password": PASSWORD},
+    )
+    login = client.post("/api/auth/login", json={"email": email, "password": PASSWORD})
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_repeated_cancellation_restores_no_additional_seats(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(total_capacity=10, available_seats=8)
+    booking_id = create_booking(test_engine, user_id=user_id, event_id=event.id)
+    assert cancel(auth_client, user_headers, booking_id).status_code == 200
+
+    response = cancel(auth_client, user_headers, booking_id)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "BOOKING_ALREADY_CANCELLED"
+    assert event_inventory(test_engine, event.id) == (10, 10)
+
+
+def test_another_user_cannot_cancel_booking(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    other_headers = register_and_login(auth_client, "other@example.com")
+    event = create_event_record(total_capacity=10, available_seats=8)
+    booking_id = create_booking(test_engine, user_id=user_id, event_id=event.id)
+
+    response = cancel(auth_client, other_headers, booking_id)
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "BOOKING_OWNERSHIP_REQUIRED"
+    assert booking_row(test_engine, booking_id)["status"] == "CONFIRMED"
+    assert event_inventory(test_engine, event.id) == (10, 8)
+
+
+def test_admin_cannot_bypass_ownership(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    admin_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(total_capacity=10, available_seats=8)
+    booking_id = create_booking(test_engine, user_id=user_id, event_id=event.id)
+
+    response = cancel(auth_client, admin_headers, booking_id)
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "BOOKING_OWNERSHIP_REQUIRED"
+
+
+@pytest.mark.parametrize("offset", [timedelta(hours=-1), timedelta(0)])
+def test_started_event_booking_cannot_be_cancelled(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+    offset: timedelta,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(
+        starts_at=datetime.now(UTC) + offset,
+        total_capacity=10,
+        available_seats=8,
+    )
+    booking_id = create_booking(test_engine, user_id=user_id, event_id=event.id)
+
+    response = cancel(auth_client, user_headers, booking_id)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
+    assert event_inventory(test_engine, event.id) == (10, 8)
+
+
+def test_unknown_booking_is_rejected(
+    auth_client: TestClient, user_headers: dict[str, str], clean_users: None
+) -> None:
+    response = cancel(auth_client, user_headers, uuid4())
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "BOOKING_NOT_FOUND"
+
+
+def test_cancelling_one_booking_does_not_modify_another(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(total_capacity=10, available_seats=6)
+    first = create_booking(test_engine, user_id=user_id, event_id=event.id, ticket_count=2)
+    second = create_booking(test_engine, user_id=user_id, event_id=event.id, ticket_count=2)
+
+    assert cancel(auth_client, user_headers, first).status_code == 200
+
+    assert booking_row(test_engine, first)["status"] == "CANCELLED"
+    assert booking_row(test_engine, second)["status"] == "CONFIRMED"
+    assert event_inventory(test_engine, event.id) == (10, 8)
 
 
 def test_eligible_cancellation_succeeds(

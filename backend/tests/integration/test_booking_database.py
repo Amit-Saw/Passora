@@ -106,6 +106,26 @@ def test_non_positive_booking_quantity_is_rejected(
     db_session.rollback()
 
 
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"status": "CONFIRMED", "cancelled_at": datetime.now(UTC)},
+        {"status": "CANCELLED", "cancelled_at": None},
+    ],
+)
+def test_inconsistent_cancellation_timestamp_is_rejected(
+    db_session: Session,
+    user_and_event: tuple[UUID, UUID],
+    overrides: dict[str, object],
+) -> None:
+    user_id, event_id = user_and_event
+
+    with pytest.raises(IntegrityError):
+        db_session.execute(INSERT_BOOKING, booking_values(user_id, event_id, **overrides))
+        db_session.commit()
+    db_session.rollback()
+
+
 def test_incorrect_booking_total_is_rejected(
     db_session: Session, user_and_event: tuple[UUID, UUID]
 ) -> None:
