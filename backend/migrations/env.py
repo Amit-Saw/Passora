@@ -6,6 +6,7 @@ from sqlalchemy import create_engine, pool
 from app.core.config import get_settings
 from app.core.database import Base
 from app.modules.auth import models  # noqa: F401  (registers ORM metadata for autogenerate)
+from app.modules.events import models as event_models  # noqa: F401  (registers event metadata)
 
 config = context.config
 

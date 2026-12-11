@@ -51,17 +51,13 @@ def test_negative_capacity_is_rejected(db_session: Session, clean_events: None) 
     db_session.rollback()
 
 
-def test_negative_available_seats_are_rejected(
-    db_session: Session, clean_events: None
-) -> None:
+def test_negative_available_seats_are_rejected(db_session: Session, clean_events: None) -> None:
     with pytest.raises(IntegrityError):
         insert_event(db_session, available_seats=-1)
     db_session.rollback()
 
 
-def test_availability_above_capacity_is_rejected(
-    db_session: Session, clean_events: None
-) -> None:
+def test_availability_above_capacity_is_rejected(db_session: Session, clean_events: None) -> None:
     with pytest.raises(IntegrityError):
         insert_event(db_session, total_capacity=5, available_seats=6)
     db_session.rollback()
