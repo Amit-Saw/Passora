@@ -145,10 +145,7 @@ describe("authentication interface", () => {
       screen.getByLabelText(/email address/i),
       user.email,
     );
-    await userEventInstance.type(
-      screen.getByLabelText(/^password$/i),
-      "short",
-    );
+    await userEventInstance.type(screen.getByLabelText(/^password$/i), "short");
     await userEventInstance.click(
       screen.getByRole("button", { name: /log in/i }),
     );

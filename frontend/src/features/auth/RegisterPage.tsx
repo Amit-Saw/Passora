@@ -10,10 +10,7 @@ import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { ApiError } from "../../lib/api-client";
-import {
-  getApiFieldErrors,
-  register as registerAccount,
-} from "./auth-api";
+import { getApiFieldErrors, register as registerAccount } from "./auth-api";
 
 const registerSchema = z
   .object({

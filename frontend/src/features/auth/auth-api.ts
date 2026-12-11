@@ -28,9 +28,7 @@ export type RegisterRequest = {
   password: string;
 };
 
-export function getApiFieldErrors(
-  error: unknown,
-): Record<string, string> {
+export function getApiFieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError) || error.code !== "VALIDATION_ERROR") {
     return {};
   }
@@ -49,10 +47,7 @@ export function getApiFieldErrors(
   }
 
   return fields.reduce<Record<string, string>>((errors, field) => {
-    if (
-      typeof field.field === "string" &&
-      typeof field.message === "string"
-    ) {
+    if (typeof field.field === "string" && typeof field.message === "string") {
       errors[field.field] = field.message;
     }
     return errors;
