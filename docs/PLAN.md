@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 8 — Core Product Verification
     Current task: QA-001 — P0 Product Audit
-    Task status: IN_PROGRESS
+    Task status: REVIEW
     Last completed task: Frontend Completion Gate
     Backend status: P0 approved and integrated into main
     Frontend status: P0 gate approved; UI-001–UI-007 implemented and verified
     Database status: Demo migration applied; 60 matching local development events
     Test status: 285 backend tests passing; 63 frontend tests passing
     Deployment status: Not deployed
-    Next action: Execute the P0 audit and record actual results before REL-001
+    Next action: Request QA-001 approval, then proceed to REL-001 release verification
 
 QA-002, REL-001, REL-002 and subsequent tasks remain TODO.
 
@@ -1768,6 +1768,42 @@ Example:
     FIX-002 — Resolve administrative form validation
 
 Do not silently expand the original implementation tasks.
+
+Status: REVIEW — P0 audit executed 2026-12-12 on merged `main`; awaiting human
+approval. No release-blocking defects were found, so no FIX task was opened.
+
+Audit results (actual):
+- Backend: all 285 tests pass; 95% total coverage with branch coverage
+  (1116 statements, 43 missed) against the 85% release minimum. Critical
+  services measured: bookings 98%, events service 93%, auth service 96%.
+- Frontend: all 63 tests pass; 93.9% statement, 83.9% branch, 84.5% function
+  coverage against the 75% target.
+- Concurrency: `pytest -m concurrency` executed 19 tests (booking/inventory,
+  event, administrative inventory, and registration races); all pass.
+- API contract: the running backend exposes exactly 14 operations
+  (11 paths), matching the documented P0 and supporting endpoint set; no P1
+  metrics, idempotency, or logout-only surface is presented as complete.
+  Contract tests pass. Health endpoints are outside `/openapi.json` by
+  design.
+- Security/data integrity: no credential patterns found in tracked files;
+  no generated dependency, coverage, or build directories are tracked;
+  production dependency audit reports 0 vulnerabilities; the earlier P0
+  readiness audit (Section 12) remains applicable.
+- Responsive/accessibility: browser checks at emulated 375/768/1024/1440px
+  and login Lighthouse accessibility 100 (see Frontend Completion Gate).
+  Retained limitations still apply: emulated viewports, no screen-reader
+  session, no formal WCAG claim.
+- Manual journeys: customer booking/cancellation and admin create/update/
+  inventory/archive flows were exercised in the browser (see gate record).
+- Quality checks: Ruff lint/format and mypy pass. ESLint, TypeScript and the
+  production build pass. Repository-wide Prettier reports 61 files locally
+  because this Windows checkout uses CRLF while Prettier expects LF; CI on
+  Linux passes the same command. All changed files were formatted before
+  merge. This is a known environment artifact, not a release blocker.
+
+Remaining limitations: human audit approval; automated Playwright E2E (QA-002)
+is P1; local QA data remains in the development database; public image-rights
+review remains. No deployment.
 
 ### Core Product Release Candidate
 
