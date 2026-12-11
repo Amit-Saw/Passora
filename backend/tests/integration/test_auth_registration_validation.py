@@ -55,6 +55,25 @@ def test_register_request_preserves_password_whitespace(
     assert response.status_code == 201
 
 
+def test_email_length_applies_after_normalization_for_registration_and_login(
+    auth_client: TestClient,
+) -> None:
+    email = "a" * 64 + "@" + "b" * 63 + "." + "c" * 63 + "." + "d" * 57 + ".com"
+    assert len(email) == 254
+    padded = f"  {email.upper()}  "
+
+    registered = auth_client.post(
+        "/api/auth/register", json=registration_payload(email=padded)
+    )
+    assert registered.status_code == 201
+    assert registered.json()["email"] == email
+
+    login = auth_client.post(
+        "/api/auth/login", json={"email": padded, "password": PASSWORD}
+    )
+    assert login.status_code == 200
+
+
 @pytest.mark.parametrize(
     "payload",
     [
