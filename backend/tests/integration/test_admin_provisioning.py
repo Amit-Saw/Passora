@@ -42,9 +42,7 @@ def test_cli_provisions_admin(
 ) -> None:
     settings = make_cli_settings(integration_settings)
 
-    exit_code = provision(
-        settings, monkeypatch, email=" Admin@Example.com "
-    )
+    exit_code = provision(settings, monkeypatch, email=" Admin@Example.com ")
 
     assert exit_code == 0
     with test_engine.connect() as connection:

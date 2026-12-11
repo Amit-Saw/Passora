@@ -1,9 +1,13 @@
 import argparse
 import getpass
 import os
+import sys
+
+from pydantic import ValidationError
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine_from_settings, create_session_factory
+from app.modules.auth.exceptions import EmailAlreadyExists
 from app.modules.auth.service import AdminProvisioningService
 
 PASSWORD_ENV_VAR = "PASSORA_ADMIN_PASSWORD"
@@ -33,9 +37,17 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> int
     try:
         session_factory = create_session_factory(engine)
         with session_factory() as session:
-            user = AdminProvisioningService(session).provision(
-                name=args.name, email=args.email, password=resolve_password()
-            )
+            try:
+                user = AdminProvisioningService(session).provision(
+                    name=args.name, email=args.email, password=resolve_password()
+                )
+            except EmailAlreadyExists:
+                print("Error: an account with this email already exists.", file=sys.stderr)
+                return 1
+            except ValidationError as error:
+                for detail in error.errors():
+                    print(f"Error: {detail['msg']}", file=sys.stderr)
+                return 1
             print(f"Administrator {user.email} provisioned.")
             return 0
     finally:

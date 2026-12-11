@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.modules.auth.exceptions import EmailAlreadyExists, InvalidCredentials
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.repository import UserRepository
+from app.modules.auth.schemas import RegisterRequest
 from app.modules.auth.security import hash_password, normalize_email, verify_password
 
 
@@ -11,6 +12,37 @@ def verify_credentials(user: User | None, password: str) -> User:
     """Return the account for valid credentials or raise a generic failure."""
     if user is None or not verify_password(user.password_hash, password):
         raise InvalidCredentials
+    return user
+
+
+def _persist_account(
+    session: Session,
+    users: UserRepository,
+    *,
+    name: str,
+    email: str,
+    password: str,
+    role: UserRole,
+) -> User:
+    """Persist one account, translating duplicate identities into a domain failure."""
+    normalized_email = normalize_email(email)
+    if users.get_by_email(normalized_email) is not None:
+        raise EmailAlreadyExists(normalized_email)
+
+    user = User(
+        name=name,
+        email=normalized_email,
+        password_hash=hash_password(password),
+        role=role.value,
+    )
+    users.add(user)
+    try:
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if "uq_users_email" in str(error.orig):
+            raise EmailAlreadyExists(normalized_email) from error
+        raise
     return user
 
 
@@ -33,15 +65,15 @@ class AdminProvisioningService:
         self._users = UserRepository(session)
 
     def provision(self, *, name: str, email: str, password: str) -> User:
-        user = User(
-            name=name.strip(),
-            email=normalize_email(email),
-            password_hash=hash_password(password),
-            role=UserRole.ADMIN.value,
+        validated = RegisterRequest(name=name, email=email, password=password)
+        return _persist_account(
+            self._session,
+            self._users,
+            name=validated.name,
+            email=validated.email,
+            password=validated.password,
+            role=UserRole.ADMIN,
         )
-        self._users.add(user)
-        self._session.commit()
-        return user
 
 
 class RegistrationService:
@@ -52,22 +84,11 @@ class RegistrationService:
         self._users = UserRepository(session)
 
     def register(self, *, name: str, email: str, password: str) -> User:
-        normalized_email = normalize_email(email)
-        if self._users.get_by_email(normalized_email) is not None:
-            raise EmailAlreadyExists(normalized_email)
-
-        user = User(
+        return _persist_account(
+            self._session,
+            self._users,
             name=name,
-            email=normalized_email,
-            password_hash=hash_password(password),
-            role=UserRole.USER.value,
+            email=email,
+            password=password,
+            role=UserRole.USER,
         )
-        self._users.add(user)
-        try:
-            self._session.commit()
-        except IntegrityError as error:
-            self._session.rollback()
-            if "uq_users_email" in str(error.orig):
-                raise EmailAlreadyExists(normalized_email) from error
-            raise
-        return user
