@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 2 — Authentication
-    Current task: AUTH-003
-    Task status: REVIEW
-    Last completed task: AUTH-002
-    Backend status: Registration, login, and JWT issuance implemented and verified
+    Current task: AUTH-004
+    Task status: IN_PROGRESS
+    Last completed task: AUTH-003
+    Backend status: Registration and login complete; authorization in progress
     Frontend status: Not implemented
     Database status: Users migration applied to development and test databases
     Test status: 48 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of AUTH-003; starting AUTH-004 requires approval
+    Next action: Complete AUTH-004 Red-Green-Refactor cycles and verification
 
 All subsequent implementation tasks remain TODO.
 
@@ -488,7 +488,7 @@ Acceptance:
 
 #### Implementation progress — 2026-12-11
 
-Status: REVIEW; implementation and verification complete, awaiting human review.
+Status: DONE; human review accepted 2026-12-11.
 
 - Added HS256 JWT issuance and verification with sub, iat, exp, iss, and aud
   claims, configured lifetime, and explicit algorithm allowlisting.
@@ -1738,8 +1738,8 @@ Include only relevant document references in each actual task prompt.
 |---|---|---|
 | AUTH-001 | P0 | DONE |
 | AUTH-002 | P0 | DONE |
-| AUTH-003 | P0 | REVIEW |
-| AUTH-004 | P0 | TODO |
+| AUTH-003 | P0 | DONE |
+| AUTH-004 | P0 | IN_PROGRESS |
 | AUTH-005 | P0 | TODO |
 | EVT-001 | P0 | TODO |
 | EVT-002 | P0 | TODO |
