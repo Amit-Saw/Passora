@@ -102,17 +102,16 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 3 checkpoint
-    Current task: Event Management Checkpoint
-    Task status: REVIEW
+    Current phase: Phase 4 — Booking and Cancellation
+    Current task: BOOK-001
+    Task status: IN_PROGRESS
     Last completed task: EVT-006
-    Backend status: Event management milestones implemented and verified
+    Backend status: Event management verified; atomic booking in progress
     Frontend status: Not implemented
-    Database status: Users and events migrations applied
+    Database status: Users and events migrations applied; bookings in progress
     Test status: 142 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of the Event Management Checkpoint;
-      BOOK-001 requires approval and the Section 1 gate
+    Next action: Complete BOOK-001 Red-Green-Refactor cycles and verification
 
 All subsequent implementation tasks remain TODO.
 
@@ -1864,7 +1863,7 @@ Include only relevant document references in each actual task prompt.
 | EVT-004 | P0 | DONE |
 | EVT-005 | P0 | DONE |
 | EVT-006 | P0 | DONE |
-| BOOK-001 | P0 | TODO |
+| BOOK-001 | P0 | IN_PROGRESS |
 | BOOK-002 | P0 | TODO |
 | BOOK-003 | P0 | TODO |
 | BOOK-004 | P0 | TODO |
