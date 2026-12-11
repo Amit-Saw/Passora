@@ -1,6 +1,7 @@
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,6 +44,116 @@ def event_inventory(engine: Engine, event_id: UUID) -> tuple[int, int]:
 def booking_count(engine: Engine) -> int:
     with engine.connect() as connection:
         return int(connection.execute(text("SELECT count(*) FROM bookings")).scalar_one())
+
+
+def test_sold_out_event_booking_fails(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    event = create_event_record(total_capacity=2, available_seats=0)
+
+    response = book(auth_client, user_headers, event.id, 1)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "INSUFFICIENT_SEATS"
+
+
+def test_insufficient_inventory_is_rejected(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    event = create_event_record(total_capacity=5, available_seats=2)
+
+    response = book(auth_client, user_headers, event.id, 3)
+
+    assert response.status_code == 409
+    error = response.json()["error"]
+    assert error["code"] == "INSUFFICIENT_SEATS"
+    assert error["details"] == {"requested_tickets": 3, "available_seats": 2}
+    assert event_inventory(test_engine, event.id) == (5, 2)
+    assert booking_count(test_engine) == 0
+
+
+@pytest.mark.parametrize("tickets", [0, -1, 1.5, True, "2", None])
+def test_invalid_ticket_quantities_are_rejected(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+    tickets: object,
+) -> None:
+    event = create_event_record(total_capacity=10, available_seats=10)
+
+    response = book(auth_client, user_headers, event.id, tickets)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert booking_count(test_engine) == 0
+    assert event_inventory(test_engine, event.id) == (10, 10)
+
+
+def test_missing_ticket_quantity_is_rejected(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    event = create_event_record(total_capacity=10, available_seats=10)
+
+    response = auth_client.post(f"/api/events/{event.id}/book", json={}, headers=user_headers)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert booking_count(test_engine) == 0
+
+
+def test_unknown_event_is_rejected(
+    auth_client: TestClient, user_headers: dict[str, str], clean_events: None
+) -> None:
+    response = book(auth_client, user_headers, uuid4(), 1)
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "EVENT_NOT_FOUND"
+
+
+def test_started_event_is_rejected(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+) -> None:
+    event = create_event_record(
+        starts_at=datetime.now(UTC) - timedelta(hours=1),
+        total_capacity=10,
+        available_seats=10,
+    )
+
+    response = book(auth_client, user_headers, event.id, 1)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
+    assert event_inventory(test_engine, event.id) == (10, 10)
+    assert booking_count(test_engine) == 0
+
+
+def test_booking_at_exact_event_start_is_rejected(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    event = create_event_record(
+        starts_at=datetime.now(UTC),
+        total_capacity=10,
+        available_seats=10,
+    )
+
+    response = book(auth_client, user_headers, event.id, 1)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
 
 
 def test_valid_booking_creates_confirmed_reservation(
