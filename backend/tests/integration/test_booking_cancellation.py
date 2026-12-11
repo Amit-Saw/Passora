@@ -201,6 +201,32 @@ def test_cancelling_one_booking_does_not_modify_another(
     assert event_inventory(test_engine, event.id) == (10, 8)
 
 
+def test_persistence_failure_rolls_back_cancellation(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(total_capacity=10, available_seats=8)
+    booking_id = create_booking(test_engine, user_id=user_id, event_id=event.id)
+
+    def failing_commit(self: Session) -> None:
+        self.flush()
+        raise RuntimeError("simulated cancellation failure")
+
+    monkeypatch.setattr(Session, "commit", failing_commit)
+
+    with pytest.raises(RuntimeError, match="simulated cancellation failure"):
+        cancel(auth_client, user_headers, booking_id)
+
+    row = booking_row(test_engine, booking_id)
+    assert row["status"] == "CONFIRMED"
+    assert row["cancelled_at"] is None
+    assert event_inventory(test_engine, event.id) == (10, 8)
+
+
 def test_eligible_cancellation_succeeds(
     auth_client: TestClient,
     user_headers: dict[str, str],
