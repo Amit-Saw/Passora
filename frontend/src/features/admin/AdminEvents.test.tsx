@@ -201,18 +201,27 @@ describe("administrative event management", () => {
       is_demo: true,
     };
     server.use(
-      http.get(`http://localhost:8000/api/events/${event.id}`, () => HttpResponse.json(demo)),
-      http.put(`http://localhost:8000/api/events/${event.id}`, async ({ request }) => {
-        submittedPayload = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({ ...demo, ...submittedPayload });
-      }),
+      http.get(`http://localhost:8000/api/events/${event.id}`, () =>
+        HttpResponse.json(demo),
+      ),
+      http.put(
+        `http://localhost:8000/api/events/${event.id}`,
+        async ({ request }) => {
+          submittedPayload = (await request.json()) as Record<string, unknown>;
+          return HttpResponse.json({ ...demo, ...submittedPayload });
+        },
+      ),
     );
     await authenticateAsAdmin();
-    await userEvent.setup().click(await screen.findByRole("link", { name: /^edit$/i }));
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("link", { name: /^edit$/i }));
     const description = await screen.findByLabelText(/^description$/i);
     await userEvent.setup().clear(description);
     await userEvent.setup().type(description, "Updated fictional description");
-    await userEvent.setup().click(screen.getByRole("button", { name: /save changes/i }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /save changes/i }));
     await waitFor(() => expect(window.location.pathname).toBe("/admin/events"));
     expect(submittedPayload).toMatchObject({
       description: "Updated fictional description",

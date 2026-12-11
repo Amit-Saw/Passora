@@ -61,7 +61,9 @@ const booking = {
   },
 };
 
-async function authenticateAndOpenEvent(eventResponse = event) {
+async function authenticateAndOpenEvent(
+  eventResponse: Record<string, unknown> = event,
+) {
   server.use(
     http.post("http://localhost:8000/api/auth/login", () =>
       HttpResponse.json({
@@ -113,12 +115,20 @@ describe("event details and reservation", () => {
       image_credit: "Pexels contributor",
     });
     expect(screen.getByText("Demo event")).toBeInTheDocument();
-    expect(screen.getByText("<strong>Fictional show</strong>")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Illustrative performance" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /pexels contributor/i })).toHaveAttribute(
-      "href", "https://www.pexels.com/photo/518389/",
-    );
-    expect(document.querySelector("strong")).not.toHaveTextContent("Fictional show");
+    expect(
+      screen.getByText("<strong>Fictional show</strong>"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Illustrative performance" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /pexels contributor/i }),
+    ).toHaveAttribute("href", "https://www.pexels.com/photo/518389/");
+    expect(
+      screen
+        .getByText("<strong>Fictional show</strong>")
+        .querySelector("strong"),
+    ).toBeNull();
   });
   it("starts at one ticket and renders event details", async () => {
     await authenticateAndOpenEvent();

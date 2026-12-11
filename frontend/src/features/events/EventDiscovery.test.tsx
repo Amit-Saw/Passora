@@ -284,11 +284,17 @@ describe("event discovery", () => {
     await authenticate();
 
     expect(await screen.findByText("Demo event")).toBeInTheDocument();
-    expect(screen.getByText(/events, venues, and tickets are fictional/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/events, venues, and tickets are fictional/i),
+    ).toBeInTheDocument();
     expect(screen.getByText(demo.description)).toBeInTheDocument();
     const image = screen.getByRole("img", { name: demo.image_alt });
     expect(image).toHaveAttribute("loading", "lazy");
     image.dispatchEvent(new Event("error"));
-    await waitFor(() => expect(screen.queryByRole("img", { name: demo.image_alt })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("img", { name: demo.image_alt }),
+      ).not.toBeInTheDocument(),
+    );
   });
 });

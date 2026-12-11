@@ -29,6 +29,34 @@ const formSchema = z.object({
     .int("Inventory must be a whole number.")
     .min(0, "Inventory cannot be negative.")
     .max(1_000_000),
+  description: z.string().max(5000),
+  image_url: z
+    .string()
+    .max(500)
+    .refine(
+      (value) =>
+        !value || /^https:\/\/images\.pexels\.com\/photos\//.test(value),
+      "Use an approved Pexels image URL.",
+    ),
+  banner_url: z
+    .string()
+    .max(500)
+    .refine(
+      (value) =>
+        !value || /^https:\/\/images\.pexels\.com\/photos\//.test(value),
+      "Use an approved Pexels banner URL.",
+    ),
+  image_alt: z.string().max(300),
+  image_source: z.string().max(100),
+  image_source_url: z
+    .string()
+    .max(500)
+    .refine(
+      (value) => !value || /^https:\/\/www\.pexels\.com\/photo\//.test(value),
+      "Use a Pexels photo source page.",
+    ),
+  image_credit: z.string().max(200),
+  is_demo: z.boolean(),
 });
 
 type FormInput = z.input<typeof formSchema>;
@@ -43,6 +71,14 @@ export type EventFormValues = {
   ticket_price: string;
   available_seats?: number;
   total_capacity?: number;
+  description: string | null;
+  image_url: string | null;
+  banner_url: string | null;
+  image_alt: string | null;
+  image_source: string | null;
+  image_source_url: string | null;
+  image_credit: string | null;
+  is_demo: boolean;
 };
 
 type EventFormProps = {
@@ -94,6 +130,14 @@ export function EventForm({
       time: parts?.time ?? "",
       ticket_price: event?.ticket_price ?? "",
       inventory: event?.total_capacity ?? 0,
+      description: event?.description ?? "",
+      image_url: event?.image_url ?? "",
+      banner_url: event?.banner_url ?? "",
+      image_alt: event?.image_alt ?? "",
+      image_source: event?.image_source ?? "",
+      image_source_url: event?.image_source_url ?? "",
+      image_credit: event?.image_credit ?? "",
+      is_demo: event?.is_demo ?? false,
     },
   });
 
@@ -105,6 +149,14 @@ export function EventForm({
       category: values.category,
       starts_at: localDateTimeToUtc(values.date, values.time),
       ticket_price: values.ticket_price,
+      description: values.description || null,
+      image_url: values.image_url || null,
+      banner_url: values.banner_url || null,
+      image_alt: values.image_alt || null,
+      image_source: values.image_source || null,
+      image_source_url: values.image_source_url || null,
+      image_credit: values.image_credit || null,
+      is_demo: values.is_demo,
     };
 
     if (event) {
@@ -158,6 +210,73 @@ export function EventForm({
             </select>
           </FormField>
         </div>
+      </section>
+
+      <section className="rounded-xl border border-border bg-surface p-6">
+        <h2 className="text-lg font-semibold">Presentation</h2>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <FormField
+              label="Description"
+              htmlFor="event-description"
+              error={errors.description?.message}
+            >
+              <textarea
+                id="event-description"
+                rows={5}
+                maxLength={5000}
+                className="w-full rounded-lg border border-input-border bg-surface p-3 text-sm"
+                {...register("description")}
+              />
+            </FormField>
+          </div>
+          <FormField
+            label="Card image URL"
+            htmlFor="event-image-url"
+            error={errors.image_url?.message}
+          >
+            <Input id="event-image-url" {...register("image_url")} />
+          </FormField>
+          <FormField
+            label="Banner URL"
+            htmlFor="event-banner-url"
+            error={errors.banner_url?.message}
+          >
+            <Input id="event-banner-url" {...register("banner_url")} />
+          </FormField>
+          <FormField
+            label="Image alt text"
+            htmlFor="event-image-alt"
+            error={errors.image_alt?.message}
+          >
+            <Input id="event-image-alt" {...register("image_alt")} />
+          </FormField>
+          <FormField
+            label="Image source"
+            htmlFor="event-image-source"
+            error={errors.image_source?.message}
+          >
+            <Input id="event-image-source" {...register("image_source")} />
+          </FormField>
+          <FormField
+            label="Image source URL"
+            htmlFor="event-source-url"
+            error={errors.image_source_url?.message}
+          >
+            <Input id="event-source-url" {...register("image_source_url")} />
+          </FormField>
+          <FormField
+            label="Image credit"
+            htmlFor="event-credit"
+            error={errors.image_credit?.message}
+          >
+            <Input id="event-credit" {...register("image_credit")} />
+          </FormField>
+        </div>
+        <label className="mt-5 flex items-center gap-2 text-sm">
+          <input type="checkbox" {...register("is_demo")} /> Demo event
+          (fictional)
+        </label>
       </section>
 
       <section className="rounded-xl border border-border bg-surface p-6">
