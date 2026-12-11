@@ -4,6 +4,8 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app.core.config import get_settings
+from app.core.database import Base
+from app.modules.auth import models  # noqa: F401  (registers ORM metadata for autogenerate)
 
 config = context.config
 
@@ -11,8 +13,10 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 settings = get_settings()
-database_url = settings.test_database_url if settings.app_env == "test" else settings.database_url
-target_metadata = None
+database_url = config.attributes.get("database_url") or (
+    settings.test_database_url if settings.app_env == "test" else settings.database_url
+)
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:

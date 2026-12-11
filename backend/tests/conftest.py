@@ -5,7 +5,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -39,18 +39,29 @@ def test_engine(integration_settings: Settings, migrated_test_database: None) ->
 
 
 @pytest.fixture
-def db_session(
-    test_engine: Engine, migrated_test_database: None
-) -> Iterator[Session]:
+def clean_users(test_engine: Engine, migrated_test_database: None) -> Iterator[None]:
+    """Isolate each test from users persisted by another test."""
+    with test_engine.begin() as connection:
+        connection.execute(text("TRUNCATE TABLE users"))
+    try:
+        yield
+    finally:
+        with test_engine.begin() as connection:
+            connection.execute(text("TRUNCATE TABLE users"))
+
+
+@pytest.fixture
+def db_session(test_engine: Engine, clean_users: None) -> Iterator[Session]:
     with Session(test_engine, autoflush=False, expire_on_commit=False) as session:
         yield session
 
 
 @pytest.fixture
-def auth_client(
-    integration_settings: Settings, migrated_test_database: None
-) -> Iterator[TestClient]:
-    application = create_app(integration_settings)
+def auth_client(integration_settings: Settings, clean_users: None) -> Iterator[TestClient]:
+    test_settings = integration_settings.model_copy(
+        update={"database_url": integration_settings.test_database_url}
+    )
+    application = create_app(test_settings)
     try:
         with TestClient(application) as client:
             yield client

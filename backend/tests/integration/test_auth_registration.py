@@ -22,9 +22,7 @@ def registration_payload() -> dict[str, str]:
     }
 
 
-def test_valid_registration_persists_one_user(
-    auth_client: TestClient, test_engine: Engine
-) -> None:
+def test_valid_registration_persists_one_user(auth_client: TestClient, test_engine: Engine) -> None:
     response = auth_client.post("/api/auth/register", json=registration_payload())
 
     assert response.status_code == 201
