@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 1 — Project Initialization
     Current task: SET-003
-    Task status: IN_PROGRESS
-    Last completed task: SET-002
-    Backend status: Foundation implemented and verified
+    Task status: DONE
+    Last completed task: SET-003
+    Backend status: Foundation verified in CI
     Frontend status: Not implemented
     Database status: Development and disposable test databases running
-    Test status: 10 backend tests passing
+    Test status: 10 backend tests passing in CI
     Deployment status: Not deployed
-    Next action: Authorize push to execute CI and complete SET-003 verification
+    Next action: Await approval to start AUTH-001
 
 All subsequent implementation tasks remain TODO.
 
@@ -373,18 +373,15 @@ This task may run after the P0 backend foundation or be consolidated into OPS-00
 
 #### Implementation progress — 2026-12-11
 
-Status: IN_PROGRESS; workflow and local verification complete; GitHub Actions
-execution pending push authorization.
+Status: DONE; verified by successful GitHub Actions run 48742091747 on 2026-12-11.
 
-- Added .github/workflows/ci.yml for pushes and pull requests to main, plus manual runs.
-- Backend job uses locked uv dependencies, PostgreSQL 17 on port 5433, test
-  migrations, Ruff, mypy, pytest coverage, and coverage artifact upload.
-- Actions are pinned to reviewed commit SHAs; workflow permissions are read-only;
-  credentials are test-only values.
-- YAML parsing and actionlint 1.7.12 validation passed.
-- Local equivalent checks passed: Alembic, Ruff check/format, mypy, 10 tests, and
-  99% statement coverage.
-- Actual GitHub Actions execution remains pending push authorization.
+- Initial run 48741776682 failed because DATABASE_URL and TEST_DATABASE_URL both
+  referenced passora_test, causing the isolation assertion to fail.
+- Fixed the CI configuration to use a distinct passora_ci_dev development URL;
+  the application test assertions were not weakened.
+- Successful run verified test migrations, Ruff lint and formatting, mypy,
+  10 passing tests, 99% statement coverage, and coverage artifact upload.
+- Workflow URL: https://github.com/Amit-Saw/Passora/actions/runs/48742091747
 
 ## 7. Phase 2 — Authentication
 
@@ -1691,7 +1688,7 @@ Include only relevant document references in each actual task prompt.
 |---|---|---|
 | SET-001 | P0 | DONE |
 | SET-002 | P0 | DONE |
-| SET-003 | P1 | IN_PROGRESS |
+| SET-003 | P1 | DONE |
 
 ### Backend
 
