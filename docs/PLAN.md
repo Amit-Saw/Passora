@@ -102,16 +102,16 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 1 — Project Initialization
-    Current task: SET-003
-    Task status: DONE
+    Current phase: Phase 2 — Authentication
+    Current task: AUTH-001
+    Task status: REVIEW
     Last completed task: SET-003
-    Backend status: Foundation verified in CI
+    Backend status: User registration implemented and verified
     Frontend status: Not implemented
-    Database status: Development and disposable test databases running
-    Test status: 10 backend tests passing in CI
+    Database status: Users migration applied to development and test databases
+    Test status: 17 backend tests passing locally
     Deployment status: Not deployed
-    Next action: Await approval to start AUTH-001
+    Next action: Human review of AUTH-001; starting AUTH-002 requires approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -409,6 +409,21 @@ Acceptance:
 - Password is securely hashed.
 - Response excludes sensitive fields.
 - User migration applies successfully.
+
+#### Implementation progress — 2026-12-11
+
+Status: REVIEW; implementation and local verification complete, awaiting human review.
+
+- Added the users ORM model and Alembic migration 02aa587bc3b1 with normalized
+  email uniqueness, role and non-empty check constraints, and UTC timestamps.
+- Added Argon2id password hashing, user repository, registration service, and
+  POST /api/auth/register returning UserResponse.
+- Covered UT-A01, UT-A03, IT-A01, IT-A05, and DB-01; the full suite has 17
+  passing tests.
+- Ruff check/format and mypy passed. The migration applied to development and
+  test databases, and alembic check reported no pending schema changes.
+- Full field validation, duplicate conflict responses, and privileged-field
+  authorization tests remain in AUTH-002; unexpected fields are already rejected.
 
 ### AUTH-002 — Registration Validation
 
@@ -1694,7 +1709,7 @@ Include only relevant document references in each actual task prompt.
 
 | Task | Priority | Status |
 |---|---|---|
-| AUTH-001 | P0 | TODO |
+| AUTH-001 | P0 | REVIEW |
 | AUTH-002 | P0 | TODO |
 | AUTH-003 | P0 | TODO |
 | AUTH-004 | P0 | TODO |
