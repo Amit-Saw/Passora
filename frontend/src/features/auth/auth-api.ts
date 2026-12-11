@@ -55,11 +55,15 @@ export function getApiFieldErrors(error: unknown): Record<string, string> {
 }
 
 export async function login(request: LoginRequest) {
-  const response = await apiClient.post<unknown>("/api/auth/login", request);
+  const response = await apiClient.post<unknown>("/api/auth/login", request, {
+    handleUnauthorized: false,
+  });
   return tokenResponseSchema.parse(response);
 }
 
 export async function register(request: RegisterRequest) {
-  const response = await apiClient.post<unknown>("/api/auth/register", request);
+  const response = await apiClient.post<unknown>("/api/auth/register", request, {
+    handleUnauthorized: false,
+  });
   return userSchema.parse(response);
 }

@@ -11,6 +11,7 @@ type ApiErrorPayload = {
 
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
+  handleUnauthorized?: boolean;
 };
 
 export class ApiError extends Error {
@@ -45,7 +46,12 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 
 async function request<T>(
   path: string,
-  { body, headers, ...options }: RequestOptions = {},
+  {
+    body,
+    headers,
+    handleUnauthorized = true,
+    ...options
+  }: RequestOptions = {},
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
 
@@ -81,7 +87,7 @@ async function request<T>(
     .catch(() => null)) as ApiErrorPayload | null;
 
   if (!response.ok) {
-    if (response.status === 401) {
+    if (response.status === 401 && handleUnauthorized) {
       unauthorizedHandler?.();
     }
 
