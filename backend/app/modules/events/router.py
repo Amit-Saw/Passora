@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
@@ -22,6 +23,15 @@ def list_upcoming_events(
     _: Annotated[Principal, Depends(get_current_principal)],
 ) -> list[Event]:
     return EventService(session).list_upcoming()
+
+
+@router.get("/{event_id}", response_model=EventResponse)
+def get_event(
+    event_id: UUID,
+    session: Annotated[Session, Depends(get_db_session)],
+    _: Annotated[Principal, Depends(get_current_principal)],
+) -> Event:
+    return EventService(session).get_event(event_id)
 
 
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)

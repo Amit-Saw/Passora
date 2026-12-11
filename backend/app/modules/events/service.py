@@ -1,10 +1,15 @@
 from datetime import datetime
+from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
-from app.modules.events.exceptions import EventCodeAlreadyExists, InvalidEventStart
+from app.modules.events.exceptions import (
+    EventCodeAlreadyExists,
+    EventNotFound,
+    InvalidEventStart,
+)
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
 from app.modules.events.schemas import EventCreateRequest
@@ -32,6 +37,12 @@ class EventService:
 
     def list_upcoming(self, *, now: datetime | None = None) -> list[Event]:
         return self._events.list_upcoming(now or utc_now())
+
+    def get_event(self, event_id: UUID) -> Event:
+        event = self._events.get_active_by_id(event_id)
+        if event is None:
+            raise EventNotFound(event_id)
+        return event
 
     def create(self, payload: EventCreateRequest, *, now: datetime | None = None) -> Event:
         validate_event_start(payload.starts_at, now or utc_now())

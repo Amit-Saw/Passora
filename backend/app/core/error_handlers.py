@@ -79,6 +79,19 @@ async def event_code_already_exists_handler(request: Request, exc: Exception) ->
     )
 
 
+async def event_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 404 for unknown or archived events."""
+    return JSONResponse(
+        status_code=404,
+        content={
+            "error": {
+                "code": "EVENT_NOT_FOUND",
+                "message": "The requested event is not available.",
+            }
+        },
+    )
+
+
 async def forbidden_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 403 when the current role is insufficient."""
     return JSONResponse(

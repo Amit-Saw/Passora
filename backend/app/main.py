@@ -12,6 +12,7 @@ from app.core.error_handlers import (
     authentication_error_handler,
     email_already_exists_handler,
     event_code_already_exists_handler,
+    event_not_found_handler,
     forbidden_handler,
     invalid_credentials_handler,
     invalid_event_start_handler,
@@ -23,7 +24,11 @@ from app.modules.auth.exceptions import (
     Forbidden,
     InvalidCredentials,
 )
-from app.modules.events.exceptions import EventCodeAlreadyExists, InvalidEventStart
+from app.modules.events.exceptions import (
+    EventCodeAlreadyExists,
+    EventNotFound,
+    InvalidEventStart,
+)
 
 
 @asynccontextmanager
@@ -57,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(Forbidden, forbidden_handler)
     application.add_exception_handler(InvalidEventStart, invalid_event_start_handler)
     application.add_exception_handler(EventCodeAlreadyExists, event_code_already_exists_handler)
+    application.add_exception_handler(EventNotFound, event_not_found_handler)
     application.include_router(api_router)
     return application
 
