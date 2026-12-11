@@ -233,7 +233,7 @@ describe("event details and reservation", () => {
         `/bookings/confirmation/${booking.id}`,
       ),
     );
-    expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument();
+    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
     expect(screen.getByText(/₹999\.98/)).toBeInTheDocument();
   });
 
