@@ -1,0 +1,526 @@
+# Passora — AI Conversation Index
+
+## 1. Purpose
+
+This directory preserves the AI conversations associated with the planning, implementation, testing, debugging, documentation, and maintenance of Passora.
+
+The objectives are to:
+
+- Maintain transparency regarding AI-assisted development.
+- Preserve original conversations and technical discussions.
+- Establish traceability between AI assistance, implementation tasks, and Git commits.
+- Support human review of technical decisions.
+- Document the evolution of the project.
+
+This index provides navigation and metadata. It does not replace original conversation records.
+
+AI governance and commit attribution requirements are defined in AGENTS.md and docs/ENGINEERING.md.
+
+## 2. AI Tools
+
+| Tool | Intended responsibility | Status |
+|---|---|---|
+| ChatGPT | Requirements analysis, planning, architecture, documentation, and technical discussions | Used |
+| OpenCode with OpenAI GPT-6 Astra | Repository baseline review and configuration/documentation assistance | Used |
+
+Add other AI tools only when they are actually used.
+
+## 3. Directory Organization
+
+Organize conversations by development session or meaningful workstream.
+
+Proposed structure:
+
+    prompts/
+    ├── INDEX.md
+    ├── 001-project-planning/
+    ├── 002-project-initialization/
+    ├── 003-backend-foundation/
+    ├── 004-authentication/
+    ├── 005-event-management/
+    ├── 006-booking/
+    ├── 007-cancellation/
+    ├── 008-inventory-concurrency/
+    ├── 009-customer-frontend/
+    ├── 010-admin-frontend/
+    ├── 011-testing-verification/
+    ├── 012-enhancements/
+    ├── 013-infrastructure-deployment/
+    └── 014-release-review/
+
+Create directories only when corresponding conversation records exist.
+
+Do not create empty directories or fabricated session records.
+
+Multiple sessions may belong to the same workstream.
+
+Preserve original exported filenames and formats where practical.
+
+## 4. Session Identification
+
+Assign each actual AI session a unique identifier.
+
+Format:
+
+    AI-001
+    AI-002
+    AI-003
+
+Identifiers remain unchanged after assignment.
+
+A session may cover multiple related tasks, provided its scope remains understandable.
+
+Suggested session title format:
+
+    <Task ID> — <Development objective>
+
+Examples:
+
+    AUTH-001 — User registration implementation
+    BOOK-001 — Atomic booking creation
+    INV-003 — Concurrent reservation verification
+    UI-004 — Event details and reservation interface
+
+These are naming examples, not completed sessions.
+
+Avoid opening unnecessary new conversations for individual functions or minor corrections within the same task.
+
+Start a new session when moving to a substantially different workstream or when existing context becomes unnecessarily large.
+
+## 5. Conversation Register
+
+| Session ID | Tool | Topic | Task references | Record | Status |
+|---|---|---|---|---|---|
+| AI-001 | ChatGPT | Complete project planning and consolidated documentation | SET-001 | Pending export or share link | PENDING |
+| AI-002 | OpenCode with OpenAI GPT-6 Astra | Repository baseline inspection, approved Git initialization, and documentation corrections | SET-001 | Pending complete session record | PENDING |
+
+### AI-001 — Project Planning and Documentation
+
+Tool: ChatGPT
+
+Session period: December 2026.
+
+Scope:
+
+- Functional requirements and business rules.
+- Technology stack selection.
+- Backend and frontend architecture.
+- Database schema and transaction management.
+- Authentication and authorization.
+- API contract design.
+- Visual identity and interface planning.
+- Testing and TDD strategy.
+- Git and AI-assisted development workflow.
+- Infrastructure and deployment planning.
+- Consolidated project documentation.
+
+Related task:
+
+    SET-001 — Repository and Planning Baseline
+
+Associated documents:
+
+    AGENTS.md
+    docs/REQUIREMENTS.md
+    docs/ARCHITECTURE.md
+    docs/DATABASE.md
+    docs/API_CONTRACT.md
+    docs/FRONTEND.md
+    docs/TESTING.md
+    docs/PLAN.md
+    docs/ENGINEERING.md
+    README.md
+    prompts/INDEX.md
+
+Preservation status:
+
+    Original conversation: Pending preservation
+    Export file: Not yet available
+    Share link: Not yet recorded
+    Associated commits: Pending
+    Redaction review: Pending
+    Human verification: Pending
+
+Preserve the complete original planning conversation, including earlier discussions, alternative approaches, corrections, rejected suggestions, and documentation revisions.
+
+Do not preserve only the final approved responses.
+
+Add separate entries if planning activities were conducted across multiple independent conversations.
+
+### AI-002 — Repository Baseline Review
+
+Tool: OpenCode
+
+Model: OpenAI GPT-6 Astra (openai/gpt-6-astra)
+
+Start date: 2026-12-11
+
+Task: SET-001
+
+Contribution: Repository and documentation inspection, tool/version checks,
+read-only remote and package metadata checks, .gitignore and .env.example
+preparation, baseline findings, approved local Git initialization, implementation
+sequence review, documentation corrections reflecting human decisions, follow-up
+environment verification, and complete proposed initial-commit review.
+
+Preservation status: PENDING; session continues, but no export, transcript, or share
+link is available. AI-001 and AI-002 remain pending until actual records are supplied.
+
+OpenCode CLI is not on PATH. A usable export mechanism has not been verified
+through the available tools. Preserve the original export if available; otherwise
+use the complete available user-visible verbatim conversation, including tool
+results and the final report. Document any unavailable content rather than
+reconstructing it. Review personal information and sensitive paths before publication.
+
+Associated commits: None; commits are not authorized.
+
+Redaction review: Pending.
+
+Human verification: Pending.
+
+This metadata is not a replacement for the complete session record.
+
+## 6. Session Status Definitions
+
+| Status | Meaning |
+|---|---|
+| ACTIVE | Conversation is currently being used |
+| PENDING | Conversation exists but has not been preserved |
+| PRESERVED | Original export, complete transcript, or share link is recorded |
+| VERIFIED | Record has been reviewed for completeness, accessibility, and sensitive information |
+| BLOCKED | Preservation is prevented by a documented limitation |
+
+A session must not be marked VERIFIED without checking its actual record.
+
+## 7. Conversation Preservation Methods
+
+Use one of the following methods for each session.
+
+### Method A — Original Export
+
+Preferred when the AI tool supports conversation exports.
+
+Procedure:
+
+1. Export the original conversation using the available tool functionality.
+2. Preserve its original format and content.
+3. Review it for permitted sensitive-information redactions.
+4. Place the file in the corresponding prompts/ directory.
+5. Add a relative file link to this index.
+6. Verify that the record is complete and readable.
+
+Supported formats depend on the original export mechanism.
+
+Do not convert original exports into rewritten summaries.
+
+### Method B — Public Share Link
+
+Use when the AI tool provides an accessible conversation-sharing feature.
+
+Procedure:
+
+1. Review the complete conversation for sensitive information.
+2. Create the share link.
+3. Record the actual URL in the conversation register.
+4. Verify accessibility without relying on the owner's authenticated session.
+5. Confirm that the shared conversation includes all intended messages.
+
+If the conversation continues after creating the link, verify whether the shared record includes subsequent messages.
+
+Update the preservation record when necessary.
+
+Do not invent share URLs or assume private conversation URLs are publicly accessible.
+
+### Method C — Complete Verbatim Transcript
+
+Use only when original export and accessible sharing are unavailable.
+
+Procedure:
+
+1. Copy the complete available conversation.
+2. Preserve message order and speaker identification.
+3. Include prompts, responses, corrections, and relevant tool outputs.
+4. Save the transcript without rewriting or summarizing its contents.
+5. Identify the originating AI tool.
+6. Record why an original export or share link was unavailable.
+
+If the tool does not expose part of the conversation, document that limitation.
+
+Do not reconstruct missing messages from memory.
+
+## 8. Permitted Redactions
+
+Redact only information that must not be publicly disclosed.
+
+Permitted categories:
+
+- Passwords and credentials.
+- API keys and access tokens.
+- Personal information.
+- Sensitive local filesystem paths.
+
+Use clear replacement markers where applicable:
+
+    [REDACTED: API KEY]
+    [REDACTED: PASSWORD]
+    [REDACTED: PERSONAL INFORMATION]
+    [REDACTED: LOCAL PATH]
+
+Record the redaction categories in the session metadata.
+
+Do not remove or modify:
+
+- Incorrect AI suggestions.
+- Failed implementation attempts.
+- Technical disagreements.
+- Debugging discussions.
+- Rejected architectural approaches.
+- Failed test results.
+- Human corrections.
+- Unsuccessful commands.
+
+The conversation history should accurately represent the development process.
+
+Never publish an unreviewed conversation containing credentials or private information.
+
+If an original export cannot be safely redacted without corrupting its format, use another supported preservation method and document the reason.
+
+## 9. Session Metadata Template
+
+Add the following metadata for each actual session.
+
+    Session ID:
+    Session title:
+    AI tool:
+    Model, if known:
+    Start date:
+    End date:
+
+    Related task IDs:
+    Related requirement IDs:
+
+    Conversation record:
+    Preservation method:
+    Preservation status:
+
+    Related commit SHAs:
+
+    Redactions applied:
+    Preservation limitations:
+    Human verification:
+
+Keep metadata concise.
+
+Do not invent model versions, timestamps, commit references, or verification results.
+
+Use "Unknown", "Pending", or "Not applicable" when appropriate.
+
+The metadata describes the conversation but does not replace its original content.
+
+## 10. Task and Commit Traceability
+
+Every implementation-related session should reference its corresponding task identifiers from docs/PLAN.md.
+
+Where applicable, also reference requirement identifiers from docs/REQUIREMENTS.md.
+
+After relevant commits are created, record their actual commit SHAs.
+
+Illustrative relationship:
+
+    AI session
+        -> Implementation task
+        -> Requirement
+        -> TDD milestones
+        -> Git commits
+        -> Verification evidence
+
+A single AI session may contribute to multiple commits.
+
+A single commit may contain contributions from multiple AI sessions or tools.
+
+Record the actual relationship rather than forcing a one-to-one mapping.
+
+### Commit Attribution
+
+AI-assisted commits must contain the appropriate co-author trailers.
+
+Example:
+
+    Co-authored-by: OpenCode <AI@users.noreply.github.com>
+
+Follow the complete attribution format defined in docs/ENGINEERING.md.
+
+Conversation references do not replace commit attribution.
+
+Commit attribution does not replace conversation preservation.
+
+### Commit Reference Verification
+
+Use Git to obtain actual commit identifiers:
+
+    git log --oneline
+    git log -1 --format=%H
+    git log -1 --format=%B
+
+Do not invent commit hashes.
+
+Record implementation commit references before committing the final index update.
+
+The index does not need to reference the commit that contains its own update.
+
+## 11. ChatGPT Session Workflow
+
+For planning, architectural discussions, and technical guidance:
+
+1. Assign a session identifier.
+2. Record the conversation's purpose.
+3. Conduct the relevant discussion.
+4. Preserve the complete conversation after the session concludes.
+5. Review the record for sensitive information.
+6. Add the export reference or verified share link.
+7. Associate relevant documents, tasks, and commits.
+8. Mark the record VERIFIED after human review.
+
+Preserve AI-001 before completing the repository initialization task.
+
+Do not assume that creating this index automatically exports the current conversation.
+
+## 12. Development Agent Session Workflow
+
+For implementation-oriented development:
+
+### Before Starting
+
+- Identify the approved implementation task.
+- Assign a session identifier.
+- Provide AGENTS.md and relevant documentation references.
+- Confirm task scope and commit authorization.
+
+### During Implementation
+
+Preserve the session containing:
+
+- Initial implementation instructions.
+- Clarification requests.
+- Technical decisions.
+- Generated changes and relevant tool output.
+- Test execution discussions.
+- Debugging attempts.
+- Human corrections.
+- Task completion report.
+
+Do not request artificial explanations solely to increase the amount of recorded content.
+
+### After Completion
+
+1. Review implementation changes and verification results.
+2. Preserve the original session using an available supported method.
+3. Review sensitive information.
+4. Update the conversation register.
+5. Record actual related commit SHAs.
+6. Record meaningful AI contributions for the final README reflection.
+7. Complete human verification.
+8. Proceed to the next approved task.
+
+If the actual development interface does not support a usable export or share mechanism, use the complete available verbatim transcript method.
+
+Verify actual export capabilities during project initialization.
+
+## 13. AI Usage Notes
+
+Maintain concise factual notes to support the final My AI Usage section in README.md.
+
+Record meaningful examples involving:
+
+- AI-assisted implementation decisions.
+- Useful technical suggestions.
+- Incorrect or unsuitable suggestions.
+- Human corrections.
+- Debugging assistance.
+- Test-driven development.
+- Architectural trade-offs.
+- Verification and learning outcomes.
+
+Suggested format:
+
+    Session ID:
+    Task ID:
+    AI contribution:
+    Concern or correction:
+    Human decision:
+    Verification:
+    Lesson learned:
+
+Do not duplicate entire conversations in these notes.
+
+Do not invent mistakes, corrections, or successful outcomes.
+
+The final README should reflect actual experiences rather than generic statements about AI.
+
+## 14. Git Preservation Rules
+
+Commit:
+
+- prompts/INDEX.md.
+- Original conversation exports.
+- Complete fallback transcripts.
+- Verified share-link records.
+- Approved redacted conversation copies.
+
+Do not commit:
+
+- Unredacted secret-bearing conversations.
+- AI authentication credentials.
+- Local AI application caches.
+- Unrelated personal conversations.
+- Temporary export files.
+- Unnecessary duplicate records.
+
+Do not ignore the entire prompts/ directory.
+
+If an export exceeds repository file-size limits, select another approved preservation method and document the limitation.
+
+Do not silently omit the conversation.
+
+Review preserved records before pushing them to a public repository.
+
+## 15. Final Conversation Audit
+
+Before release, verify:
+
+- [ ] All AI tools actually used are recorded.
+- [ ] All project-related AI sessions are indexed.
+- [ ] The complete planning conversation is preserved.
+- [ ] Implementation conversations are preserved.
+- [ ] Testing and debugging conversations are preserved.
+- [ ] Original exports or complete transcripts are readable.
+- [ ] Public share links are accessible.
+- [ ] Permitted redactions are applied.
+- [ ] No credentials or sensitive information remain exposed.
+- [ ] Related implementation tasks are identified.
+- [ ] Actual commit references are recorded where applicable.
+- [ ] AI-assisted commits contain accurate attribution.
+- [ ] Permanent conversation records are committed.
+- [ ] README.md accurately describes actual AI usage.
+- [ ] Preservation limitations are documented.
+- [ ] Human verification is complete.
+
+## 16. Current Preservation Summary
+
+| Metric | Current value |
+|---|---|
+| Registered AI sessions | 2 |
+| Preserved sessions | 0 |
+| Verified sessions | 0 |
+| Pending preservation (including active sessions) | 2 |
+| Recorded implementation commits | 0 |
+
+Update these values as actual sessions are recorded.
+
+The current register is an initial planning baseline, not a verified inventory of every conversation that may exist.
+
+## 17. Preservation Principle
+
+AI conversation records must accurately reflect how Passora was planned, developed, tested, corrected, and reviewed.
+
+Transparency takes precedence over presenting an artificially perfect development history.

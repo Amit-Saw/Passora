@@ -1,0 +1,1834 @@
+# Passora — Implementation Plan
+
+## 1. Execution Strategy
+
+Develop Passora incrementally using a backend-first approach.
+
+Implementation sequence:
+
+    Project initialization
+        -> Backend foundation
+        -> Authentication
+        -> Event management
+        -> Booking and cancellation
+        -> Inventory and concurrency verification
+        -> Customer frontend
+        -> Administrative frontend
+        -> Core product verification
+        -> Selected enhancements
+        -> Deployment and final release
+
+Complete and verify business-critical backend functionality before integrating the corresponding frontend workflows.
+
+Do not prioritize optional visual features or infrastructure over functional correctness, security, and data integrity.
+
+### Endpoint Protection and Integration Gates
+
+Task order describes incremental development milestones, not permission to expose
+incomplete endpoints on main. Before declaring an endpoint complete or merging
+changes that expose it on main, all its applicable protections and verification
+must pass:
+
+| Endpoint group | Required milestones and protections |
+|---|---|
+| Registration | AUTH-001–AUTH-002: validation, USER-only creation, normalized uniqueness, including duplicate-registration race |
+| Login and protected access | AUTH-003–AUTH-004: JWT validation, current database role, authorization, and session boundaries |
+| Event creation | EVT-001–EVT-002: ADMIN authorization, validation, inventory initialization, and duplicate-code race |
+| Customer/admin reads | EVT-003–EVT-004 as applicable: authentication, ADMIN-only management listing, visibility, and approved filtering/ordering |
+| Event updates, archival, and capacity changes | EVT-005–EVT-006, INV-001–INV-002, INV-004: confirmed-booking restrictions, capacity invariant, shared event locks, rollback, and administrative races |
+| Booking creation | BOOK-001–BOOK-002, INV-003–INV-004: authenticated ownership, strict input, current eligibility/price, atomic inventory deduction, rollback, and competing mutations |
+| Personal history | BOOK-003: authenticated owner-only retrieval and historical data preservation |
+| Cancellation | BOOK-004–BOOK-005, INV-003–INV-004: ownership including ADMIN, confirmed status, post-lock time validation, single restoration, rollback, and competing mutations |
+
+Keep staged backend work on a feature/integration branch while its gates are open.
+Task branches may target that branch, subject to approval. A task may be approved as
+an incremental milestone while endpoint completion remains explicitly pending;
+do not describe such a milestone as a complete or main-ready endpoint.
+These are integration gates, not circular task dependencies.
+
+Write protection tests before their implementations. Introduce authentication and
+ownership checks with each initial endpoint implementation. Booking and cancellation
+mutations must validate eligibility against locked current state from their first implementation;
+later tasks extend failure-path coverage and cross-operation verification.
+Track outstanding gates in each affected task's completion record.
+
+## 2. Priority Definitions
+
+| Priority | Meaning |
+|---|---|
+| P0 | Required for a functional, secure, reproducible core product |
+| P1 | Approved enhancements that improve product quality or operational readiness |
+| P2 | Optional improvements requiring available time and explicit approval |
+
+P0 tasks must not be deferred without explicit approval.
+
+P1 tasks may be reordered or deferred according to available time.
+
+P2 tasks must not begin until core functionality is stable.
+
+## 3. Documentation References
+
+| Document | Purpose |
+|---|---|
+| AGENTS.md | Agent operating rules and approval boundaries |
+| REQUIREMENTS.md | Functional requirements and business rules |
+| ARCHITECTURE.md | Technical architecture and module responsibilities |
+| DATABASE.md | Persistence, transactions, and concurrency |
+| API_CONTRACT.md | API schemas, endpoints, and security |
+| FRONTEND.md | Visual identity and frontend behaviour |
+| TESTING.md | Test scenarios and verification standards |
+| ENGINEERING.md | Git, engineering standards, CI/CD, and deployment |
+| README.md | Project usage and actual verification results |
+| prompts/INDEX.md | AI conversation records |
+
+For each task, read AGENTS.md, the relevant task definition, and only the necessary sections of supporting documents.
+
+Do not repeatedly load unrelated documentation or complete conversation histories.
+
+## 4. Task Status Model
+
+| Status | Meaning |
+|---|---|
+| TODO | Not started |
+| IN_PROGRESS | Approved and actively being implemented |
+| REVIEW | Implementation and verification complete; awaiting human review |
+| DONE | Verified and approved |
+| BLOCKED | Cannot proceed because of an unresolved dependency or decision |
+| DEFERRED | Explicitly postponed |
+
+Only one primary implementation task should be IN_PROGRESS at a time.
+
+A task must not be marked DONE merely because implementation code exists.
+
+## 5. Current Execution State
+
+    Current phase: Phase 1 — Project Initialization
+    Current task: SET-002
+    Task status: IN_PROGRESS
+    Last completed task: SET-001
+    Backend status: Foundation in progress
+    Frontend status: Not implemented
+    Database status: Not initialized
+    Test status: Not executed
+    Deployment status: Not deployed
+    Next action: Implement backend foundation with genuine RED/GREEN TDD milestones
+
+All subsequent implementation tasks remain TODO.
+
+Update this section after each approved task completion.
+
+## 6. Phase 1 — Project Initialization
+
+### SET-001 — Repository and Planning Baseline
+
+Priority: P0
+
+Dependencies: None.
+
+Reference: AGENTS.md, ARCHITECTURE.md, ENGINEERING.md.
+
+Implementation:
+
+- Finalize the consolidated documentation.
+- Review unresolved implementation defaults.
+- Verify required development tools and versions.
+- Initialize a fresh Git repository.
+- Configure the approved repository name and remote.
+- Create .gitignore and environment examples.
+- Preserve existing AI conversation records.
+- Establish the initial documentation baseline.
+
+Acceptance:
+
+- Repository contains the approved planning documents.
+- No credentials or generated dependency files are tracked.
+- Tool availability and version compatibility are recorded.
+- Unresolved decisions are explicitly documented.
+- Initial commit is created only after authorization.
+
+Verification: Repository inspection, Git status, tool version checks.
+
+#### Baseline review — 2026-12-11
+
+Status: COMPLETE — resolved 2026-12-11. Node.js 20.17.0 is the approved project
+baseline; uv 0.13.14 is installed; compatible frontend pins are verified; and the
+initial commit, push, and SET-002 implementation are authorized. AI-001 and AI-002
+preservation remain PENDING and are tracked for completion before final delivery.
+
+Scope authorized: Baseline inspection, safe configuration examples, local Git
+initialization on main with the supplied origin, and documentation corrections.
+Application implementation, project dependency installation, commits, pushes,
+and SET-002 are not authorized.
+
+Repository and documentation:
+
+- All 11 required documents exist. The workspace contains documentation and two
+  baseline configuration files; application code, tests, manifests, and lockfiles
+  have not been created.
+- Local Git is initialized on main with origin set to
+  https://github.com/Amit-Saw/Passora.git. There are no commits or staged files.
+- https://github.com/Amit-Saw/Passora is accessible and public. GitHub reports
+  default branch main and size zero; git ls-remote succeeds with no advertised refs.
+  Write access has not been tested.
+- Effective Git author name and email are configured. The global default remains
+  master; explicit local initialization selected main. core.autocrlf is true and
+  credential.helper is manager. Global Git settings were not changed.
+- The plan's task counts match its definitions: 32 P0 and 8 P1 tasks.
+- A limited private-key/token-pattern scan found no matches in workspace files.
+  Environment values inspected are placeholders. This is not a Git-history audit.
+
+Latest verification (SET-001 follow-up):
+
+| Tool | Observed result | Baseline assessment |
+|---|---|---|
+| Python / py | 3.12.6 | Matches Python 3.12 target |
+| Node.js | 20.17.0 | Approved project baseline |
+| npm | 10.8.2 | Available; used for engine-strict metadata resolution |
+| uv | 0.13.14 | Installed in user scope; invoked through python -m uv |
+| Docker CLI | 27.4.0 | Installed |
+| Docker Compose | 2.31.0-desktop.2 | Installed |
+| Docker engine | 27.4.0; OSType=linux; desktop-linux context; WSL2; overlay2 | Running and reachable |
+| Git | 2.47.0.windows.1 | Available |
+
+Python and py both execute successfully. Node.js 20.17.0 is the approved project
+baseline. uv 0.13.14 is installed in user scope; its scripts directory is not on
+PATH, so backend commands use python -m uv. Docker version and info both
+successfully queried the Linux server. Database containers and application
+dependencies were not started or installed during SET-001.
+
+Engine-strict npm resolution with Node.js 20.17.0 succeeded for the pinned frontend
+stack: Vite 6.4.6, Vitest 3.2.7, @vitejs/plugin-react 4.7.0, React and React DOM
+19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5, TanStack Query 5.108.7, React Hook
+Form 7.93.0, Zod 4.6.7, MSW 2.15.0, ESLint 9.39.5, and Prettier 3.10.2. Pins are
+recorded in ARCHITECTURE.md. Application and PostgreSQL integration are verified
+during SET-002.
+
+Approved decisions are recorded in their authoritative locations:
+
+- ARCHITECTURE.md Sections 2 and 11: driver variant, synchronous routes,
+  application factory, and separate authentication/business session boundary.
+- DATABASE.md Sections 8–9 and TESTING.md Section 7.2: session settings,
+  dedicated test database, committed fixtures, and explicit cleanup.
+- API_CONTRACT.md Sections 4.3 and 20: booking quantity naming and canonical JWT
+  setting names; ENGINEERING.md Sections 12 and 14: placeholder-only secret
+  templates and approved local ports.
+- AGENTS.md and prompts/INDEX.md: actual OpenCode tool and GPT-6 Astra model.
+- EVT-003 and TESTING.md Section 9.2: admin listing acceptance and IT-M01–IT-M06.
+- REQUIREMENTS.md Section 17 and TESTING.md Section 18: manual critical journeys
+  are P0; automated E2E remains P1.
+- Section 1 above: endpoint protection gates reviewed across the implementation sequence.
+
+Remaining decisions stay in the existing authoritative approval queues: test
+parallelism/timeouts, connection health/pool configuration, environment file loading
+and layout, validation limits, lifecycle policies, optional admin filters,
+ordering/error contracts, JWT claims/libraries and password parameters, and frontend
+defaults. Resolve each before its affected task; do not treat unapproved proposals
+as adopted merely because related foundation choices were approved.
+
+Prepared changes:
+
+- Expanded .gitignore for bytecode, build metadata, coverage variants, reports,
+  logs, dumps, and local editor/OS artifacts.
+- Updated the root .env.example with distinct development/test placeholders,
+  approved JWT names and local ports, CORS_ALLOWED_ORIGINS, and the /api frontend base URL.
+- Recorded observed tools and actual AI use in README.md.
+- Registered this baseline session as AI-002 in prompts/INDEX.md.
+- Added the owner's concise execution-efficiency and 150-word reporting rules to AGENTS.md.
+
+Preservation and workflow:
+
+- AI-001 planning export/share link is still missing; prompts/ contains only its index.
+- AI-001 and AI-002 remain PENDING until their actual complete user-visible records
+  are available. AI-002 includes the approval follow-up and updated report.
+  Neither session is preserved or verified.
+- OpenCode CLI is not on PATH; no usable export mechanism was verified through the
+  available tools. Obtain an original export or preserve the complete available
+  verbatim transcript, with permitted redactions and documented limitations.
+- Behavioural work will use genuine executed RED/GREEN milestones and separate,
+  authorized Conventional Commits. Refactor only when justified; preserve history
+  through non-squashed integration. Every AI-assisted commit requires accurate
+  co-author trailers with two empty lines before the trailer block.
+- Keep one active task, record actual verification and commit references, use REVIEW
+  only when implementation and verification are complete, and mark DONE only after
+  human approval. This configuration/documentation audit does not require artificial TDD.
+
+Resolution: Node.js 20.17.0 was approved as the project baseline; uv 0.13.14 was
+installed in user scope; compatible frontend pins were verified; and the initial
+commit, push, and SET-002 implementation were authorized. AI-001 and AI-002 remain
+PENDING and must be preserved before final delivery. SET-001 verification claims
+remain limited to the checks listed above; no application tests or quality-tool
+runs were performed during SET-001.
+
+Verification performed with Git and the installed Python standard library:
+
+- PASS: main and the approved origin are configured; index and commit history are empty.
+- PASS: All 11 required documentation files exist.
+- PASS: Nine unique environment settings; valid CORS JSON and database URLs;
+  distinct development/test credentials and databases; placeholder secrets only;
+  the only VITE_ setting is the public API base URL.
+- PASS: Real git check-ignore checks exclude 17 representative generated/secret paths
+  and preserve 10 representative template, lockfile, test, migration, and transcript paths.
+- PASS: All 268 task scenario references resolve; six admin listing scenarios are
+  defined; the 40-task count and explicit dependency graph remain consistent and acyclic.
+- PASS: Current/tracker statuses agree; AI-001 and AI-002 are PENDING, with zero
+  preserved or verified sessions.
+- PASS: Changed files have final newlines, no trailing whitespace, and no merge
+  conflict markers. No application scaffolding was created.
+
+Full proposed initial-commit review:
+
+- All 13 intended files are untracked additions; ordinary git diff is empty because
+  there is no HEAD or staged baseline. Reviewed the complete no-index new-file
+  patch against /dev/null, with the review artifact stored outside the repository.
+- The workspace contains exactly those 13 source/documentation files plus Git
+  metadata. No actual environment files, generated dependencies, or unexpected files exist.
+- Approved JWT names, ticket_count mappings, session boundaries, driver/composition,
+  fixtures, ports, admin listing tests, protection gates, E2E priorities, and actual
+  AI attribution are consistent. Remaining proposed defaults are explicitly identified.
+- No suspected credentials were found in the checked private-key/token patterns;
+  environment credentials are placeholders. This is a limited scan, not a guarantee.
+- No merge conflicts or whitespace defects were found. Raw no-index checking
+  initially treated existing Windows CRLF endings in ENGINEERING.md as trailing
+  whitespace; a per-command cr-at-eol setting handled those endings while retaining
+  ordinary whitespace checks. No repository/global Git setting was changed.
+- Proposed initial commit contains the 11 required documents, .gitignore, and
+  .env.example. Actual AI conversation records are not included because none are available.
+
+The ad hoc reference checker initially failed to parse the existing scenario ID
+formats and heading-based E2E definitions; its parser was corrected before the
+successful reference check. Application tests were not involved.
+
+### SET-002 — Backend Foundation
+
+Priority: P0
+
+Dependencies: SET-001.
+
+Reference: ARCHITECTURE.md, DATABASE.md, TESTING.md.
+
+Implementation:
+
+- Initialize Python project and locked dependencies.
+- Configure FastAPI application composition.
+- Configure validated environment settings.
+- Establish SQLAlchemy engine and session factory.
+- Configure Alembic.
+- Create development and test PostgreSQL environments.
+- Configure Pytest and basic quality tools.
+- Implement initial application smoke test.
+
+Acceptance:
+
+- Backend starts successfully.
+- Development and test databases are isolated.
+- Database connectivity is verified.
+- Alembic and Pytest execute successfully.
+- Configuration contains no embedded secrets.
+
+Verification: Application startup, database connection, smoke test, linting.
+
+### SET-003 — Initial CI Automation
+
+Priority: P1
+
+Dependencies: SET-002.
+
+Implementation:
+
+- Configure GitHub Actions for available backend checks.
+- Add PostgreSQL service configuration.
+- Establish initial linting and test execution.
+
+Acceptance:
+
+- Workflow executes successfully against implemented functionality.
+- CI failures are visible and actionable.
+
+This task may run after the P0 backend foundation or be consolidated into OPS-001 if time is limited.
+
+## 7. Phase 2 — Authentication
+
+### AUTH-001 — User Persistence and Registration
+
+Priority: P0
+
+Dependencies: SET-002.
+
+Requirements: AUTH-01, AUTH-02, AUTH-04.
+
+Tests: UT-A01, UT-A03, IT-A01, IT-A05, DB-01.
+
+Implementation:
+
+- Create user model and migration.
+- Implement user repository.
+- Implement registration service.
+- Integrate Argon2id password hashing.
+- Expose registration endpoint.
+
+Acceptance:
+
+- Valid registration persists one USER account.
+- Password is securely hashed.
+- Response excludes sensitive fields.
+- User migration applies successfully.
+
+### AUTH-002 — Registration Validation
+
+Priority: P0
+
+Dependencies: AUTH-001.
+
+Requirements: AUTH-02, AUTH-03, AUTH-09.
+
+Tests: UT-A02, UT-A06, IT-A02–IT-A04, IT-A14, CT-12.
+
+Implementation:
+
+- Enforce approved field validation.
+- Handle duplicate normalized emails.
+- Reject client-supplied privileged fields.
+- Normalize validation and conflict responses.
+
+Acceptance:
+
+- Invalid registration does not create records.
+- Duplicate normalized identities are rejected.
+- Public registration cannot create administrators.
+- Concurrent duplicate registration persists at most one normalized identity.
+
+### AUTH-003 — Login and JWT Issuance
+
+Priority: P0
+
+Dependencies: AUTH-002.
+
+Requirements: AUTH-05, AUTH-06.
+
+Tests: UT-A04, UT-A05, IT-A06–IT-A08.
+
+Implementation:
+
+- Implement credential verification.
+- Implement JWT issuance and configuration.
+- Expose login endpoint.
+- Return safe authentication responses.
+
+Acceptance:
+
+- Valid credentials produce a usable access token.
+- Invalid credentials return generic authentication errors.
+- Token claims and expiration follow the approved contract.
+
+### AUTH-004 — Authentication and Authorization
+
+Priority: P0
+
+Dependencies: AUTH-003.
+
+Requirements: AUTH-07, AUTH-08, AUTH-09.
+
+Tests: IT-A09–IT-A13, IT-A15, DB-16.
+
+Implementation:
+
+- Implement current-principal resolution.
+- Implement ADMIN authorization dependency.
+- Implement current-user endpoint.
+- Establish approved authentication session boundaries.
+- Integrate centralized authentication error handling.
+
+Acceptance:
+
+- Missing, expired, and invalid tokens are rejected.
+- Current roles are resolved from persistent user data.
+- Ordinary users cannot access administrative operations.
+- Authentication queries do not interfere with service-owned transactions.
+
+### AUTH-005 — Administrator Provisioning
+
+Priority: P0
+
+Dependencies: AUTH-004.
+
+Requirements: AUTH-10.
+
+Tests: IT-A16, IT-A17.
+
+Implementation:
+
+- Create secure administrator provisioning CLI.
+- Reuse existing password hashing and validation.
+- Handle duplicate identities.
+
+Acceptance:
+
+- Administrators can be provisioned without hardcoded credentials.
+- Public registration remains restricted to USER accounts.
+
+### Authentication Checkpoint
+
+Before proceeding:
+
+- Authentication integration tests pass.
+- User migration is verified.
+- Security restrictions are demonstrated.
+- Human review is complete.
+
+## 8. Phase 3 — Event Management
+
+### EVT-001 — Event Persistence and Creation
+
+Priority: P0
+
+Dependencies: AUTH-004, AUTH-005.
+
+Requirements: EVT-01, INV-01.
+
+Tests: IT-E01, IT-E07, IT-E08, DB-04–DB-06.
+
+Implementation:
+
+- Create event model and migration.
+- Implement event repository.
+- Implement event creation service and endpoint.
+- Initialize event capacity and availability.
+
+Acceptance:
+
+- ADMIN can create valid events.
+- Initial inventory is consistent.
+- Free events and zero-capacity events are supported.
+
+### EVT-002 — Event Validation and Uniqueness
+
+Priority: P0
+
+Dependencies: EVT-001.
+
+Requirements: EVT-01, MONEY-01, TIME-01.
+
+Tests: UT-E01–UT-E03, IT-E02–IT-E06, DB-02, DB-08, DB-10, CT-11.
+
+Implementation:
+
+- Enforce normalized event-code uniqueness.
+- Validate scheduling, category, price, and inventory.
+- Handle database uniqueness conflicts.
+
+Acceptance:
+
+- Invalid events are rejected without partial persistence.
+- Duplicate event codes produce consistent conflict responses.
+- Concurrent duplicate event creation persists at most one normalized event code.
+
+### EVT-003 — Upcoming Events and Details
+
+Priority: P0
+
+Dependencies: EVT-002.
+
+Requirements: EVT-02, EVT-04, EVT-06, AUTH-07, AUTH-09, UI-07.
+
+Tests: IT-E09–IT-E15, IT-M01–IT-M06.
+
+Implementation:
+
+- Implement upcoming event retrieval.
+- Implement event detail retrieval.
+- Implement GET /api/admin/events using the supporting API contract.
+- Apply approved visibility and ordering policies.
+
+Acceptance:
+
+- Upcoming events are returned correctly.
+- Sold-out events remain visible.
+- Started events are excluded from upcoming listings.
+- Missing resources and empty collections are handled correctly.
+- ADMIN listing includes upcoming, sold-out, and started non-archived events.
+- Archived events are excluded; an empty admin listing returns 200 with [].
+- Missing/invalid authentication is rejected and USER access is forbidden.
+- Admin response follows EventResponse[] with deterministic ordering under the
+  approved sorting policy. Optional filter/lifecycle parameters require contract approval.
+
+Verify archival exclusion with persisted archived fixtures here, then repeat the
+affected visibility checks against actual archival in EVT-006.
+
+### EVT-004 — Search and Filtering
+
+Priority: P0
+
+Dependencies: EVT-003.
+
+Requirements: EVT-03.
+
+Tests: UT-E04, IT-S01–IT-S12.
+
+Implementation:
+
+- Implement parameterized search queries.
+- Support approved filters and range validation.
+- Preserve literal substring matching and deterministic ordering.
+
+Acceptance:
+
+- Individual and combined filters work correctly.
+- Invalid ranges are rejected.
+- Search input cannot alter query structure.
+
+### EVT-005 — Event Metadata Updates
+
+Priority: P0
+
+Dependencies: EVT-004.
+
+Requirements: EVT-05.
+
+Tests: IT-E16–IT-E18, IT-E21, IT-E30.
+
+Implementation:
+
+- Implement event metadata update endpoint.
+- Handle event-code uniqueness.
+- Establish event-level locking.
+- Validate scheduling changes.
+
+Acceptance:
+
+- Valid metadata changes persist atomically.
+- Failed updates preserve existing event data.
+- Updates follow approved event visibility restrictions.
+
+This is an incremental milestone. Booking-dependent restrictions are completed in
+INV-001–INV-002 and verified under contention in INV-004. Until the Section 1 gate
+passes, the update endpoint is incomplete and cannot be integrated into main.
+
+### EVT-006 — Basic Event Archival
+
+Priority: P0
+
+Dependencies: EVT-005.
+
+Requirements: EVT-06.
+
+Tests: IT-D01, IT-D03, IT-D07, IT-E11, IT-E15.
+
+Implementation:
+
+- Implement soft deletion.
+- Exclude archived events from normal discovery.
+- Prevent normal updates against archived events.
+
+Acceptance:
+
+- Eligible events can be archived.
+- Archived records remain persisted.
+- Archived events are excluded from normal customer access.
+
+This is an incremental milestone. Confirmed-booking archival restrictions are
+completed in INV-002 and verified under contention in INV-004. Until the Section 1
+gate passes, the archival endpoint is incomplete and cannot be integrated into main.
+
+### Event Management Checkpoint
+
+Before proceeding:
+
+- Event creation and read operations pass their applicable gates.
+- Update and archival milestones operate on the feature/integration branch.
+- Event migration and validation tests pass.
+- Open update/archival protection gates are tracked; this checkpoint authorizes
+  neither endpoint completion nor main-branch integration of those mutations.
+- Human review is complete.
+
+## 9. Phase 4 — Booking and Cancellation
+
+### BOOK-001 — Atomic Booking Creation
+
+Priority: P0
+
+Dependencies: EVT-006.
+
+Requirements: BOOK-01, BOOK-02, INV-01, MONEY-01, TIME-01.
+
+Tests: UT-B01–UT-B04, IT-B01–IT-B10, IT-B12, IT-B17, DB-03, DB-07, DB-09.
+
+Implementation:
+
+- Create booking model and migration.
+- Implement booking repository.
+- Implement service-owned booking transaction.
+- Acquire event row lock.
+- Derive ownership from the authenticated principal and reject client overrides.
+- Validate strict quantity, availability, archival, and event-start eligibility
+  against current locked state before any inventory mutation.
+- Capture price snapshots and deduct inventory.
+- Exercise the booking endpoint on the feature/integration branch.
+
+Acceptance:
+
+- Successful booking creates one confirmed reservation.
+- Inventory deduction and booking persistence commit together.
+- Historical unit and total prices are correct.
+- Invalid ownership/input and ineligible bookings cannot mutate inventory.
+
+Endpoint completion and main integration additionally require BOOK-002 and the
+concurrency/integrity verification in the Section 1 gate.
+
+### BOOK-002 — Booking Validation and Failure Handling
+
+Priority: P0
+
+Dependencies: BOOK-001.
+
+Requirements: BOOK-01, BOOK-04, TIME-01.
+
+Tests: UT-B01–UT-B03, UT-B05, IT-B05–IT-B10, IT-B13–IT-B17, IT-D05.
+
+Implementation:
+
+- Extend the BOOK-001 validation tests with remaining edge and failure paths.
+- Handle insufficient inventory and monetary overflow.
+- Verify transaction rollback.
+
+Acceptance:
+
+- Invalid bookings create no records.
+- Failed operations leave inventory unchanged.
+- Exact event-start boundaries are enforced.
+
+### BOOK-003 — Personal Booking History
+
+Priority: P0
+
+Dependencies: BOOK-002.
+
+Requirements: BOOK-03, CANCEL-01, MONEY-01.
+
+Tests: IT-B11, IT-B12, IT-C01–IT-C04, IT-E22.
+
+Implementation:
+
+- Implement personal booking history endpoint.
+- Support multiple independent bookings.
+- Retrieve associated event information efficiently.
+- Preserve historical price snapshots.
+
+Acceptance:
+
+- Users see only their own bookings.
+- Multiple bookings remain independent.
+- Event price changes do not modify historical booking values.
+- Archived event history remains accessible.
+
+### BOOK-004 — Atomic Cancellation
+
+Priority: P0
+
+Dependencies: BOOK-003.
+
+Requirements: CANCEL-02, CANCEL-03, CANCEL-04, CANCEL-05, TIME-01.
+
+Tests: UT-C01–UT-C04, UT-T01, IT-C05–IT-C13, IT-C15, DB-11.
+
+Implementation:
+
+- Implement cancellation service and endpoint.
+- Follow event-before-booking lock ordering.
+- Enforce owner-only access, including ADMIN, and revalidate ownership, CONFIRMED
+  status, and future event start after acquiring locks.
+- Update booking status and cancellation timestamp.
+- Restore original ticket quantity.
+
+Acceptance:
+
+- Eligible cancellation restores inventory exactly once.
+- Booking history and pricing remain preserved.
+- Cancellation and inventory restoration commit atomically.
+- Unauthorized, repeated, missing, and late cancellation attempts do not mutate state.
+
+Endpoint completion and main integration additionally require BOOK-005 and the
+concurrency/integrity verification in the Section 1 gate.
+
+### BOOK-005 — Cancellation Failure-Path Verification
+
+Priority: P0
+
+Dependencies: BOOK-004.
+
+Requirements: CANCEL-02, CANCEL-04, TIME-01.
+
+Tests: UT-C01–UT-C03, UT-T01, IT-C08–IT-C14.
+
+Implementation:
+
+- Extend BOOK-004 ownership, status, missing-resource, and time-boundary regression coverage.
+- Inject persistence failures and verify cancellation/inventory rollback.
+- Correct any discovered defects through genuine TDD.
+
+Acceptance:
+
+- Unauthorized cancellation is rejected.
+- ADMIN cannot bypass booking ownership.
+- Invalid cancellation causes no persistent changes.
+
+### Booking Checkpoint
+
+Before proceeding:
+
+- Booking and cancellation workflows operate through actual APIs.
+- Personal booking history is correct.
+- Historical prices remain immutable.
+- Transaction rollback is verified.
+- Inventory-sensitive endpoint completion and main integration remain pending
+  until the Section 1 concurrency and administrative protection gates pass.
+- Human review is complete.
+
+## 10. Phase 5 — Inventory and Concurrency
+
+### INV-001 — Administrative Inventory Management
+
+Priority: P0
+
+Dependencies: BOOK-005.
+
+Requirements: INV-01, INV-03, INV-04, EVT-05.
+
+Tests: UT-E07, UT-E08, IT-E23–IT-E29, IT-D06.
+
+Implementation:
+
+- Implement add-seats endpoint.
+- Complete capacity-reduction behaviour.
+- Enforce approved capacity and overflow limits.
+- Reject direct availability manipulation.
+
+Acceptance:
+
+- Seat addition increases capacity and availability equally.
+- Capacity reduction never invalidates confirmed bookings.
+- Archived events cannot receive additional seats.
+
+### INV-002 — Booking-Aware Event Restrictions
+
+Priority: P0
+
+Dependencies: INV-001.
+
+Requirements: EVT-05, EVT-06.
+
+Tests: UT-E05, UT-E06, IT-E19–IT-E21, IT-D02, IT-D04.
+
+Implementation:
+
+- Enforce confirmed-booking rescheduling restrictions.
+- Enforce booking-aware archival restrictions.
+- Verify historical booking preservation.
+- Complete applicable event lifecycle validation.
+
+Acceptance:
+
+- Upcoming events with confirmed bookings cannot be archived.
+- Confirmed bookings prevent prohibited rescheduling.
+- Cancelled bookings do not unnecessarily restrict valid operations.
+
+### INV-003 — Concurrent Booking and Cancellation
+
+Priority: P0
+
+Dependencies: INV-002.
+
+Requirements: BOOK-01, BOOK-02, CANCEL-03, INV-01.
+
+Tests: CT-01–CT-05, CT-13, CT-14.
+
+Implementation:
+
+- Extend shared independent-session concurrency fixtures introduced for duplicate-creation races.
+- Verify simultaneous reservations.
+- Verify simultaneous cancellations.
+- Verify lock-wait time boundaries.
+
+Acceptance:
+
+- Inventory cannot be oversold.
+- Cancellation cannot restore seats twice.
+- Competing operations preserve committed inventory consistency.
+
+Concurrency tests should be introduced before any required corrective implementation.
+
+### INV-004 — Administrative Races and Integrity Audit
+
+Priority: P0
+
+Dependencies: INV-003.
+
+Requirements: EVT-05, EVT-06, INV-01, BOOK-04, CANCEL-04.
+
+Tests: CT-06–CT-12, CT-15, DB-12–DB-16.
+
+Implementation:
+
+- Verify booking races against administrative operations.
+- Verify duplicate identity and event creation races.
+- Complete persistence rollback scenarios.
+- Execute database inventory consistency checks.
+- Resolve identified defects through TDD.
+
+Acceptance:
+
+- All applicable P0 concurrency scenarios pass.
+- Inventory consistency query returns zero inconsistent events.
+- No unresolved critical data-integrity defect exists.
+
+### Backend Completion Gate
+
+Do not begin full frontend integration until:
+
+- All mandatory backend endpoints operate.
+- Supporting frontend-required endpoints are available.
+- Authentication and role restrictions pass verification.
+- Booking and cancellation transactions are atomic.
+- P0 concurrency tests pass.
+- API schemas and OpenAPI documentation are aligned.
+- Backend coverage is measured.
+- Human approval is obtained.
+
+Verify all Section 1 endpoint protection gates, including the EVT-003 admin listing
+criteria and tests. Only then may the affected backend endpoints be declared
+complete and proposed for main integration; merging still requires explicit approval.
+
+## 11. Phase 6 — Customer Frontend
+
+### UI-001 — Frontend Foundation
+
+Priority: P0
+
+Dependencies: Backend completion gate.
+
+Requirements: UI-08, UI-09, UI-10.
+
+Reference: FRONTEND.md, ARCHITECTURE.md.
+
+Implementation:
+
+- Initialize React, TypeScript, Vite, and Tailwind.
+- Configure approved routing and UI dependencies.
+- Establish design tokens and application layouts.
+- Implement shared API client.
+- Configure TanStack Query and authentication providers.
+- Configure Vitest and MSW.
+
+Acceptance:
+
+- Frontend starts and builds successfully.
+- Shared layout and design system are established.
+- API connectivity and error handling are verified.
+- Initial frontend smoke tests pass.
+
+### UI-002 — Authentication Interface
+
+Priority: P0
+
+Dependencies: UI-001.
+
+Requirements: UI-01, AUTH-11, AUTH-12.
+
+Tests: FE-A01–FE-A12.
+
+Implementation:
+
+- Implement login and registration pages.
+- Implement protected routes.
+- Implement role-aware navigation.
+- Implement session expiration and logout.
+- Establish basic landing page.
+
+Acceptance:
+
+- Users can register and authenticate through the real backend.
+- Protected routes enforce expected navigation behaviour.
+- Logout clears sensitive application state.
+
+### UI-003 — Event Discovery Interface
+
+Priority: P0
+
+Dependencies: UI-002.
+
+Requirements: UI-02, UI-08, UI-09.
+
+Tests: FE-E01–FE-E09.
+
+Implementation:
+
+- Implement event cards and discovery layout.
+- Implement search and filters.
+- Integrate actual discovery endpoints.
+- Implement loading, empty, and error states.
+
+Acceptance:
+
+- Upcoming events render from backend data.
+- Filters produce correct results.
+- Discovery remains usable across supported viewports.
+
+### UI-004 — Event Details and Reservation
+
+Priority: P0
+
+Dependencies: UI-003.
+
+Requirements: UI-03, UI-04, UI-08.
+
+Tests: FE-B01–FE-B10.
+
+Implementation:
+
+- Implement event details.
+- Implement ticket quantity selector.
+- Implement booking summary.
+- Integrate reservation mutation.
+- Implement booking confirmation page.
+
+Acceptance:
+
+- Valid reservations complete successfully.
+- Invalid and unavailable operations receive meaningful feedback.
+- Confirmation reflects actual persisted booking information.
+
+### UI-005 — Personal Bookings and Cancellation
+
+Priority: P0
+
+Dependencies: UI-004.
+
+Requirements: UI-05, UI-06.
+
+Tests: FE-B11–FE-B17.
+
+Implementation:
+
+- Implement personal booking history.
+- Implement booking lifecycle tabs.
+- Implement cancellation confirmation.
+- Integrate cancellation mutation and cache invalidation.
+
+Acceptance:
+
+- Booking history displays correct historical information.
+- Eligible cancellations work.
+- Affected booking and event data refresh correctly.
+
+## 12. Phase 7 — Administrative Frontend
+
+### UI-006 — Event Management and Forms
+
+Priority: P0
+
+Dependencies: UI-002, INV-004.
+
+Requirements: UI-07, UI-08, UI-09.
+
+Tests: FE-M01–FE-M06.
+
+Implementation:
+
+- Implement administrative layout.
+- Implement event management listing.
+- Implement create and edit event forms.
+- Integrate approved event update contracts.
+
+Acceptance:
+
+- Administrators can create and edit events.
+- Form validation and server conflicts are handled.
+- Ordinary users cannot access administrative pages.
+
+### UI-007 — Administrative Inventory and Archival
+
+Priority: P0
+
+Dependencies: UI-006.
+
+Requirements: UI-07, UI-08.
+
+Tests: FE-M07–FE-M11.
+
+Implementation:
+
+- Implement add-seats dialog.
+- Implement capacity-management controls.
+- Implement event deletion confirmation.
+- Refresh affected discovery and management queries.
+
+Acceptance:
+
+- Administrators can manage inventory through approved operations.
+- Eligible archival works.
+- Failed mutations preserve accurate interface state.
+
+### Frontend Completion Gate
+
+Before proceeding:
+
+- Customer and administrative workflows operate end-to-end.
+- Frontend uses actual backend APIs.
+- No production mock data remains.
+- Loading, empty, error, and conflict states are implemented.
+- Responsive and keyboard interaction checks are completed.
+- Frontend tests, type checks, linting, and build pass.
+- Human review is complete.
+
+## 13. Phase 8 — Core Product Verification
+
+### QA-001 — P0 Product Audit
+
+Priority: P0
+
+Dependencies: UI-005, UI-007.
+
+Reference: All relevant requirement and test documents.
+
+Implementation:
+
+- Execute complete backend test suite.
+- Execute frontend test suite.
+- Execute all P0 concurrency tests.
+- Verify mandatory API contracts.
+- Review security and data integrity.
+- Measure backend and frontend coverage.
+- Perform responsive and accessibility checks.
+- Manually verify customer and administrative journeys.
+- Resolve release-blocking defects.
+
+Acceptance:
+
+- All P0 requirements are verified.
+- Backend coverage meets the approved release threshold.
+- No critical security or data-integrity defects remain.
+- Actual verification results are recorded.
+
+Defects discovered during this audit receive focused task identifiers.
+
+Example:
+
+    FIX-001 — Correct stale booking availability
+    FIX-002 — Resolve administrative form validation
+
+Do not silently expand the original implementation tasks.
+
+### Core Product Release Candidate
+
+At this point, Passora should be a complete locally runnable product.
+
+Create an approved release-candidate checkpoint before beginning optional enhancements.
+
+If available time is limited, prioritize final documentation and reproducibility over additional features.
+
+## 14. Phase 9 — Approved Enhancements
+
+### EXT-001 — Booking Idempotency
+
+Priority: P1
+
+Dependencies: QA-001.
+
+Requirements: EXT-01.
+
+Tests: ID-01–ID-11.
+
+Implementation:
+
+- Add idempotency migration.
+- Implement user-scoped key resolution.
+- Handle matching replays and conflicting requests.
+- Integrate frontend retry intent.
+
+Acceptance:
+
+- Duplicate requests cannot deduct inventory twice.
+- Cross-event key conflicts roll back correctly.
+- Existing bookings are returned without reactivation.
+
+### EXT-002 — Public Event Discovery
+
+Priority: P1
+
+Dependencies: QA-001.
+
+Requirements: EXT-02.
+
+Tests: EX-01–EX-04.
+
+Implementation:
+
+- Add separate public read-only endpoints.
+- Integrate guest discovery and event details.
+- Add authentication redirect for booking intent.
+
+Acceptance:
+
+- Guests can discover eligible events.
+- Mandatory protected endpoints remain protected.
+- Booking still requires authentication.
+
+### EXT-003 — Pagination, Metrics, and Visual Refinement
+
+Priority: P1
+
+Dependencies: QA-001.
+
+Requirements: EXT-03, EXT-04.
+
+Tests: EX-05–EX-08, OP-01, OP-02.
+
+Implementation:
+
+- Implement approved pagination contract.
+- Add administrative aggregate metrics.
+- Integrate admin overview.
+- Add curated category imagery.
+- Refine skeletons, transitions, and responsive layouts.
+
+Acceptance:
+
+- Pagination preserves mandatory response contracts.
+- Administrative metrics reflect persisted data.
+- Visual refinements do not introduce regressions.
+
+This task may be divided into smaller approved subtasks.
+
+### EXT-004 — Operational and Security Enhancements
+
+Priority: P1
+
+Dependencies: QA-001.
+
+Requirements: EXT-05 and applicable operational requirements.
+
+Tests: OP-03–OP-09.
+
+Implementation:
+
+- Add configurable authentication rate limiting.
+- Implement health endpoints.
+- Add structured logging and request identifiers.
+- Implement idempotent demo seeding.
+
+Acceptance:
+
+- Operational endpoints report accurate status.
+- Authentication abuse controls behave as configured.
+- Logs do not expose credentials.
+- Demo seeding is repeatable.
+
+### QA-002 — Automated End-to-End Verification
+
+Priority: P1
+
+Dependencies: QA-001.
+
+Tests: E2E-01–E2E-05.
+
+Implementation:
+
+- Configure Playwright.
+- Establish isolated end-to-end environment.
+- Implement critical customer and admin journeys.
+- Verify authorization and session behaviour.
+- Execute final coverage review.
+
+Acceptance:
+
+- Applicable automated journeys pass against the real application.
+- Failure artifacts are available when configured.
+- Actual results are recorded.
+
+Prioritize QA-002 ahead of cosmetic enhancements when time is limited.
+
+## 15. Phase 10 — Infrastructure and Deployment
+
+### OPS-001 — Full-Stack Containers and CI
+
+Priority: P1
+
+Dependencies: QA-001.
+
+Reference: ENGINEERING.md.
+
+Implementation:
+
+- Create backend and frontend Dockerfiles.
+- Configure full-stack Docker Compose.
+- Complete GitHub Actions workflows.
+- Configure test, lint, type-check, coverage, and build jobs.
+- Configure E2E execution when implemented.
+
+Acceptance:
+
+- Full-stack local environment is reproducible.
+- Applicable CI jobs pass.
+- Environment configuration remains secure.
+- CI reports actual test results.
+
+### OPS-002 — Live Deployment
+
+Priority: P1
+
+Dependencies: OPS-001 and applicable verification gates.
+
+Implementation:
+
+- Verify intended hosting providers and costs.
+- Provision approved production database.
+- Configure production environment variables.
+- Execute controlled migrations.
+- Deploy backend and frontend.
+- Configure HTTPS and explicit CORS.
+- Verify deployed application workflows.
+
+Acceptance:
+
+- Verified frontend and backend URLs are available.
+- Production configuration contains no exposed secrets.
+- Authentication and core workflows operate.
+- Deployment and rollback procedures are documented.
+
+Do not deploy failing or unreviewed code.
+
+Do not provision paid resources without approval.
+
+If hosting availability or cost prevents deployment, document the limitation and preserve complete local reproducibility.
+
+## 16. Phase 11 — Final Release
+
+### REL-001 — Documentation and Final Verification
+
+Priority: P0
+
+Dependencies: QA-001 and completion or explicit deferral of selected P1 tasks.
+
+Implementation:
+
+- Finalize README.md.
+- Document actual technology versions and setup commands.
+- Capture actual application screenshots.
+- Record executed tests and coverage results.
+- Document architectural trade-offs.
+- Complete My AI Usage section.
+- Verify preserved AI conversation records.
+- Audit repository for secrets and generated files.
+- Verify setup from a fresh clone.
+
+Acceptance:
+
+- Documentation matches the actual application.
+- No planned feature is represented as completed.
+- Known limitations and deferred enhancements are recorded.
+- Fresh-clone setup succeeds.
+- Human review is complete.
+
+### REL-002 — Repository and Release Packaging
+
+Priority: P0
+
+Dependencies: REL-001.
+
+Implementation:
+
+- Verify final Git status.
+- Review commit history and AI attribution.
+- Verify required source code, tests, migrations, and documentation.
+- Confirm remote repository accessibility.
+- Create the approved final release tag.
+- Generate and verify Git bundle.
+- Generate source archive if requested.
+- Record final release identifiers.
+
+Acceptance:
+
+- Final repository contains all permanent project assets.
+- Working tree is clean.
+- Git history preserves meaningful development milestones.
+- Bundle verification succeeds.
+- Release references are recorded.
+- Human release approval is obtained.
+
+Proposed release tag:
+
+    v1.0.0
+
+Use the approved bundle filename and packaging commands from ENGINEERING.md.
+
+## 17. Optional Backlog [P2]
+
+| ID | Improvement | Dependency |
+|---|---|---|
+| OPT-001 | Representative load testing | Stable core product |
+| OPT-002 | Search performance optimization | Measured query bottleneck |
+| OPT-003 | Extended cross-browser testing | QA-002 |
+| OPT-004 | Advanced accessibility audit | Stable frontend |
+| OPT-005 | Extended operational monitoring | OPS-002 |
+| OPT-006 | Automated deployment rollback | OPS-002 |
+
+Do not implement P2 tasks unless sufficient time remains and approval is obtained.
+
+## 18. Task Dependency Overview
+
+    SET-001
+       |
+    SET-002
+       |
+    AUTH-001 -> AUTH-002 -> AUTH-003
+       |
+    AUTH-004 -> AUTH-005
+       |
+    EVT-001 -> EVT-002 -> EVT-003
+       |
+    EVT-004 -> EVT-005 -> EVT-006
+       |
+    BOOK-001 -> BOOK-002 -> BOOK-003
+       |
+    BOOK-004 -> BOOK-005
+       |
+    INV-001 -> INV-002 -> INV-003 -> INV-004
+       |
+    Backend completion gate
+       |
+    UI-001 -> UI-002
+       |
+       +-> UI-003 -> UI-004 -> UI-005
+       |
+       +-> UI-006 -> UI-007
+       |
+    QA-001
+       |
+       +-> Selected P1 enhancements
+       |
+       +-> QA-002
+       |
+       +-> OPS-001 -> OPS-002
+       |
+    REL-001 -> REL-002
+
+SET-003 may be executed after SET-002 or consolidated into OPS-001.
+
+The diagram represents dependencies, not authorization to execute multiple tasks simultaneously.
+
+## 19. Time Management and Delivery Strategy
+
+### Proposed Effort Estimates
+
+These are planning estimates, not measured development durations.
+
+| Workstream | Estimated focused hours |
+|---|---:|
+| Initialization and backend foundation | 2–3 |
+| Authentication | 3–5 |
+| Event management | 4–6 |
+| Booking and cancellation | 4–6 |
+| Inventory and concurrency | 3–5 |
+| Customer frontend | 5–8 |
+| Administrative frontend | 3–5 |
+| Core verification and defect resolution | 3–5 |
+| Final documentation and packaging | 2–3 |
+| Total P0 effort | 29–46 |
+
+Additional P1 effort:
+
+| Enhancement | Estimated hours |
+|---|---:|
+| Idempotency | 2–3 |
+| Public discovery | 1–2 |
+| Pagination, metrics, and visual refinement | 2–4 |
+| Operational enhancements | 2–3 |
+| Automated E2E verification | 2–4 |
+| Containers, CI, and deployment | 3–6 |
+| Total P1 effort | 12–22 |
+
+Actual effort depends on implementation speed, environment compatibility, defects, and review turnaround.
+
+Do not assume AI-generated implementation eliminates verification effort.
+
+### Proposed Delivery Schedule
+
+Day 1:
+
+- Initialize repository and environments.
+- Complete authentication.
+- Complete event management.
+- Begin booking and cancellation.
+
+Day 2:
+
+- Complete booking and cancellation.
+- Complete inventory and concurrency verification.
+- Implement customer and administrative frontend.
+- Begin core product audit.
+
+Day 3:
+
+- Complete remaining P0 verification.
+- Resolve critical defects.
+- Implement only feasible P1 enhancements.
+- Finalize documentation and release packaging.
+
+This schedule is an aggressive target and requires rebaselining against actual available working hours.
+
+### Time Allocation Rules
+
+- Protect final verification and release time.
+- Reserve approximately 15–20% of available focused time for defects and integration issues.
+- Re-estimate remaining work after each major checkpoint.
+- Defer optional enhancements before compromising core verification.
+- Avoid introducing new architectural complexity near release.
+- Stop adding features when remaining time is needed for stabilization.
+
+### Enhancement Selection Order
+
+When time remains after P0 completion, recommended order:
+
+    1. Critical automated E2E journeys
+    2. Booking idempotency
+    3. CI and reproducibility improvements
+    4. Public discovery
+    5. Live deployment, if feasible
+    6. Operational enhancements
+    7. Pagination and admin metrics
+    8. Additional visual refinement
+
+This ordering is proposed and may be adjusted through human approval.
+
+## 20. TDD and Commit Milestones
+
+Apply the TDD process defined in TESTING.md.
+
+For behaviour-driven tasks:
+
+    Write meaningful failing test
+        -> Verify intended RED
+        -> Authorized RED commit
+        -> Implement minimum correct behaviour
+        -> Verify GREEN
+        -> Authorized GREEN commit
+        -> Refactor when justified
+        -> Verify regression tests
+        -> Authorized REFACTOR commit, if applicable
+
+A task may contain multiple TDD cycles.
+
+Example: BOOK-002
+
+    Cycle 1:
+    Reject invalid ticket quantities.
+
+    Cycle 2:
+    Reject insufficient inventory.
+
+    Cycle 3:
+    Reject started and archived events.
+
+    Cycle 4:
+    Verify rollback and monetary overflow.
+
+Do not create a separate commit for every function.
+
+Commit coherent behavioural milestones.
+
+Infrastructure and documentation tasks use meaningful verification-based commits rather than manufactured RED/GREEN cycles.
+
+### Proposed Commit Volume
+
+| Workstream | Estimated commits |
+|---|---:|
+| Initialization and foundation | 3–5 |
+| Authentication | 10–15 |
+| Event management | 12–18 |
+| Booking and cancellation | 12–18 |
+| Inventory and concurrency | 8–12 |
+| Frontend | 12–20 |
+| Verification and release | 5–10 |
+| Estimated core total | 62–98 |
+
+These numbers are not quotas.
+
+The actual commit count must reflect genuine development history.
+
+Preserve RED/GREEN history through non-squashed feature integration.
+
+Follow the AI attribution and Git authorization policies in AGENTS.md and ENGINEERING.md.
+
+## 21. Human Approval Checkpoints
+
+### Before Starting Each Task
+
+Confirm:
+
+- Task identifier.
+- Scope and priority.
+- Relevant requirement references.
+- Unresolved decisions.
+- Required dependencies.
+- Expected verification.
+- Whether routine task commits are pre-authorized.
+
+### During Implementation
+
+Request approval before:
+
+- Changing requirements or accepted behaviour.
+- Modifying approved API contracts.
+- Introducing unapproved dependencies.
+- Making significant architectural changes.
+- Changing existing test expectations.
+- Performing destructive operations.
+- Expanding the task scope.
+
+Routine implementation and testing within an approved task do not require approval after every function.
+
+### After Completing Each Task
+
+Present:
+
+- Implementation summary.
+- Files changed.
+- Actual test and quality-check results.
+- Commits created or proposed.
+- Known limitations.
+- Relevant diff for review.
+
+Wait for human review before marking the task DONE or starting the next task.
+
+Pushes, merges, deployment, and release actions require explicit authorization.
+
+## 22. Task Execution Prompt Template
+
+Use the following structure when assigning a task to the coding agent.
+
+    Implement task <TASK-ID> from docs/PLAN.md.
+
+    Read AGENTS.md first.
+
+    Review only the relevant sections of:
+    - docs/REQUIREMENTS.md
+    - docs/ARCHITECTURE.md
+    - docs/DATABASE.md
+    - docs/API_CONTRACT.md
+    - docs/FRONTEND.md
+    - docs/TESTING.md
+    - docs/ENGINEERING.md
+
+    Inspect existing implementation, tests, and Git status.
+
+    Task scope:
+    <approved task boundaries>
+
+    Approved decisions:
+    <applicable confirmed defaults>
+
+    Commit authorization:
+    <authorized or approval required>
+
+    Follow genuine TDD for behaviour-driven changes.
+
+    Implement the smallest maintainable solution.
+
+    Execute relevant tests and quality checks.
+
+    Do not modify unrelated functionality.
+
+    Report actual results and stop for review.
+
+    Do not begin the next task automatically.
+
+Include only relevant document references in each actual task prompt.
+
+## 23. Progress Tracker
+
+### Foundation
+
+| Task | Priority | Status |
+|---|---|---|
+| SET-001 | P0 | DONE |
+| SET-002 | P0 | IN_PROGRESS |
+| SET-003 | P1 | TODO |
+
+### Backend
+
+| Task | Priority | Status |
+|---|---|---|
+| AUTH-001 | P0 | TODO |
+| AUTH-002 | P0 | TODO |
+| AUTH-003 | P0 | TODO |
+| AUTH-004 | P0 | TODO |
+| AUTH-005 | P0 | TODO |
+| EVT-001 | P0 | TODO |
+| EVT-002 | P0 | TODO |
+| EVT-003 | P0 | TODO |
+| EVT-004 | P0 | TODO |
+| EVT-005 | P0 | TODO |
+| EVT-006 | P0 | TODO |
+| BOOK-001 | P0 | TODO |
+| BOOK-002 | P0 | TODO |
+| BOOK-003 | P0 | TODO |
+| BOOK-004 | P0 | TODO |
+| BOOK-005 | P0 | TODO |
+| INV-001 | P0 | TODO |
+| INV-002 | P0 | TODO |
+| INV-003 | P0 | TODO |
+| INV-004 | P0 | TODO |
+
+### Frontend
+
+| Task | Priority | Status |
+|---|---|---|
+| UI-001 | P0 | TODO |
+| UI-002 | P0 | TODO |
+| UI-003 | P0 | TODO |
+| UI-004 | P0 | TODO |
+| UI-005 | P0 | TODO |
+| UI-006 | P0 | TODO |
+| UI-007 | P0 | TODO |
+
+### Verification, Enhancements, and Release
+
+| Task | Priority | Status |
+|---|---|---|
+| QA-001 | P0 | TODO |
+| EXT-001 | P1 | TODO |
+| EXT-002 | P1 | TODO |
+| EXT-003 | P1 | TODO |
+| EXT-004 | P1 | TODO |
+| QA-002 | P1 | TODO |
+| OPS-001 | P1 | TODO |
+| OPS-002 | P1 | TODO |
+| REL-001 | P0 | TODO |
+| REL-002 | P0 | TODO |
+
+### Progress Summary
+
+| Category | Total | Completed |
+|---|---:|---:|
+| P0 tasks | 32 | 0 |
+| P1 tasks | 8 | 0 |
+| Planned implementation tasks | 40 | 0 |
+| P2 backlog items | 6 | 0 |
+
+P2 backlog items are excluded from the primary completion percentage.
+
+Update task counts when approved tasks are added, removed, or divided.
+
+Do not calculate product readiness solely from completed task count.
+
+## 24. Task Completion Record
+
+Maintain concise records for completed tasks.
+
+Template:
+
+    Task ID:
+    Status:
+    Requirement references:
+    Test scenario references:
+
+    Implementation summary:
+    Files changed:
+
+    Verification:
+    - Tests executed:
+    - Passed:
+    - Failed:
+    - Skipped:
+    - Coverage:
+    - Quality checks:
+
+    Commit references:
+    AI contribution:
+    Known limitations:
+    Human review:
+    Next eligible task:
+
+Store detailed transient execution logs outside this document.
+
+Keep PLAN.md focused on current progress, decisions, blockers, and concise completion evidence.
+
+## 25. Risk Register
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Inventory race conditions | Critical | Real PostgreSQL locking and concurrency tests |
+| Transaction autobegin conflicts | High | Explicit session ownership and integration verification |
+| Incorrect authorization | Critical | Centralized dependencies and ownership tests |
+| Excessive implementation scope | High | P0-first execution and explicit task boundaries |
+| AI-generated code defects | High | TDD, human diff review, and regression testing |
+| Frontend/backend contract mismatch | High | Approved API schemas and integration tests |
+| Database environment incompatibility | High | Early tool and migration verification |
+| Insufficient delivery time | High | Rebaseline estimates and defer P1/P2 work |
+| Hosting restrictions | Medium | Verify providers early; retain local reproducibility |
+| Incomplete AI records | High | Preserve conversations throughout development |
+| Misleading verification reports | High | Record actual results only |
+| Flaky concurrency tests | High | Independent sessions and controlled synchronization |
+
+Update this register only when a meaningful risk changes or a new risk is identified.
+
+## 26. Decision Resolution Queue
+
+Before affected implementation begins, resolve proposed defaults documented in:
+
+- REQUIREMENTS.md: validation boundaries and lifecycle policies.
+- ARCHITECTURE.md: supporting libraries and composition choices.
+- DATABASE.md: session configuration, schema limits, and transaction strategy.
+- API_CONTRACT.md: endpoint schemas, error mappings, and security defaults.
+- FRONTEND.md: visual tokens, routes, and interaction defaults.
+- TESTING.md: fixture isolation, test configuration, and execution timeouts.
+
+Resolve foundation-critical decisions during SET-001.
+
+Resolve remaining feature-specific decisions before their corresponding tasks.
+
+Record approved decisions in the authoritative document rather than duplicating complete specifications here.
+
+## 27. Release Readiness Checklist
+
+### Functional
+
+- [ ] Authentication and authorization verified.
+- [ ] Event management verified.
+- [ ] Search and discovery verified.
+- [ ] Booking and cancellation verified.
+- [ ] Customer frontend verified.
+- [ ] Administrative frontend verified.
+
+### Engineering
+
+- [ ] Database migrations verified.
+- [ ] Transaction rollback verified.
+- [ ] Concurrency tests pass.
+- [ ] Inventory consistency verified.
+- [ ] Backend coverage threshold achieved.
+- [ ] Frontend coverage measured.
+- [ ] Applicable quality checks pass.
+- [ ] Production frontend build succeeds.
+
+### Delivery
+
+- [ ] Fresh-clone setup verified.
+- [ ] README reflects actual implementation.
+- [ ] Application screenshots captured.
+- [ ] Actual test results documented.
+- [ ] AI conversation records preserved.
+- [ ] AI attribution reviewed.
+- [ ] Permanent test code committed.
+- [ ] No secrets or unintended generated files tracked.
+- [ ] Deferred enhancements documented.
+- [ ] Repository accessibility verified.
+- [ ] Git bundle generated and verified.
+- [ ] Human release approval obtained.
+
+## 28. Completion Principle
+
+Deliver a complete, correct, maintainable core product before expanding optional functionality.
+
+A feature is complete only when its behaviour, persistence, security, integration, tests, and documentation have been verified.
+
+Preserve meaningful development history and make all implementation decisions understandable to the human owner.

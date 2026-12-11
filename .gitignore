@@ -1,0 +1,31 @@
+# Secrets and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+node_modules/
+dist/
+coverage/
+reports/
+playwright-report/
+test-results/
+*.log
+*.dump
+*.bundle
+.idea/
+.DS_Store
+Thumbs.db
+# Do not ignore prompts/ or lockfiles.
