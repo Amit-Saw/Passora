@@ -6,15 +6,41 @@ from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db_session
 from app.modules.auth.dependencies import Principal, get_current_principal
-from app.modules.bookings.models import BookingStatus
+from app.modules.bookings.models import Booking, BookingStatus
 from app.modules.bookings.schemas import (
     BookingCreateRequest,
     BookingEventSummary,
     BookingResponse,
 )
 from app.modules.bookings.service import BookingService
+from app.modules.events.models import Event
 
 router = APIRouter(prefix="/events", tags=["bookings"])
+history_router = APIRouter(prefix="/bookings", tags=["bookings"])
+
+
+def booking_response(booking: Booking, event: Event) -> BookingResponse:
+    return BookingResponse(
+        id=booking.id,
+        user_id=booking.user_id,
+        event_id=booking.event_id,
+        ticket_count=booking.ticket_count,
+        unit_price=booking.unit_price,
+        total_price=booking.total_price,
+        status=BookingStatus(booking.status),
+        booked_at=booking.booked_at,
+        cancelled_at=booking.cancelled_at,
+        event=BookingEventSummary.model_validate(event),
+    )
+
+
+@history_router.get("/me", response_model=list[BookingResponse])
+def list_my_bookings(
+    session: Annotated[Session, Depends(get_db_session)],
+    principal: Annotated[Principal, Depends(get_current_principal)],
+) -> list[BookingResponse]:
+    records = BookingService(session).list_for_user(principal.id)
+    return [booking_response(booking, event) for booking, event in records]
 
 
 @router.post(
@@ -29,15 +55,4 @@ def create_booking(
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> BookingResponse:
     booking, event = BookingService(session).create(event_id, payload, principal.id)
-    return BookingResponse(
-        id=booking.id,
-        user_id=booking.user_id,
-        event_id=booking.event_id,
-        ticket_count=booking.ticket_count,
-        unit_price=booking.unit_price,
-        total_price=booking.total_price,
-        status=BookingStatus(booking.status),
-        booked_at=booking.booked_at,
-        cancelled_at=booking.cancelled_at,
-        event=BookingEventSummary.model_validate(event),
-    )
+    return booking_response(booking, event)

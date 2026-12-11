@@ -46,6 +46,9 @@ class BookingService:
         self._events = EventRepository(session)
         self._bookings = BookingRepository(session)
 
+    def list_for_user(self, user_id: UUID) -> list[tuple[Booking, Event]]:
+        return self._bookings.list_for_user(user_id)
+
     def create(
         self,
         event_id: UUID,

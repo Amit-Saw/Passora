@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from uuid import UUID, uuid4
+from typing import Any
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
@@ -58,7 +59,7 @@ def create_booking(
         return booking.id
 
 
-def history(client: TestClient, headers: dict[str, str]) -> list[dict[str, object]]:
+def history(client: TestClient, headers: dict[str, str]) -> list[dict[str, Any]]:
     response = client.get("/api/bookings/me", headers=headers)
     assert response.status_code == 200
     return response.json()
@@ -90,9 +91,7 @@ def test_history_includes_confirmed_and_cancelled_bookings(
     user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
     event = create_event_record()
     confirmed = create_booking(test_engine, user_id=user_id, event_id=event.id)
-    cancelled = create_booking(
-        test_engine, user_id=user_id, event_id=event.id, status="CANCELLED"
-    )
+    cancelled = create_booking(test_engine, user_id=user_id, event_id=event.id, status="CANCELLED")
 
     bookings = history(auth_client, user_headers)
 
