@@ -37,6 +37,11 @@ class EventRepository:
             select(Event).where(Event.id == event_id, Event.deleted_at.is_(None))
         )
 
+    def get_active_by_id_for_update(self, event_id: UUID) -> Event | None:
+        return self._session.scalar(
+            select(Event).where(Event.id == event_id, Event.deleted_at.is_(None)).with_for_update()
+        )
+
     def list_upcoming(self, now: datetime) -> list[Event]:
         return list(
             self._session.scalars(

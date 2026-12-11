@@ -37,7 +37,7 @@ def put_event(
 
 def persisted_event(engine: Engine, event_id: UUID) -> dict[str, object]:
     with engine.connect() as connection:
-        return (
+        row = (
             connection.execute(
                 text(
                     "SELECT event_code, name, venue, category, starts_at, "
@@ -49,6 +49,7 @@ def persisted_event(engine: Engine, event_id: UUID) -> dict[str, object]:
             .mappings()
             .one()
         )
+    return dict(row)
 
 
 def test_admin_updates_editable_metadata(

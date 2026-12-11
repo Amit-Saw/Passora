@@ -15,6 +15,7 @@ from app.modules.events.schemas import (
     EventCreateRequest,
     EventResponse,
     EventSearchParams,
+    EventUpdateRequest,
 )
 from app.modules.events.service import EventService
 
@@ -54,6 +55,16 @@ def get_event(
     _: Annotated[Principal, Depends(get_current_principal)],
 ) -> Event:
     return EventService(session).get_event(event_id)
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: UUID,
+    payload: EventUpdateRequest,
+    session: Annotated[Session, Depends(get_db_session)],
+    _: Annotated[Principal, Depends(require_admin)],
+) -> Event:
+    return EventService(session).update(event_id, payload)
 
 
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)

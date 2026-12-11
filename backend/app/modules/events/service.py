@@ -14,7 +14,11 @@ from app.modules.events.exceptions import (
 )
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
-from app.modules.events.schemas import EventCreateRequest, EventSearchParams
+from app.modules.events.schemas import (
+    EventCreateRequest,
+    EventSearchParams,
+    EventUpdateRequest,
+)
 
 
 def normalize_event_code(event_code: str) -> str:
@@ -62,6 +66,34 @@ class EventService:
 
     def list_for_admin(self) -> list[Event]:
         return self._events.list_all_active()
+
+    def update(self, event_id: UUID, payload: EventUpdateRequest) -> Event:
+        event = self._events.get_active_by_id_for_update(event_id)
+        if event is None:
+            raise EventNotFound(event_id)
+
+        event_code = normalize_event_code(payload.event_code)
+        existing = self._events.get_by_code(event_code)
+        if existing is not None and existing.id != event.id:
+            raise EventCodeAlreadyExists(event_code)
+
+        event.event_code = event_code
+        event.name = payload.name
+        event.venue = payload.venue
+        event.category = payload.category.value
+        event.starts_at = payload.starts_at
+        event.ticket_price = payload.ticket_price
+        if payload.total_capacity is not None:
+            event.total_capacity = payload.total_capacity
+            event.available_seats = payload.total_capacity
+        try:
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            if "uq_events_event_code" in str(error.orig):
+                raise EventCodeAlreadyExists(event_code) from error
+            raise
+        return event
 
     def get_event(self, event_id: UUID) -> Event:
         event = self._events.get_active_by_id(event_id)

@@ -10,7 +10,7 @@ MAX_TICKET_PRICE = Decimal("9999999999.99")
 MONEY_QUANTUM = Decimal("0.01")
 
 
-class EventCreateRequest(BaseModel):
+class EventMetadataRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     event_code: str = Field(min_length=1, max_length=32)
@@ -19,7 +19,6 @@ class EventCreateRequest(BaseModel):
     category: EventCategory
     starts_at: AwareDatetime
     ticket_price: Decimal
-    available_seats: int = Field(strict=True, ge=0)
 
     @field_validator("event_code", "name", "venue")
     @classmethod
@@ -40,6 +39,14 @@ class EventCreateRequest(BaseModel):
         if value != value.quantize(MONEY_QUANTUM):
             raise ValueError("Ticket price supports at most two decimal places.")
         return value
+
+
+class EventCreateRequest(EventMetadataRequest):
+    available_seats: int = Field(strict=True, ge=0)
+
+
+class EventUpdateRequest(EventMetadataRequest):
+    total_capacity: int | None = Field(default=None, strict=True, ge=0)
 
 
 class EventSearchParams(BaseModel):
