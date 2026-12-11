@@ -2,9 +2,12 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.events.models import EventCategory
+
+MAX_TICKET_PRICE = Decimal("9999999999.99")
+MONEY_QUANTUM = Decimal("0.01")
 
 
 class EventCreateRequest(BaseModel):
@@ -16,7 +19,27 @@ class EventCreateRequest(BaseModel):
     category: EventCategory
     starts_at: AwareDatetime
     ticket_price: Decimal
-    available_seats: int
+    available_seats: int = Field(strict=True, ge=0)
+
+    @field_validator("event_code", "name", "venue")
+    @classmethod
+    def require_non_blank_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Value must not be blank.")
+        return value
+
+    @field_validator("ticket_price")
+    @classmethod
+    def require_supported_price(cls, value: Decimal) -> Decimal:
+        if not value.is_finite():
+            raise ValueError("Ticket price must be finite.")
+        if value < 0:
+            raise ValueError("Ticket price must not be negative.")
+        if value > MAX_TICKET_PRICE:
+            raise ValueError("Ticket price exceeds the maximum supported value.")
+        if value != value.quantize(MONEY_QUANTUM):
+            raise ValueError("Ticket price supports at most two decimal places.")
+        return value
 
 
 class EventResponse(BaseModel):

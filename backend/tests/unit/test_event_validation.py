@@ -1,8 +1,10 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 
 from app.modules.events.exceptions import InvalidEventStart
+from app.modules.events.schemas import EventCreateRequest
 from app.modules.events.service import normalize_event_code, validate_event_start
 
 pytestmark = pytest.mark.unit
@@ -27,3 +29,18 @@ def test_validate_event_start_rejects_past_or_current_time(starts_at: datetime) 
 def test_validate_event_start_requires_timezone_aware_value() -> None:
     with pytest.raises(InvalidEventStart):
         validate_event_start(datetime(2026, 12, 11, 13, 0), NOW)
+
+
+def test_event_create_request_accepts_free_event_and_zero_capacity() -> None:
+    request = EventCreateRequest(
+        event_code="FREE-001",
+        name="Free Meetup",
+        venue="Community Hall",
+        category="CONFERENCE",
+        starts_at=NOW + timedelta(days=1),
+        ticket_price=Decimal("0"),
+        available_seats=0,
+    )
+
+    assert request.ticket_price == Decimal("0")
+    assert request.available_seats == 0

@@ -66,6 +66,73 @@ def test_duplicate_normalized_event_code_is_rejected(
     assert count_events(test_engine) == 1
 
 
+@pytest.mark.parametrize(
+    "ticket_price", ["-0.01", "-100", "499.999", "10000000000.00", "NaN", "Infinity"]
+)
+def test_invalid_price_is_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+    ticket_price: str,
+) -> None:
+    response = create_event(auth_client, admin_headers, ticket_price=ticket_price)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert count_events(test_engine) == 0
+
+
+@pytest.mark.parametrize("available_seats", [-1, "10", True])
+def test_invalid_capacity_is_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+    available_seats: object,
+) -> None:
+    response = create_event(auth_client, admin_headers, available_seats=available_seats)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert count_events(test_engine) == 0
+
+
+def test_unsupported_category_is_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+) -> None:
+    response = create_event(auth_client, admin_headers, category="MOVIE")
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert count_events(test_engine) == 0
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"event_code": "   "},
+        {"name": "   "},
+        {"venue": "   "},
+    ],
+)
+def test_blank_text_fields_are_rejected(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    test_engine: Engine,
+    clean_events: None,
+    overrides: dict[str, object],
+) -> None:
+    response = create_event(auth_client, admin_headers, **overrides)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert count_events(test_engine) == 0
+
+
 def test_timezone_naive_start_time_is_rejected(
     auth_client: TestClient,
     admin_headers: dict[str, str],
