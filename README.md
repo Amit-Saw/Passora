@@ -352,7 +352,9 @@ docker --version
 docker compose version
 ```
 
-The following development workflow is being verified incrementally. Backend commands were verified for SET-002; frontend commands remain intended until that application is initialized.
+The following development workflow is being verified incrementally. Backend
+commands were verified for SET-002; the UI-001 frontend foundation is implemented
+and verified locally.
 
 ### Step 1 — Clone the Repository
 
@@ -372,7 +374,8 @@ Create local environment files from the supplied examples:
 backend/.env.example  -> backend/.env (optional; root .env is loaded by default)
 ```
 
-A frontend example will be added when the frontend application is initialized.
+Copy `frontend/.env.example` to `frontend/.env.local` when a non-default API
+base URL is required.
 
 Update database credentials, connection URLs, JWT configuration, and allowed frontend origins.
 
@@ -505,7 +508,7 @@ Do not share or commit the generated value.
 ### Frontend
 
 ```dotenv
-VITE_API_BASE_URL=http://localhost:8000/api
+VITE_API_BASE_URL=http://localhost:8000
 ```
 
 Frontend environment variables must contain public configuration only.
@@ -748,11 +751,11 @@ npm run build
 |---|---|---|
 | Backend statement coverage | At least 85% | Pending |
 | Critical business services | Aim for 95% or higher | Pending |
-| Frontend coverage | Aim for 75% or higher | Pending |
+| Frontend coverage | Aim for 75% or higher | 80.18% statements |
 | Backend unit tests | Pass | Pending |
 | API integration tests | Pass | Pending |
 | PostgreSQL concurrency tests | Pass | Pending |
-| Frontend interaction tests | Pass | Pending |
+| Frontend interaction tests | Pass | 6 tests |
 | End-to-end journeys | Pass when implemented | Pending |
 | Linting | Pass | Pending |
 | Type checking | Pass | Pending |

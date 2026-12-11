@@ -102,19 +102,18 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 5 — Backend Completion Gate
-    Current task: Backend Completion Gate
+    Current phase: Phase 6 — Customer Frontend
+    Current task: UI-001 — Frontend Foundation
     Task status: DONE
-    Last completed task: Backend Completion Gate
+    Last completed task: UI-001 — Frontend Foundation
     Backend status: P0 approved and integrated into main
-    Frontend status: Not implemented
+    Frontend status: Foundation implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 98% app coverage
+    Test status: 278 backend tests passing; 6 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await explicit authorization to start UI-001;
-      frontend development has not begun
+    Next action: Await explicit authorization to start UI-002
 
-All subsequent implementation tasks remain TODO.
+UI-002 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1320,6 +1319,20 @@ Acceptance:
 - API connectivity and error handling are verified.
 - Initial frontend smoke tests pass.
 
+Status: DONE — verified 2026-12-11. React 19.3.1, TypeScript 5.9.3, Vite
+6.4.6, Tailwind CSS 4.3.5, TanStack Query 5.108.7, React Router 7.18.5,
+Vitest 3.2.7, MSW 2.15.0, ESLint 9.39.5, and Prettier 3.10.2 are installed
+from a committed lockfile. The foundation includes semantic design tokens,
+responsive customer layout, landing and not-found routes, shared UI
+primitives, a typed API client with contract error mapping, query provider,
+and in-memory authentication context. No production mock data or
+unapproved business workflows were added.
+
+Verification: 6 frontend tests pass, 80.18% statement coverage, ESLint,
+Prettier, TypeScript, and production build pass. Production dependencies
+report zero vulnerabilities. CI now includes the frontend quality gates.
+The UI-001 implementation is ready for human review before UI-002.
+
 ### UI-002 — Authentication Interface
 
 Priority: P0
@@ -2077,7 +2090,7 @@ Include only relevant document references in each actual task prompt.
 
 | Task | Priority | Status |
 |---|---|---|
-| UI-001 | P0 | TODO |
+| UI-001 | P0 | DONE |
 | UI-002 | P0 | TODO |
 | UI-003 | P0 | TODO |
 | UI-004 | P0 | TODO |
@@ -2104,9 +2117,9 @@ Include only relevant document references in each actual task prompt.
 
 | Category | Total | Completed |
 |---|---:|---:|
-| P0 tasks | 32 | 0 |
-| P1 tasks | 8 | 0 |
-| Planned implementation tasks | 40 | 0 |
+| P0 tasks | 32 | 23 |
+| P1 tasks | 8 | 1 |
+| Planned implementation tasks | 40 | 24 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
@@ -2146,6 +2159,58 @@ Template:
 Store detailed transient execution logs outside this document.
 
 Keep PLAN.md focused on current progress, decisions, blockers, and concise completion evidence.
+
+### UI-001 — Frontend Foundation
+
+Status: DONE
+
+Requirement references: UI-08, UI-09, UI-10.
+
+Test scenario references: Initial frontend smoke tests and API client contract
+tests.
+
+Implementation summary:
+
+- Initialized the React/TypeScript/Vite/Tailwind frontend with pinned,
+  lockfile-managed dependencies.
+- Added responsive application layout, semantic design tokens, shared UI
+  primitives, landing page, routing, and not-found state.
+- Added typed API/error handling, TanStack Query, MSW, and an in-memory
+  authentication provider boundary.
+
+Files changed:
+
+- `frontend/`
+- `.github/workflows/ci.yml`
+- `README.md`
+- `docs/PLAN.md`
+- `prompts/INDEX.md`
+
+Verification:
+
+- Tests executed: 6
+- Passed: 6
+- Failed: 0
+- Skipped: 0
+- Coverage: 80.18% statements
+- Quality checks: ESLint, Prettier, TypeScript, and production build pass
+- Production dependency audit: 0 vulnerabilities
+
+Commit references: Pending final commit.
+
+AI contribution: Copilot SDK in VS Code; conversation preservation pending.
+
+Known limitations:
+
+- Authentication, event discovery, bookings, and administrative workflows
+  remain intentionally unimplemented.
+- Full frontend coverage and browser-based responsive/accessibility review
+  remain part of later verification work.
+- AI conversation preservation remains pending.
+
+Human review: Pending.
+
+Next eligible task: UI-002, only after explicit authorization.
 
 ## 25. Risk Register
 
