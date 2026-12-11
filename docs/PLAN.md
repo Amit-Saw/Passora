@@ -1331,7 +1331,8 @@ unapproved business workflows were added.
 Verification: 6 frontend tests pass, 80.18% statement coverage, ESLint,
 Prettier, TypeScript, and production build pass. Production dependencies
 report zero vulnerabilities. CI now includes the frontend quality gates.
-The UI-001 implementation is ready for human review before UI-002.
+CI run 48798804375 passed on `7935ed7`, with both frontend and backend jobs
+successful. The UI-001 implementation is ready for human review before UI-002.
 
 ### UI-002 — Authentication Interface
 
@@ -2196,7 +2197,8 @@ Verification:
 - Quality checks: ESLint, Prettier, TypeScript, and production build pass
 - Production dependency audit: 0 vulnerabilities
 
-Commit references: Pending final commit.
+Commit references: `63207fa`, `2b13d9c`, and `7935ed7`. CI run:
+`48798804375`.
 
 AI contribution: Copilot SDK in VS Code; conversation preservation pending.
 
