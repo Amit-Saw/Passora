@@ -5,6 +5,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.modules.events.models import Event
+from app.modules.events.schemas import EventSearchParams
+
+LIKE_ESCAPE = "\\"
+
+
+def escape_like(value: str) -> str:
+    """Treat user text as a literal substring rather than a SQL LIKE pattern."""
+    return (
+        value.replace(LIKE_ESCAPE, LIKE_ESCAPE * 2)
+        .replace("%", f"{LIKE_ESCAPE}%")
+        .replace("_", f"{LIKE_ESCAPE}_")
+    )
 
 
 class EventRepository:
@@ -32,6 +44,22 @@ class EventRepository:
                 .where(Event.deleted_at.is_(None), Event.starts_at > now)
                 .order_by(Event.starts_at.asc(), Event.id.asc())
             ).all()
+        )
+
+    def search(self, filters: EventSearchParams, now: datetime) -> list[Event]:
+        query = select(Event).where(Event.deleted_at.is_(None), Event.starts_at > now)
+        if filters.name:
+            query = query.where(
+                Event.name.ilike(f"%{escape_like(filters.name)}%", escape=LIKE_ESCAPE)
+            )
+        if filters.venue:
+            query = query.where(
+                Event.venue.ilike(f"%{escape_like(filters.venue)}%", escape=LIKE_ESCAPE)
+            )
+        if filters.category is not None:
+            query = query.where(Event.category == filters.category.value)
+        return list(
+            self._session.scalars(query.order_by(Event.starts_at.asc(), Event.id.asc())).all()
         )
 
     def list_all_active(self) -> list[Event]:

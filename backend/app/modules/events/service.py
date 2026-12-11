@@ -12,7 +12,7 @@ from app.modules.events.exceptions import (
 )
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
-from app.modules.events.schemas import EventCreateRequest
+from app.modules.events.schemas import EventCreateRequest, EventSearchParams
 
 
 def normalize_event_code(event_code: str) -> str:
@@ -37,6 +37,9 @@ class EventService:
 
     def list_upcoming(self, *, now: datetime | None = None) -> list[Event]:
         return self._events.list_upcoming(now or utc_now())
+
+    def search(self, filters: EventSearchParams, *, now: datetime | None = None) -> list[Event]:
+        return self._events.search(filters, now or utc_now())
 
     def list_for_admin(self) -> list[Event]:
         return self._events.list_all_active()

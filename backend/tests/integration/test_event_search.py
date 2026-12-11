@@ -10,9 +10,7 @@ from app.modules.events.models import Event
 pytestmark = pytest.mark.integration
 
 
-def search(
-    client: TestClient, headers: dict[str, str], **params: object
-) -> Response:
+def search(client: TestClient, headers: dict[str, str], **params: object) -> Response:
     return client.get("/api/events/search", params=params, headers=headers)
 
 

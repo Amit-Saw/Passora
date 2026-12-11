@@ -42,6 +42,26 @@ class EventCreateRequest(BaseModel):
         return value
 
 
+class EventSearchParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(default=None, max_length=150)
+    venue: str | None = Field(default=None, max_length=200)
+    category: EventCategory | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
+    min_price: Decimal | None = None
+    max_price: Decimal | None = None
+
+    @field_validator("name", "venue")
+    @classmethod
+    def treat_blank_text_as_absent(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        return stripped or None
+
+
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
