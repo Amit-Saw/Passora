@@ -106,10 +106,10 @@ A task must not be marked DONE merely because implementation code exists.
     Current task: Backend Completion Gate
     Task status: REVIEW
     Last completed task: INV-004
-    Backend status: P0 inventory concurrency and integrity scenarios verified
+    Backend status: P0 backend readiness audit passed; human gate pending
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 249 backend tests passing
+    Test status: 278 backend tests passing; 98% app coverage
     Deployment status: Not deployed
     Next action: Human review of the booking and backend completion gates;
       do not merge or begin frontend integration before approval
@@ -1235,6 +1235,41 @@ Do not begin full frontend integration until:
 Verify all Section 1 endpoint protection gates, including the EVT-003 admin listing
 criteria and tests. Only then may the affected backend endpoints be declared
 complete and proposed for main integration; merging still requires explicit approval.
+
+#### P0 backend readiness audit — 2026-12-11
+
+Technical result: PASS on `feature/inventory-gates`. Release/frontend gate:
+FAIL pending human approval and explicit main integration. No frontend work
+has begun. CI run 48791751442 passed on `dae72fd`.
+
+| Scope | Result | Evidence |
+|---|---|---|
+| AUTH-01–AUTH-10 | PASS | Argon2id, normalized uniqueness, JWT signature/algorithm/expiry/issuer/audience, current database role, CLI provisioning, registration and role/race tests. Unknown-account login performs an equivalent password check. AUTH-11–AUTH-12 are frontend-only. |
+| EVT-01–EVT-06 | PASS | ADMIN-only creation/update/archival, protected customer/admin reads, literal search, approved validation, historical soft deletion, and event locks; admin listing IT-M01–IT-M06. Archived/started boundaries and post-lock archival timing verified. |
+| BOOK-01–BOOK-04; CANCEL-01–CANCEL-05 | PASS | Strict ticket validation, backend monetary snapshots, owner-only history and cancellation, post-lock eligibility, atomic rollback and historical records; booking/cancellation API and concurrency tests. |
+| INV-01–INV-04; CT-01–CT-15; DB-01–DB-16 | PASS | Shared event locks, approved capacity ceiling, exactly-once restoration, independent PostgreSQL sessions, rollback tests and zero inconsistent events in the cross-table audit. |
+| API/config/security | PASS | All 14 P0/supporting routes appear in OpenAPI with standard error schemas; safe 404/405/500/503 responses, retryable lock-timeout 503, explicit bearer-only CORS, no tracked live secrets, and production wildcard/placeholder guards. |
+| Schema/migrations/checks | PASS | Development and test databases at Alembic head `4da93cb784a0`; `alembic check` reports no drift for both. Human-approved additive development upgrade applied after verifying zero over-limit rows. 278 tests, Ruff, mypy, 98% coverage and CI pass. |
+
+TDD corrections made during the audit: normalized length checks for email
+and event code; CORS and standard/runtime/OpenAPI errors; archival clock
+evaluation after locking; metadata-based SQLSTATE uniqueness handling;
+retryable database errors; production CORS guard; and equalized unknown
+account password verification. RED failures and GREEN commits are preserved.
+
+Nonblocking integration/test risks: several older event/cancellation fixtures
+seed synthetic inventory without matching bookings, while newer API and
+cross-table audit tests use real reservations. Some exact-start HTTP tests
+depend on wall-clock timing, supplemented by deterministic unit and lock-wait
+tests. Discovery, admin listing and personal history currently return
+unpaginated collections; load/performance verification is not part of this
+P0 gate. Rate limiting and booking idempotency remain approved P1 work.
+The proposed restriction on changing started-event inventory has not been
+approved; do not silently add it.
+
+Human review of this audit, original conversation preservation, and explicit
+merge approval remain outstanding. Do not mark the backend gate approved or
+start frontend development until these checkpoints are resolved.
 
 ## 11. Phase 6 — Customer Frontend
 
