@@ -102,16 +102,16 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 6 — Customer Frontend
+    Current phase: Phase 7 — Administrative Frontend / completion gate
     Current task: Frontend Completion Gate
     Task status: REVIEW
     Last completed task: DEMO-001 — Fictional Demo Catalogue
     Backend status: P0 approved and integrated into main
     Frontend status: UI-001–UI-007 implemented and verified
     Database status: Demo migration applied; 60 matching local development events
-    Test status: 285 backend tests passing; 60 frontend tests passing
+    Test status: 285 backend tests passing; 63 frontend tests passing
     Deployment status: Not deployed
-    Next action: Complete frontend gate review before QA-001
+    Next action: Request human gate review of recorded browser results before QA-001
 
 QA-001 and all subsequent implementation tasks remain TODO.
 
@@ -1594,11 +1594,64 @@ Before proceeding:
 - Frontend tests, type checks, linting, and build pass.
 - Human review is complete.
 
-Status: REVIEW — automated frontend gates pass with 56 tests and 93.40%
-statement coverage. Customer and administrative workflows use real API
-contracts and include loading, empty, error, and conflict states. Browser-based
-responsive and keyboard/accessibility verification remains pending before this
-gate can be declared DONE.
+Status: REVIEW — automated gates and browser-based responsive/keyboard
+verification are complete (63 frontend tests) and the fixes passed CI, but
+final human approval remains before this gate can be declared DONE. Customer
+and administrative workflows use real API contracts and include loading,
+empty, error, and conflict states. Two browser-confirmed defects were fixed
+test-first. Do not begin QA-001 until this gate is resolved.
+
+Browser verification (2026-12-12): exact 375/768/1024/1440px
+viewports were emulated through headless Chrome DevTools Protocol against the
+running local frontend (`localhost:5173`) and backend (`localhost:8000`),
+because the in-app browser viewport is fixed at 481px. Checked routes:
+`/login`, `/register`, `/events`, `/events/:id`, `/my-bookings`,
+`/admin/events`, `/admin/events/new`, `/admin/events/:id/edit`, and
+`/bookings/confirmation/:id`. After the fixes below, the document width never
+exceeded the viewport at any checked route and width; long admin tables use
+their intended horizontal scroll container. Customer journey exercised:
+registration, failed login (`Invalid email or password` alert), login,
+60-event discovery, name search (1 result), category filter with empty state
+and Clear filters, event details, ticket quantity 1→2 with updated total,
+reservation, confirmation, My bookings, cancel dialog, and cancellation to the
+Cancelled tab and empty Upcoming state. Admin journey exercised: login,
+create-event validation errors, event creation, add-seats dialog (capacity
+2→4 with projected totals), price edit (₹99→₹105), and event archival.
+Loading states were observed on discovery, details, bookings and admin lists,
+and pending submit buttons (Creating…, Logging in…, Reserving…, Saving…,
+Adding…). No browser console errors were recorded in these flows. At the
+in-app browser's fixed 481px viewport, login and registration had no
+horizontal overflow, Tab focus was visible, and the mobile navigation opened
+and closed using the keyboard.
+
+Defects found and fixed test-first on `feature/frontend-completion-gate`:
+1. Dialog focus management: opening a confirmation dialog left focus on the
+   trigger behind it. RED `239d349` (test) → GREEN `a634eea` (fix): focus moves
+   to the close control, Tab/Shift+Tab wrap inside the dialog, Escape closes,
+   and focus returns to the opener.
+2. Admin horizontal overflow at 375px: the admin navigation row forced a
+   479px document width. RED `e44d12f` (test) → GREEN `7902d2e` (fix):
+   `flex-wrap` on narrow screens, column layout retained at `lg`.
+
+Verification after fixes: 63 frontend tests pass (9 files), ESLint,
+TypeScript, Prettier on changed files, and the production build pass. A
+login-page Lighthouse audit scored accessibility 100 and best practices 100;
+SEO 80 (robots.txt warning) was not optimized, per instruction.
+Feature-branch CI [48863812815](https://github.com/Amit-Saw/Passora/actions/runs/48863812815)
+passed on `7902d2e`, with both the backend and frontend jobs successful.
+
+Remaining limitations: human review is not complete; viewports were emulated
+rather than checked on physical devices; no screen-reader session was run;
+the automated Playwright E2E suite is P1 and not present; the Past bookings
+tab, booking-retrieval error state, and conflict states were verified by
+component tests but not exercised with live data in the browser; a
+confirmation deep link checked after cancellation correctly showed
+“Booking unavailable”; Pexels image rights still need human review. Browser
+test data was created in the local development database (two users, one admin,
+one archived event, one cancelled booking) and was not deleted, because
+destructive cleanup needs approval. The four TDD commits are pushed to
+`feature/frontend-completion-gate`; this documentation update records them.
+No merge into `main` has been performed; the gate awaits final human approval.
 
 ### DEMO-001 — Fictional Demo Catalogue
 
