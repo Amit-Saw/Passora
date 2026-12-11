@@ -103,16 +103,16 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 5 — Inventory and Concurrency
-    Current task: INV-004
-    Task status: TODO
-    Last completed task: INV-003
-    Backend status: Booking/cancellation contention and lock-wait boundaries verified
+    Current task: Backend Completion Gate
+    Task status: REVIEW
+    Last completed task: INV-004
+    Backend status: P0 inventory concurrency and integrity scenarios verified
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 237 backend tests passing
+    Test status: 249 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin INV-004 administrative races and database integrity;
-      final booking approval remains gated by INV-004
+    Next action: Human review of the booking and backend completion gates;
+      do not merge or begin frontend integration before approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -1194,6 +1194,31 @@ Acceptance:
 - Inventory consistency query returns zero inconsistent events.
 - No unresolved critical data-integrity defect exists.
 
+#### Implementation progress — 2026-12-11
+
+Status: DONE as a verification milestone on `feature/inventory-gates`;
+CI run 48785035053 succeeded. Final booking approval and main integration
+remain subject to human review and explicit merge approval.
+
+- CT-06–CT-10 serialize booking with add-seats, capacity reduction,
+  archival, rescheduling, and price changes using independent PostgreSQL
+  sessions and synchronized row-lock acquisition.
+- CT-11–CT-12 are covered by the existing duplicate event-code and email
+  registration race tests. CT-15 verifies rollback of a flushed booking
+  during a competing seat addition.
+- DB-12 verifies physical deletion restrictions; DB-13 runs migrations in
+  CI's fresh database; DB-14 verifies history across application restart;
+  DB-15's cross-table audit returned zero inconsistent events after actual
+  booking, seat addition, and cancellation; DB-16 is covered by existing
+  authentication transaction-boundary tests.
+- A RED test exposed stale preloaded event state in administrative sessions
+  after a competing booking. `get_active_by_id_for_update` now refreshes the
+  identity map under the event lock, preventing over-restoration, invalid
+  reduction, and archival with confirmed bookings.
+- 249 backend tests pass locally and in CI; CI reports 98% app coverage.
+  Thirteen concurrency cases passed five repeated local runs. Ruff
+  check/format and mypy pass.
+
 ### Backend Completion Gate
 
 Do not begin full frontend integration until:
@@ -1990,7 +2015,7 @@ Include only relevant document references in each actual task prompt.
 | INV-001 | P0 | DONE |
 | INV-002 | P0 | DONE |
 | INV-003 | P0 | DONE |
-| INV-004 | P0 | TODO |
+| INV-004 | P0 | DONE |
 
 ### Frontend
 
