@@ -100,9 +100,7 @@ def test_invalid_signature_is_rejected(
     assert_token_error(response, "INVALID_TOKEN")
 
 
-def test_expired_token_is_rejected(
-    auth_client: TestClient, integration_settings: Settings
-) -> None:
+def test_expired_token_is_rejected(auth_client: TestClient, integration_settings: Settings) -> None:
     token = make_token(integration_settings, lifetime=timedelta(minutes=-1))
 
     response = auth_client.get("/api/auth/me", headers=bearer(token))

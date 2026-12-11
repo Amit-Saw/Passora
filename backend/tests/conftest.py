@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
@@ -57,13 +58,18 @@ def db_session(test_engine: Engine, clean_users: None) -> Iterator[Session]:
 
 
 @pytest.fixture
-def auth_client(integration_settings: Settings, clean_users: None) -> Iterator[TestClient]:
+def auth_app(integration_settings: Settings, clean_users: None) -> Iterator[FastAPI]:
     test_settings = integration_settings.model_copy(
         update={"database_url": integration_settings.test_database_url}
     )
     application = create_app(test_settings)
     try:
-        with TestClient(application) as client:
-            yield client
+        yield application
     finally:
         application.state.engine.dispose()
+
+
+@pytest.fixture
+def auth_client(auth_app: FastAPI) -> Iterator[TestClient]:
+    with TestClient(auth_app) as client:
+        yield client
