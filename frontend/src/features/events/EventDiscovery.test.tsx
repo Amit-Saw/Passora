@@ -97,6 +97,7 @@ describe("event discovery", () => {
   it("submits event-name search parameters", async () => {
     let requestedName: string | null = null;
     server.use(
+      http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
       http.get("http://localhost:8000/api/events/search", ({ request }) => {
         requestedName = new URL(request.url).searchParams.get("name");
         return HttpResponse.json([event]);
@@ -120,6 +121,7 @@ describe("event discovery", () => {
   it("updates results for category filters", async () => {
     let requestedCategory: string | null = null;
     server.use(
+      http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
       http.get("http://localhost:8000/api/events/search", ({ request }) => {
         requestedCategory = new URL(request.url).searchParams.get("category");
         return HttpResponse.json(
@@ -129,9 +131,9 @@ describe("event discovery", () => {
     );
     await authenticate();
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /^concert$/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /^concert$/i }));
 
     await waitFor(() => expect(requestedCategory).toBe("CONCERT"));
     expect(window.location.search).toContain("category=CONCERT");
@@ -169,6 +171,10 @@ describe("event discovery", () => {
   it("clears active filters and restores discovery", async () => {
     let requestedCategory: string | null = null;
     server.use(
+      http.get("http://localhost:8000/api/events", () => {
+        requestedCategory = null;
+        return HttpResponse.json([]);
+      }),
       http.get("http://localhost:8000/api/events/search", ({ request }) => {
         requestedCategory = new URL(request.url).searchParams.get("category");
         return HttpResponse.json(
@@ -178,13 +184,13 @@ describe("event discovery", () => {
     );
     await authenticate();
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /^concert$/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /^concert$/i }));
     await waitFor(() => expect(requestedCategory).toBe("CONCERT"));
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /clear filters/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /clear filters/i }));
 
     await waitFor(() => expect(requestedCategory).toBeNull());
     expect(window.location.search).toBe("");
@@ -204,15 +210,11 @@ describe("event discovery", () => {
 
   it("distinguishes no upcoming events from filtered empty results", async () => {
     server.use(
-      http.get("http://localhost:8000/api/events", () =>
-        HttpResponse.json([]),
-      ),
+      http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
     );
     await authenticate();
 
-    expect(
-      await screen.findByText(/no upcoming events/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
   });
 
   it("offers retry after a retrieval failure", async () => {
@@ -239,9 +241,9 @@ describe("event discovery", () => {
     expect(
       await screen.findByText(/unable to retrieve events/i),
     ).toBeInTheDocument();
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /retry/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /retry/i }));
     expect(
       await screen.findByRole("heading", { name: event.name }),
     ).toBeInTheDocument();
@@ -256,8 +258,9 @@ describe("event discovery", () => {
     await authenticate();
 
     expect(await screen.findByText(/sold out/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /view event/i }),
-    ).toHaveAttribute("href", `/events/${soldOutEvent.id}`);
+    expect(screen.getByRole("link", { name: /view event/i })).toHaveAttribute(
+      "href",
+      `/events/${soldOutEvent.id}`,
+    );
   });
 });

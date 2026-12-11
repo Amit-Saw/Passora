@@ -5,6 +5,7 @@ import { AdminRoute } from "../components/layout/AdminRoute";
 import { ProtectedRoute } from "../components/layout/ProtectedRoute";
 import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
+import { EventDiscoveryPage } from "../features/events/EventDiscoveryPage";
 import { FeaturePage } from "../pages/FeaturePage";
 import { ForbiddenPage } from "../pages/ForbiddenPage";
 import { LandingPage } from "../pages/LandingPage";
@@ -18,15 +19,7 @@ export function AppRoutes() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="events"
-            element={
-              <FeaturePage
-                title="Event discovery"
-                description="Upcoming events will appear here."
-              />
-            }
-          />
+          <Route path="events" element={<EventDiscoveryPage />} />
           <Route
             path="my-bookings"
             element={
