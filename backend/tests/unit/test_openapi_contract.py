@@ -28,6 +28,7 @@ def test_p0_openapi_documents_applicable_statuses_and_error_schema(
     method: str, path: str, expected: set[int]
 ) -> None:
     operation = app.openapi()["paths"][path][method]
+    expected = expected | {500, 503}
     assert expected <= {int(status) for status in operation["responses"]}
     for status in expected:
         if status < 400:
