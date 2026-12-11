@@ -33,3 +33,15 @@ export async function createBooking(eventId: string, tickets: number) {
   );
   return bookingSchema.parse(response);
 }
+
+export async function listBookings() {
+  const response = await apiClient.get<unknown>("/api/bookings/me");
+  return z.array(bookingSchema).parse(response);
+}
+
+export async function cancelBooking(bookingId: string) {
+  const response = await apiClient.post<unknown>(
+    `/api/bookings/${bookingId}/cancel`,
+  );
+  return bookingSchema.parse(response);
+}

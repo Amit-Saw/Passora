@@ -7,6 +7,7 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
 import { BookingConfirmationPage } from "../features/bookings/BookingConfirmationPage";
 import { EventDetailsPage } from "../features/bookings/EventDetailsPage";
+import { MyBookingsPage } from "../features/bookings/MyBookingsPage";
 import { EventDiscoveryPage } from "../features/events/EventDiscoveryPage";
 import { FeaturePage } from "../pages/FeaturePage";
 import { ForbiddenPage } from "../pages/ForbiddenPage";
@@ -27,15 +28,7 @@ export function AppRoutes() {
             path="bookings/confirmation/:bookingId"
             element={<BookingConfirmationPage />}
           />
-          <Route
-            path="my-bookings"
-            element={
-              <FeaturePage
-                title="My bookings"
-                description="Your booking history will appear here."
-              />
-            }
-          />
+          <Route path="my-bookings" element={<MyBookingsPage />} />
         </Route>
         <Route element={<AdminRoute />}>
           <Route path="admin" element={<NavigateToAdminEvents />} />
