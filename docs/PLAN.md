@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: UI-003 — Event Discovery Interface
-    Task status: REVIEW
-    Last completed task: UI-002 — Authentication Interface
+    Current task: UI-004 — Event Details and Reservation
+    Task status: TODO
+    Last completed task: UI-003 — Event Discovery Interface
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-003 implemented and verified
+    Frontend status: UI-001–UI-003 merged; UI-004 not started
     Database status: Users, events, bookings, and capacity migrations applied
     Test status: 278 backend tests passing; 28 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await UI-003 review before starting UI-004
+    Next action: Begin UI-004 with TDD after main integration
 
 UI-003 and all subsequent implementation tasks remain TODO.
 
@@ -1427,7 +1427,7 @@ Acceptance:
 - Filters produce correct results.
 - Discovery remains usable across supported viewports.
 
-Status: REVIEW — implementation and verification completed 2026-12-11.
+Status: DONE — verified and approved 2026-12-11.
 Authenticated discovery now uses the approved event APIs, URL-backed search
 and filters, exact INR formatting, responsive event cards, sold-out states,
 loading/error/empty states, and retry behavior. No mock event data or
@@ -1435,8 +1435,9 @@ unapproved discovery features are present.
 
 Verification: 28 frontend tests pass, 93.84% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
-The UI-003 test-first history includes nine discovery behavior tests and the
-corresponding implementation. Human review is pending before UI-004.
+CI run 48830186933 passed on `8ed76d0`, with both frontend and backend jobs
+successful. The UI-003 test-first history includes nine discovery behavior
+tests and the corresponding implementation. Human review is complete.
 
 ### UI-004 — Event Details and Reservation
 
@@ -2150,7 +2151,7 @@ Include only relevant document references in each actual task prompt.
 |---|---|---|
 | UI-001 | P0 | DONE |
 | UI-002 | P0 | DONE |
-| UI-003 | P0 | REVIEW |
+| UI-003 | P0 | DONE |
 | UI-004 | P0 | TODO |
 | UI-005 | P0 | TODO |
 | UI-006 | P0 | TODO |
