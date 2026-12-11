@@ -1,16 +1,21 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.db_errors import is_unique_constraint
 from app.modules.auth.exceptions import EmailAlreadyExists, InvalidCredentials
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.repository import UserRepository
 from app.modules.auth.schemas import RegisterRequest
 from app.modules.auth.security import hash_password, normalize_email, verify_password
 
+_DUMMY_PASSWORD_HASH = hash_password("passora-nonexistent-account-placeholder")
+
 
 def verify_credentials(user: User | None, password: str) -> User:
     """Return the account for valid credentials or raise a generic failure."""
-    if user is None or not verify_password(user.password_hash, password):
+    password_hash = user.password_hash if user is not None else _DUMMY_PASSWORD_HASH
+    matches = verify_password(password_hash, password)
+    if user is None or not matches:
         raise InvalidCredentials
     return user
 
@@ -40,7 +45,7 @@ def _persist_account(
         session.commit()
     except IntegrityError as error:
         session.rollback()
-        if "uq_users_email" in str(error.orig):
+        if is_unique_constraint(error, "uq_users_email"):
             raise EmailAlreadyExists(normalized_email) from error
         raise
     return user

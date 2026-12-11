@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
+from app.core.db_errors import is_unique_constraint
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
     CapacityIncreaseNotAllowed,
@@ -121,7 +122,7 @@ class EventService:
             self._session.commit()
         except IntegrityError as error:
             self._session.rollback()
-            if "uq_events_event_code" in str(error.orig):
+            if is_unique_constraint(error, "uq_events_event_code"):
                 raise EventCodeAlreadyExists(event_code) from error
             raise
         return event
@@ -163,7 +164,7 @@ class EventService:
             self._session.commit()
         except IntegrityError as error:
             self._session.rollback()
-            if "uq_events_event_code" in str(error.orig):
+            if is_unique_constraint(error, "uq_events_event_code"):
                 raise EventCodeAlreadyExists(event_code) from error
             raise
         return event
