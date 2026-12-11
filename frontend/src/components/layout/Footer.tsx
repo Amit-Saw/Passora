@@ -53,8 +53,8 @@ export function Footer() {
               Demo catalogue
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Events, venues, and tickets are fictional; photographs are
-              illustrative. Image attribution is shown on each event page.
+              Demo content is fictional; photographs are illustrative. Image
+              attribution is shown on each event page.
             </p>
           </div>
         </div>

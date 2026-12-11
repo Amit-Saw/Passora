@@ -58,6 +58,7 @@ export function Header() {
       return;
     }
     const drawer = drawerRef.current;
+    const trigger = menuButtonRef.current;
     const focusables = () =>
       Array.from(drawer?.querySelectorAll<HTMLElement>(focusableSelector) ?? []);
     focusables()[0]?.focus();
@@ -92,7 +93,7 @@ export function Header() {
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      menuButtonRef.current?.focus();
+      trigger?.focus();
     };
   }, [menuOpen]);
 
