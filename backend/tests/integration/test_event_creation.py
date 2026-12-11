@@ -55,7 +55,17 @@ def test_admin_creates_valid_event(
         "total_capacity",
         "available_seats",
         "created_at",
+        "description",
+        "image_url",
+        "banner_url",
+        "image_alt",
+        "image_source",
+        "image_source_url",
+        "image_credit",
+        "is_demo",
     }
+    assert body["description"] is None
+    assert body["is_demo"] is False
 
     with test_engine.connect() as connection:
         row = connection.execute(text("SELECT total_capacity, available_seats FROM events")).one()

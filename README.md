@@ -552,6 +552,41 @@ Do not use ORM table creation as a substitute for managed migrations.
 
 Development, test, and production migrations must target their respective databases.
 
+### Fictional Demo Catalogue (Opt-In)
+
+The 60-event catalogue in `backend/seed/demo-events.json` is fictional. Its
+prices, venues, inventory, dates and descriptions are demonstration content;
+Pexels photos are illustrative and do not depict the advertised events.
+
+After applying migrations to the **local development** database, explicitly run:
+
+```bash
+cd backend
+uv run python -m app.cli seed-demo-events
+```
+
+The command only accepts `APP_ENV=development` with the approved local
+`passora_dev` database account and a local `passora`, `passora_dev`, or
+`passora_demo` database. It validates the complete manifest and rejects
+expired dates before writing. Event codes are insert-only: rerunning inserts
+zero duplicates and never updates existing events, inventory, or bookings.
+It does not run during application startup, migrations, CI, or production.
+The four zero-seat events remain sold out. Do not silently change dates when
+they expire; seek approval for an updated source dataset.
+
+All 86 active direct CDN image variants returned JPEG bytes in bounded checks.
+The 43 matching source pages were also reachable through a second read-only
+HTTP path (the local HTTP client received 403). The current Pexels license
+and October 2026 terms permit ordinary use subject to restrictions on
+misleading association, people/brands, and third-party rights; they do
+not themselves establish that every photo is suitable for a ticket listing.
+Human review of imagery and delivery terms remains required before public
+release. Do not deploy the demo imagery until that review is complete.
+Four demo entries now use visually reviewed neutral imagery for basketball,
+DJ sets and stage drama. Other sports listings still require a separate
+relevance review before public release; do not interpret illustrative stock
+photos as images of the fictional events.
+
 ## 9. Administrator Provisioning
 
 Public registration creates ordinary customer accounts.

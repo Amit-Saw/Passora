@@ -22,6 +22,14 @@ export const eventSchema = z.object({
   total_capacity: z.number().int().nonnegative(),
   available_seats: z.number().int().nonnegative(),
   created_at: z.string(),
+  description: z.string().nullable().optional(),
+  image_url: z.string().nullable().optional(),
+  banner_url: z.string().nullable().optional(),
+  image_alt: z.string().nullable().optional(),
+  image_source: z.string().nullable().optional(),
+  image_source_url: z.string().nullable().optional(),
+  image_credit: z.string().nullable().optional(),
+  is_demo: z.boolean().optional(),
 });
 
 export type EventRecord = z.infer<typeof eventSchema>;
@@ -73,6 +81,14 @@ export type EventCreateInput = {
   starts_at: string;
   ticket_price: string;
   available_seats: number;
+  description?: string | null;
+  image_url?: string | null;
+  banner_url?: string | null;
+  image_alt?: string | null;
+  image_source?: string | null;
+  image_source_url?: string | null;
+  image_credit?: string | null;
+  is_demo?: boolean;
 };
 
 export type EventUpdateInput = Omit<EventCreateInput, "available_seats"> & {

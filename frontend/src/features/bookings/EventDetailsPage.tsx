@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, MapPin, Minus, Plus, Ticket } from "lucide-react";
+import { CalendarDays, MapPin, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -14,6 +14,7 @@ import {
   toCents,
 } from "../../lib/formatters";
 import { getEvent } from "../events/events-api";
+import { EventImage } from "../events/EventImage";
 import { createBooking } from "./bookings-api";
 
 type InventoryConflictDetails = {
@@ -112,18 +113,43 @@ export function EventDetailsPage() {
       <div className="py-10 sm:py-14">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
-            <div className="flex min-h-64 items-center justify-center rounded-2xl bg-primary-subtle text-primary">
-              <Ticket aria-hidden="true" size={64} />
+            <div className="overflow-hidden rounded-2xl">
+              <EventImage event={event} banner />
             </div>
+            {event.image_source_url?.startsWith(
+              "https://www.pexels.com/photo/",
+            ) ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Illustrative stock photo, not the advertised event.{" "}
+                <a
+                  href={event.image_source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  {event.image_credit || event.image_source || "Photo source"}
+                </a>
+              </p>
+            ) : null}
             <p className="mt-8 text-sm font-semibold uppercase tracking-wider text-primary">
               {event.category}
             </p>
+            {event.is_demo ? (
+              <p className="mt-2 text-sm font-semibold text-muted-foreground">
+                Demo event
+              </p>
+            ) : null}
             <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">
               {event.name}
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
               Event code: {event.event_code}
             </p>
+            {event.description ? (
+              <p className="mt-5 whitespace-pre-line text-muted-foreground">
+                {event.description}
+              </p>
+            ) : null}
             <dl className="mt-8 grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-border bg-surface p-5">
                 <dt className="flex items-center gap-2 text-sm font-medium">

@@ -1,8 +1,9 @@
-import { CalendarDays, MapPin, Ticket } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { formatCurrency, formatEventDate } from "../../lib/formatters";
 import type { EventRecord } from "./events-api";
+import { EventImage } from "./EventImage";
 
 type EventCardProps = {
   event: EventRecord;
@@ -13,14 +14,17 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
-      <div className="flex min-h-32 items-center justify-center bg-primary-subtle text-primary">
-        <Ticket aria-hidden="true" size={40} />
-      </div>
+      <EventImage event={event} />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-primary">
             {event.category}
           </span>
+          {event.is_demo ? (
+            <span className="text-xs font-semibold text-muted-foreground">
+              Demo event
+            </span>
+          ) : null}
           {soldOut ? (
             <span className="rounded-full bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger">
               Sold out
@@ -28,6 +32,11 @@ export function EventCard({ event }: EventCardProps) {
           ) : null}
         </div>
         <h2 className="mt-3 text-lg font-semibold">{event.name}</h2>
+        {event.description ? (
+          <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+            {event.description}
+          </p>
+        ) : null}
         <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
           <div className="flex items-start gap-2">
             <CalendarDays aria-hidden="true" className="mt-0.5" size={16} />

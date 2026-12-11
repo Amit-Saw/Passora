@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: Frontend Completion Gate
+    Current task: DEMO-001 — Fictional Demo Catalogue (approved enhancement)
     Task status: REVIEW
     Last completed task: UI-007 — Administrative Inventory and Archival
     Backend status: P0 approved and integrated into main
     Frontend status: UI-001–UI-007 implemented and verified
-    Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 56 frontend tests passing
+    Database status: Demo metadata migration verified on test DB; development DB not seeded
+    Test status: 285 backend tests passing; 60 frontend tests passing
     Deployment status: Not deployed
-    Next action: Complete frontend gate review before QA-001
+    Next action: Review corrective branch CI and remaining sports imagery before release
 
 QA-001 and all subsequent implementation tasks remain TODO.
 
@@ -1599,6 +1599,58 @@ statement coverage. Customer and administrative workflows use real API
 contracts and include loading, empty, error, and conflict states. Browser-based
 responsive and keyboard/accessibility verification remains pending before this
 gate can be declared DONE.
+
+### DEMO-001 — Fictional Demo Catalogue
+
+Status: REVIEW — implemented on `feature/demo-catalogue`; human imagery/
+licensing review remains pending; corrective branch CI passed.
+Source: `docs/passora-demo-events.json` and
+`docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` (user-provided, preserved).
+Add optional event metadata with an additive migration/API contract, explicit
+development-only non-overwriting seed, and safe customer/admin presentation.
+Verify dataset, image sources/CDN, backend and frontend regressions. No
+production seeding, deployment, or merge. Frontend Completion Gate remains REVIEW.
+Migration: `8a4e61c0d2b7`. Local verification: 284 PostgreSQL-backed
+backend tests, 60 frontend tests, Ruff, mypy, TypeScript, ESLint, frontend
+build, and Alembic model drift check. 84/84 direct CDN image variants
+returned valid JPEG bytes; 42/42 Pexels source pages contained matching
+photo IDs on a second read-only HTTP path (local HTTP requests returned 403).
+Pexels license and October 2026 terms reviewed; per-photo rights/suitability
+still require human release review. All touched frontend files pass Prettier; the
+repository-wide check flags 51 unrelated existing files. The seed command
+was exercised only against the disposable test database through explicit
+integration tests, not against the development database. No branch CI was
+triggered because pushing needed human approval (later granted).
+
+Corrective verification, 2026-12-12: initial branch CI run
+`48851725143` failed four seed integration tests because CI sets
+`APP_ENV=test`. The test fixture now explicitly supplies synthetic,
+approved-shape development settings while the real SQLAlchemy session
+continues to use only the disposable test PostgreSQL database. Production
+environment checks and seed CLI remain unchanged. RED reproduced with four
+failures; GREEN under `APP_ENV=test`: 285 backend tests (96% coverage),
+60 frontend tests (93.78% statement coverage), Ruff, mypy, ESLint,
+TypeScript, build, and migration drift check pass locally.
+Image replacement RED/GREEN: `DEMO-MUS-008` uses Pexels photo 38097863
+(DJ mixer); `DEMO-SPT-003` and `DEMO-SPT-008` use 12896161 (empty basketball
+court, replacing branded football imagery); `DEMO-THR-001` uses 39027935
+(empty theatre stage). Three source pages display "License: Free"; all six
+exact card/banner URLs returned HTTP 200 `image/jpeg` with JPEG signatures.
+Verified replacement source links:
+[`38097863`](https://www.pexels.com/photo/38097863/),
+[`12896161`](https://www.pexels.com/photo/12896161/), and
+[`39027935`](https://www.pexels.com/photo/39027935/). Exact direct image
+URLs for each 1200px card and 1800px banner are recorded in
+`backend/seed/demo-events.json`; all six were requested and verified.
+The active catalogue has 60 `is_demo=true` events, 43 distinct photo sources,
+and 86 direct image variants. Original untracked inputs under `docs/` are
+unchanged. Other sports images still have apparent sport/event mismatches
+(e.g. cricket, badminton and volleyball listings depicting football), so
+public imagery review remains a separate blocker. No development seeding,
+merge or deployment.
+Corrective code CI: [run 48853727910](https://github.com/Amit-Saw/Passora/actions/runs/48853727910)
+passed on `50bed16` (backend and frontend jobs). Documentation-only
+follow-up will receive its own CI verification after push.
 
 ## 13. Phase 8 — Core Product Verification
 

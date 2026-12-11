@@ -119,6 +119,18 @@ Never expose password_hash or authentication secrets.
 
 Event lifecycle is derived from starts_at and available_seats.
 
+DEMO-001 additive response fields (present on event list, search, details,
+admin list, create, and update responses): `description`, `image_url`,
+`banner_url`, `image_alt`, `image_source`, `image_source_url`, and
+`image_credit` are nullable strings; `is_demo` is a boolean (false for
+existing/ordinary events). Existing required fields and booking responses
+are unchanged. Admin create accepts these optional fields; admin update
+changes them only when explicitly supplied, allowing legacy update clients
+to preserve existing presentation metadata. Explicit null clears an optional
+string. Image and banner URLs must use HTTPS `images.pexels.com/photos/`;
+source-page URLs must use HTTPS `www.pexels.com/photo/`. The backend validates
+lengths and trusted hosts; frontend content is rendered as text, not HTML.
+
 Do not expose internal persistence fields unnecessarily.
 
 Admin responses may additionally include deleted_at if archived-event management is introduced.
