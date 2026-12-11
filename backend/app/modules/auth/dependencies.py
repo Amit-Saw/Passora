@@ -3,13 +3,18 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
+import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.dependencies import get_app_settings, get_db_session
-from app.modules.auth.exceptions import AuthenticationRequired, InvalidToken
+from app.modules.auth.exceptions import (
+    AuthenticationRequired,
+    InvalidToken,
+    TokenExpired,
+)
 from app.modules.auth.models import UserRole
 from app.modules.auth.repository import UserRepository
 from app.modules.auth.tokens import decode_access_token
@@ -28,6 +33,20 @@ class Principal:
     created_at: datetime
 
 
+def subject_from_token(token: str, settings: Settings) -> UUID:
+    """Validate the token and return its user subject as a UUID."""
+    try:
+        claims = decode_access_token(token, settings)
+    except jwt.ExpiredSignatureError as error:
+        raise TokenExpired from error
+    except jwt.InvalidTokenError as error:
+        raise InvalidToken from error
+    try:
+        return UUID(str(claims["sub"]))
+    except (KeyError, ValueError) as error:
+        raise InvalidToken from error
+
+
 def get_current_principal(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     settings: Annotated[Settings, Depends(get_app_settings)],
@@ -37,8 +56,8 @@ def get_current_principal(
     if credentials is None:
         raise AuthenticationRequired
 
-    claims = decode_access_token(credentials.credentials, settings)
-    user = UserRepository(session).get_by_id(UUID(str(claims["sub"])))
+    subject = subject_from_token(credentials.credentials, settings)
+    user = UserRepository(session).get_by_id(subject)
     if user is None:
         raise InvalidToken
     return Principal(
