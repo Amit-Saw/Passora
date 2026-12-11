@@ -62,7 +62,7 @@ def test_corrected_demo_images_match_their_events_without_branded_football() -> 
         assert event.image_url is not None and f"/photos/{photo_id}/" in event.image_url
         assert event.banner_url is not None and f"/photos/{photo_id}/" in event.banner_url
         assert event.image_source_url == f"https://www.pexels.com/photo/{photo_id}/"
-        assert event.image_alt is not None and subject in event.image_alt.lower()
+        assert event.image_alt is not None and subject.lower() in event.image_alt.lower()
         assert event.is_demo is True
     assert all("32190736" not in (event.image_url or "") for event in catalogue.events)
 
