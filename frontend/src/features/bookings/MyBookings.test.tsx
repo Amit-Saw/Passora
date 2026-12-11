@@ -176,15 +176,6 @@ describe("personal booking history", () => {
           });
         },
       ),
-      http.get("http://localhost:8000/api/bookings/me", () =>
-        HttpResponse.json([
-          {
-            ...upcoming,
-            status: "CANCELLED",
-            cancelled_at: "2026-12-11T07:00:00Z",
-          },
-        ]),
-      ),
     );
     await authenticateAndOpenBookings();
     server.use(

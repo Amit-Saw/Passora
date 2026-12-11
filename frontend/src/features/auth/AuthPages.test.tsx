@@ -10,6 +10,9 @@ import { queryClient } from "../../lib/query-client";
 
 const server = setupServer(
   http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
+  http.get("http://localhost:8000/api/admin/events", () =>
+    HttpResponse.json([]),
+  ),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
