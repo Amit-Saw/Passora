@@ -1473,8 +1473,9 @@ are handled without fabricated booking data.
 Verification: 38 frontend tests pass, 93.56% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
 CI run 48833433003 passed on `43d8ffb`, with both frontend and backend jobs
-successful. The UI-004 test-first history includes ten reservation behavior
-tests and the corresponding implementation. Human review is complete.
+successful. Main CI run 48833792069 passed on `b695266`. The UI-004 test-first
+history includes ten reservation behavior tests and the corresponding
+implementation. Human review is complete.
 
 ### UI-005 — Personal Bookings and Cancellation
 
