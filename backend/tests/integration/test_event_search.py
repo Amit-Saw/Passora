@@ -150,6 +150,36 @@ def test_inverted_price_range_is_rejected(
     assert response.json()["error"]["code"] == "INVALID_PRICE_RANGE"
 
 
+def test_wildcard_characters_are_treated_literally(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    percent_match = create_event_record(name="100% Music Night")
+    create_event_record(name="100X Music Night")
+    underscore_match = create_event_record(name="Night_Live")
+    create_event_record(name="NightXLive")
+
+    percent_response = search(auth_client, admin_headers, name="100%")
+    underscore_response = search(auth_client, admin_headers, name="Night_Live")
+
+    assert returned_ids(percent_response) == [str(percent_match.id)]
+    assert returned_ids(underscore_response) == [str(underscore_match.id)]
+
+
+def test_sql_like_malicious_input_cannot_alter_query_behaviour(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+) -> None:
+    create_event_record(name="Winter Music Festival")
+
+    response = search(auth_client, admin_headers, name="' OR 1=1 --")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
 def test_no_matching_events_returns_empty_array(
     auth_client: TestClient,
     admin_headers: dict[str, str],
