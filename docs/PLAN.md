@@ -102,17 +102,17 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 5 — Inventory and Concurrency
+    Current phase: Phase 5 — Backend Completion Gate
     Current task: Backend Completion Gate
-    Task status: REVIEW
-    Last completed task: INV-004
-    Backend status: P0 backend readiness audit passed; human gate pending
+    Task status: DONE
+    Last completed task: Backend Completion Gate
+    Backend status: P0 approved and integrated into main
     Frontend status: Not implemented
-    Database status: Users, events, and bookings migrations applied
+    Database status: Users, events, bookings, and capacity migrations applied
     Test status: 278 backend tests passing; 98% app coverage
     Deployment status: Not deployed
-    Next action: Human review of the booking and backend completion gates;
-      do not merge or begin frontend integration before approval
+    Next action: Await explicit authorization to start UI-001;
+      frontend development has not begun
 
 All subsequent implementation tasks remain TODO.
 
@@ -1053,7 +1053,13 @@ Before proceeding:
 - Human review is complete.
 
 Conditionally approved by the human on 2026-12-11 based on reported
-verification. Final booking approval remains gated by INV-003–INV-004.
+verification. At that stage, final booking approval remained gated by
+INV-003–INV-004.
+
+Status: DONE. The human granted final Booking Checkpoint approval on
+2026-12-11 after INV-003–INV-004 and the backend readiness audit. Booking and
+cancellation protections were merged into main by merge commit `8bb5bf3`;
+main CI run 48794444520 passed.
 
 ## 10. Phase 5 — Inventory and Concurrency
 
@@ -1267,9 +1273,24 @@ P0 gate. Rate limiting and booking idempotency remain approved P1 work.
 The proposed restriction on changing started-event inventory has not been
 approved; do not silently add it.
 
-Human review of this audit, original conversation preservation, and explicit
-merge approval remain outstanding. Do not mark the backend gate approved or
-start frontend development until these checkpoints are resolved.
+At the time of this audit, human review, conversation preservation, and merge
+approval remained outstanding. Approval and main integration are recorded
+below; conversation preservation is still pending.
+
+#### Approved backend integration — 2026-12-11
+
+Backend Completion Gate status: DONE. The human approved the Backend Readiness
+and Booking Checkpoints and explicitly authorized a merge commit. Section 1
+endpoint gates (authentication, event creation/discovery/admin listing,
+updates/archival/capacity, booking, history, and cancellation) are satisfied
+by the P0 audit and INV-001–INV-004 verification. `feature/inventory-gates`
+was merged into main as `8bb5bf3`, preserving RED/GREEN history. Main CI run
+48794444520 passed: 278 tests, Ruff, mypy, migrations and 98% app coverage.
+
+The preceding audit's pending-approval text records its earlier state;
+this approval supersedes it. Complete conversation preservation remains an
+AI-governance follow-up, not a claim that it was verified. UI-001 remains TODO
+until separately authorized.
 
 ## 11. Phase 6 — Customer Frontend
 

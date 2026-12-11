@@ -108,6 +108,8 @@ b1cbd14, 470929b, 7cd2d48, 3262401, 5a8f7ac, 86b9f41,
 a9f4483, 9fea3e9.
 Backend audit TDD and correction commits: 2e58881 through dae72fd on the
 same feature branch; see Git history for the intervening RED/GREEN milestones.
+Human-approved merge commit: 8bb5bf3 (`feature/inventory-gates` into main);
+main CI run 48794444520 passed.
 The complete original conversation export/share link is not yet available;
 this index entry is metadata, not a substitute for that record. Redaction and
 human review are pending.
