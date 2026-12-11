@@ -104,16 +104,16 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 6 — Customer Frontend
     Current task: UI-006 — Event Management and Forms
-    Task status: TODO
+    Task status: REVIEW
     Last completed task: UI-005 — Personal Bookings and Cancellation
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-001–UI-005 merged; UI-006 not started
+    Frontend status: UI-006 implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 45 frontend tests passing
+    Test status: 278 backend tests passing; 51 frontend tests passing
     Deployment status: Not deployed
-    Next action: Begin UI-006 with TDD after main integration
+    Next action: Await UI-006 review before starting UI-007
 
-UI-006 and all subsequent implementation tasks remain TODO.
+UI-007 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1536,6 +1536,17 @@ Acceptance:
 - Form validation and server conflicts are handled.
 - Ordinary users cannot access administrative pages.
 
+Status: REVIEW — implementation and verification completed 2026-12-11.
+Administrators now have a responsive management layout, real event listing,
+shared create/edit forms, local timezone conversion, approved update payloads,
+validation, and capacity-conflict handling. No available-seat field is
+exposed as an independent update.
+
+Verification: 51 frontend tests pass, 92.90% statement coverage, ESLint,
+Prettier, TypeScript, production build, and production dependency audit pass.
+The UI-006 test-first history includes six management/form scenarios. Human
+review is pending before UI-007.
+
 ### UI-007 — Administrative Inventory and Archival
 
 Priority: P0
@@ -2179,7 +2190,7 @@ Include only relevant document references in each actual task prompt.
 | UI-003 | P0 | DONE |
 | UI-004 | P0 | DONE |
 | UI-005 | P0 | DONE |
-| UI-006 | P0 | TODO |
+| UI-006 | P0 | REVIEW |
 | UI-007 | P0 | TODO |
 
 ### Verification, Enhancements, and Release
