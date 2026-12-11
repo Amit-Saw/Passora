@@ -53,6 +53,19 @@ async def authentication_error_handler(request: Request, exc: Exception) -> JSON
     )
 
 
+async def invalid_event_start_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 when an event start time is not in the future."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "INVALID_EVENT_START",
+                "message": "Event start time must be a future timezone-aware instant.",
+            }
+        },
+    )
+
+
 async def forbidden_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 403 when the current role is insufficient."""
     return JSONResponse(

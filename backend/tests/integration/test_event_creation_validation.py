@@ -22,9 +22,7 @@ def event_payload(**overrides: object) -> dict[str, object]:
     return payload
 
 
-def create_event(
-    client: TestClient, headers: dict[str, str], **overrides: object
-) -> Response:
+def create_event(client: TestClient, headers: dict[str, str], **overrides: object) -> Response:
     return client.post("/api/events", json=event_payload(**overrides), headers=headers)
 
 

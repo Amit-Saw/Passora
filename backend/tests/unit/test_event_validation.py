@@ -18,9 +18,7 @@ def test_validate_event_start_accepts_future_time() -> None:
     validate_event_start(NOW + timedelta(seconds=1), NOW)
 
 
-@pytest.mark.parametrize(
-    "starts_at", [NOW, NOW - timedelta(seconds=1), NOW - timedelta(days=30)]
-)
+@pytest.mark.parametrize("starts_at", [NOW, NOW - timedelta(seconds=1), NOW - timedelta(days=30)])
 def test_validate_event_start_rejects_past_or_current_time(starts_at: datetime) -> None:
     with pytest.raises(InvalidEventStart):
         validate_event_start(starts_at, NOW)

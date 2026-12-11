@@ -1,5 +1,9 @@
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
+from app.core.clock import utc_now
+from app.modules.events.exceptions import InvalidEventStart
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
 from app.modules.events.schemas import EventCreateRequest
@@ -10,6 +14,14 @@ def normalize_event_code(event_code: str) -> str:
     return event_code.strip().upper()
 
 
+def validate_event_start(starts_at: datetime, now: datetime) -> None:
+    """Require a timezone-aware start strictly later than the current instant."""
+    if starts_at.tzinfo is None or starts_at.utcoffset() is None:
+        raise InvalidEventStart
+    if starts_at <= now:
+        raise InvalidEventStart
+
+
 class EventService:
     """Coordinate event use cases and their transaction boundaries."""
 
@@ -17,7 +29,8 @@ class EventService:
         self._session = session
         self._events = EventRepository(session)
 
-    def create(self, payload: EventCreateRequest) -> Event:
+    def create(self, payload: EventCreateRequest, *, now: datetime | None = None) -> Event:
+        validate_event_start(payload.starts_at, now or utc_now())
         event = Event(
             event_code=normalize_event_code(payload.event_code),
             name=payload.name,
