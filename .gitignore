@@ -17,6 +17,7 @@ build/
 coverage.xml
 htmlcov/
 node_modules/
+.vite/
 dist/
 coverage/
 reports/

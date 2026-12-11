@@ -33,9 +33,14 @@ export class ApiError extends Error {
 }
 
 let accessToken: string | null = null;
+let unauthorizedHandler: (() => void) | null = null;
 
 export function setAccessToken(token: string | null): void {
   accessToken = token;
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
 }
 
 async function request<T>(
@@ -76,6 +81,10 @@ async function request<T>(
     .catch(() => null)) as ApiErrorPayload | null;
 
   if (!response.ok) {
+    if (response.status === 401) {
+      unauthorizedHandler?.();
+    }
+
     throw new ApiError(
       response.status,
       payload?.error?.code ?? "API_ERROR",

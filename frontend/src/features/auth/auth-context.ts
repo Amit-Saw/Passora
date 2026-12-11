@@ -3,7 +3,7 @@ import { createContext } from "react";
 export type AuthSession = {
   user: {
     id: string;
-    fullName: string;
+    name: string;
     email: string;
     role: "USER" | "ADMIN";
   };
@@ -12,7 +12,11 @@ export type AuthSession = {
 export type AuthContextValue = {
   session: AuthSession | null;
   isAuthenticated: boolean;
-  establishSession: (session: AuthSession, token: string) => void;
+  establishSession: (
+    session: AuthSession,
+    token: string,
+    expiresIn: number,
+  ) => void;
   clearSession: () => void;
 };
 
