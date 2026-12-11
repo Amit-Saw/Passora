@@ -101,6 +101,25 @@ async function authenticateAndOpenEvent(eventResponse = event) {
 }
 
 describe("event details and reservation", () => {
+  it("renders demo metadata and safe photo attribution on event details", async () => {
+    await authenticateAndOpenEvent({
+      ...event,
+      is_demo: true,
+      description: "<strong>Fictional show</strong>",
+      banner_url: "https://images.pexels.com/photos/518389/pexels-photo.jpeg",
+      image_alt: "Illustrative performance",
+      image_source: "Pexels",
+      image_source_url: "https://www.pexels.com/photo/518389/",
+      image_credit: "Pexels contributor",
+    });
+    expect(screen.getByText("Demo event")).toBeInTheDocument();
+    expect(screen.getByText("<strong>Fictional show</strong>")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Illustrative performance" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /pexels contributor/i })).toHaveAttribute(
+      "href", "https://www.pexels.com/photo/518389/",
+    );
+    expect(document.querySelector("strong")).not.toHaveTextContent("Fictional show");
+  });
   it("starts at one ticket and renders event details", async () => {
     await authenticateAndOpenEvent();
 

@@ -192,6 +192,36 @@ describe("administrative event management", () => {
     expect(screen.getByText(/20 allocated seats/i)).toBeInTheDocument();
   });
 
+  it("edits optional event presentation fields without losing inventory", async () => {
+    let submittedPayload: Record<string, unknown> | undefined;
+    const demo = {
+      ...event,
+      description: "Previous fictional description",
+      image_url: "https://images.pexels.com/photos/518389/pexels-photo.jpeg",
+      is_demo: true,
+    };
+    server.use(
+      http.get(`http://localhost:8000/api/events/${event.id}`, () => HttpResponse.json(demo)),
+      http.put(`http://localhost:8000/api/events/${event.id}`, async ({ request }) => {
+        submittedPayload = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...demo, ...submittedPayload });
+      }),
+    );
+    await authenticateAsAdmin();
+    await userEvent.setup().click(await screen.findByRole("link", { name: /^edit$/i }));
+    const description = await screen.findByLabelText(/^description$/i);
+    await userEvent.setup().clear(description);
+    await userEvent.setup().type(description, "Updated fictional description");
+    await userEvent.setup().click(screen.getByRole("button", { name: /save changes/i }));
+    await waitFor(() => expect(window.location.pathname).toBe("/admin/events"));
+    expect(submittedPayload).toMatchObject({
+      description: "Updated fictional description",
+      image_url: demo.image_url,
+      is_demo: true,
+      total_capacity: 100,
+    });
+  });
+
   it("updates only approved editable fields", async () => {
     let submittedPayload: Record<string, unknown> | undefined;
     server.use(

@@ -267,4 +267,28 @@ describe("event discovery", () => {
       `/events/${soldOutEvent.id}`,
     );
   });
+
+  it("labels fictional events, shows descriptive imagery, and falls back after image failure", async () => {
+    const demo = {
+      ...soldOutEvent,
+      is_demo: true,
+      description: "<script>Fictional programme</script>",
+      image_url: "https://images.pexels.com/photos/518389/pexels-photo.jpeg",
+      image_alt: "Illustrative performers",
+    };
+    server.use(
+      http.get("http://localhost:8000/api/events", () =>
+        HttpResponse.json([demo]),
+      ),
+    );
+    await authenticate();
+
+    expect(await screen.findByText("Demo event")).toBeInTheDocument();
+    expect(screen.getByText(/events, venues, and tickets are fictional/i)).toBeInTheDocument();
+    expect(screen.getByText(demo.description)).toBeInTheDocument();
+    const image = screen.getByRole("img", { name: demo.image_alt });
+    expect(image).toHaveAttribute("loading", "lazy");
+    image.dispatchEvent(new Event("error"));
+    await waitFor(() => expect(screen.queryByRole("img", { name: demo.image_alt })).not.toBeInTheDocument());
+  });
 });
