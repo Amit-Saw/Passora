@@ -8,7 +8,9 @@ import { App } from "../../app/App";
 import { apiClient } from "../../lib/api-client";
 import { queryClient } from "../../lib/query-client";
 
-const server = setupServer();
+const server = setupServer(
+  http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
+);
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
