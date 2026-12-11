@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 1 — Project Initialization
     Current task: SET-002
-    Task status: IN_PROGRESS
+    Task status: REVIEW
     Last completed task: SET-001
-    Backend status: Foundation in progress
+    Backend status: Foundation implemented and verified
     Frontend status: Not implemented
-    Database status: Not initialized
-    Test status: Not executed
+    Database status: Development and disposable test databases running
+    Test status: 10 backend tests passing
     Deployment status: Not deployed
-    Next action: Implement backend foundation with genuine RED/GREEN TDD milestones
+    Next action: Human review of SET-002; starting SET-003 requires approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -327,6 +327,30 @@ Acceptance:
 - Configuration contains no embedded secrets.
 
 Verification: Application startup, database connection, smoke test, linting.
+
+#### Implementation progress — 2026-12-11
+
+Status: REVIEW; implementation and verification complete, awaiting human review.
+
+TDD evidence:
+
+- RED 24bbf98: foundation tests failed because app.core did not exist.
+- GREEN e7058db: all 10 backend tests passed.
+
+Environment and acceptance evidence:
+
+- uv 0.13.14 locked 46 packages; backend/.venv was created locally and remains ignored.
+- compose.yaml started PostgreSQL 17 development (5432) and disposable test (5433)
+  services; both reported healthy. Direct queries confirmed databases passora and
+  passora_test respectively.
+- The integration test verifies test database connectivity and isolation from the
+  development database.
+- Alembic upgrade head and current succeed against the test database.
+- Uvicorn served /openapi.json on port 8000 with title Passora API and version 0.1.0.
+- Local .env credentials and backend/.venv are ignored; committed examples contain
+  placeholders only.
+- Quality checks: pytest 10 passed with one third-party deprecation warning; Ruff
+  check and format check passed; mypy passed for app and tests.
 
 ### SET-003 — Initial CI Automation
 
@@ -1651,7 +1675,7 @@ Include only relevant document references in each actual task prompt.
 | Task | Priority | Status |
 |---|---|---|
 | SET-001 | P0 | DONE |
-| SET-002 | P0 | IN_PROGRESS |
+| SET-002 | P0 | REVIEW |
 | SET-003 | P1 | TODO |
 
 ### Backend

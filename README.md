@@ -352,7 +352,7 @@ docker --version
 docker compose version
 ```
 
-The following setup procedure is the intended development workflow. Commands must be verified against the completed implementation before release.
+The following development workflow is being verified incrementally. Backend commands were verified for SET-002; frontend commands remain intended until that application is initialized.
 
 ### Step 1 — Clone the Repository
 
@@ -361,8 +361,7 @@ git clone https://github.com/Amit-Saw/Passora.git
 cd Passora
 ```
 
-The remote was accessible during baseline inspection. Local Git is initialized on
-main with this origin; no initial commit has been created or pushed yet.
+The baseline commit is pushed to main at this origin.
 
 ### Step 2 — Configure Environment Files
 
@@ -370,9 +369,10 @@ Create local environment files from the supplied examples:
 
 ```text
 .env.example          -> .env
-backend/.env.example  -> backend/.env
-frontend/.env.example -> frontend/.env
+backend/.env.example  -> backend/.env (optional; root .env is loaded by default)
 ```
+
+A frontend example will be added when the frontend application is initialized.
 
 Update database credentials, connection URLs, JWT configuration, and allowed frontend origins.
 
@@ -401,6 +401,8 @@ cd backend
 uv sync --locked
 ```
 
+If uv's scripts directory is not on PATH, replace `uv` with `python -m uv`.
+
 Apply database migrations:
 
 ```bash
@@ -412,6 +414,14 @@ Start the backend:
 ```bash
 uv run uvicorn app.main:app --reload
 ```
+
+Run the backend tests while PostgreSQL services are running:
+
+```bash
+uv run pytest
+```
+
+Set `APP_ENV=test` before running Alembic when targeting the test database.
 
 Intended local backend address:
 
@@ -1069,13 +1079,13 @@ The final reflection will be expanded after implementation to describe actual de
 
 ### Current Development Status
 
-- Application implementation is pending.
-- Database migrations have not been verified.
-- Automated tests have not been executed.
-- Coverage results are not available.
+- Backend foundation is implemented; product features are pending.
+- Alembic executes successfully; schema migrations have not yet been created.
+- 10 backend foundation tests pass; product/domain tests are pending.
+- Coverage results are not yet recorded.
 - Application screenshots are not available.
 - Live infrastructure has not been provisioned.
-- Local setup commands require implementation verification.
+- Backend local setup is verified; frontend setup commands await implementation.
 
 ### Initial Product Scope
 
