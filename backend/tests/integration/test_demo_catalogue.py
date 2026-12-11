@@ -37,6 +37,25 @@ def test_catalogue_has_exactly_sixty_valid_original_records() -> None:
     )
 
 
+def test_corrected_demo_images_match_their_events_without_branded_football() -> None:
+    catalogue = DemoCatalogue.model_validate(json.loads(CATALOGUE.read_text(encoding="utf-8")))
+    by_code = {event.event_code: event for event in catalogue.events}
+    replacements = {
+        "DEMO-MUS-008": ("38097863", "DJ mixer"),
+        "DEMO-SPT-003": ("12896161", "basketball court"),
+        "DEMO-SPT-008": ("12896161", "basketball court"),
+        "DEMO-THR-001": ("39027935", "theatre stage"),
+    }
+    for code, (photo_id, subject) in replacements.items():
+        event = by_code[code]
+        assert event.image_url is not None and f"/photos/{photo_id}/" in event.image_url
+        assert event.banner_url is not None and f"/photos/{photo_id}/" in event.banner_url
+        assert event.image_source_url == f"https://www.pexels.com/photo/{photo_id}/"
+        assert event.image_alt is not None and subject in event.image_alt.lower()
+        assert event.is_demo is True
+    assert all("32190736" not in (event.image_url or "") for event in catalogue.events)
+
+
 def test_seed_is_opt_in_idempotent_and_never_modifies_existing_events(
     test_engine: Engine, clean_events: None, integration_settings: Settings
 ) -> None:
