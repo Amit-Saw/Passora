@@ -52,9 +52,7 @@ def test_validate_search_ranges_accepts_equal_and_ordered_bounds() -> None:
 
 def test_validate_search_ranges_rejects_inverted_date_range() -> None:
     with pytest.raises(InvalidDateRange):
-        validate_search_ranges(
-            EventSearchParams(date_from=NOW, date_to=NOW - timedelta(seconds=1))
-        )
+        validate_search_ranges(EventSearchParams(date_from=NOW, date_to=NOW - timedelta(seconds=1)))
 
 
 def test_validate_search_ranges_rejects_inverted_price_range() -> None:

@@ -15,7 +15,9 @@ from app.core.error_handlers import (
     event_not_found_handler,
     forbidden_handler,
     invalid_credentials_handler,
+    invalid_date_range_handler,
     invalid_event_start_handler,
+    invalid_price_range_handler,
     validation_exception_handler,
 )
 from app.modules.auth.exceptions import (
@@ -27,7 +29,9 @@ from app.modules.auth.exceptions import (
 from app.modules.events.exceptions import (
     EventCodeAlreadyExists,
     EventNotFound,
+    InvalidDateRange,
     InvalidEventStart,
+    InvalidPriceRange,
 )
 
 
@@ -63,6 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(InvalidEventStart, invalid_event_start_handler)
     application.add_exception_handler(EventCodeAlreadyExists, event_code_already_exists_handler)
     application.add_exception_handler(EventNotFound, event_not_found_handler)
+    application.add_exception_handler(InvalidDateRange, invalid_date_range_handler)
+    application.add_exception_handler(InvalidPriceRange, invalid_price_range_handler)
     application.include_router(api_router)
     return application
 

@@ -79,6 +79,32 @@ async def event_code_already_exists_handler(request: Request, exc: Exception) ->
     )
 
 
+async def invalid_date_range_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 for inverted search date ranges."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "INVALID_DATE_RANGE",
+                "message": "The start date must not be after the end date.",
+            }
+        },
+    )
+
+
+async def invalid_price_range_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 for inverted search price ranges."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "INVALID_PRICE_RANGE",
+                "message": "The minimum price must not exceed the maximum price.",
+            }
+        },
+    )
+
+
 async def event_not_found_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 404 for unknown or archived events."""
     return JSONResponse(

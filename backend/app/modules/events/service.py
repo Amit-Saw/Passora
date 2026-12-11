@@ -8,7 +8,9 @@ from app.core.clock import utc_now
 from app.modules.events.exceptions import (
     EventCodeAlreadyExists,
     EventNotFound,
+    InvalidDateRange,
     InvalidEventStart,
+    InvalidPriceRange,
 )
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
@@ -18,6 +20,22 @@ from app.modules.events.schemas import EventCreateRequest, EventSearchParams
 def normalize_event_code(event_code: str) -> str:
     """Trim an event code and normalize it to uppercase."""
     return event_code.strip().upper()
+
+
+def validate_search_ranges(filters: EventSearchParams) -> None:
+    """Reject inverted start-time or price ranges."""
+    if (
+        filters.date_from is not None
+        and filters.date_to is not None
+        and filters.date_from > filters.date_to
+    ):
+        raise InvalidDateRange
+    if (
+        filters.min_price is not None
+        and filters.max_price is not None
+        and filters.min_price > filters.max_price
+    ):
+        raise InvalidPriceRange
 
 
 def validate_event_start(starts_at: datetime, now: datetime) -> None:
@@ -39,6 +57,7 @@ class EventService:
         return self._events.list_upcoming(now or utc_now())
 
     def search(self, filters: EventSearchParams, *, now: datetime | None = None) -> list[Event]:
+        validate_search_ranges(filters)
         return self._events.search(filters, now or utc_now())
 
     def list_for_admin(self) -> list[Event]:

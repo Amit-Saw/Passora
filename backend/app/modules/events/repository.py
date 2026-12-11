@@ -58,6 +58,14 @@ class EventRepository:
             )
         if filters.category is not None:
             query = query.where(Event.category == filters.category.value)
+        if filters.date_from is not None:
+            query = query.where(Event.starts_at >= filters.date_from)
+        if filters.date_to is not None:
+            query = query.where(Event.starts_at <= filters.date_to)
+        if filters.min_price is not None:
+            query = query.where(Event.ticket_price >= filters.min_price)
+        if filters.max_price is not None:
+            query = query.where(Event.ticket_price <= filters.max_price)
         return list(
             self._session.scalars(query.order_by(Event.starts_at.asc(), Event.id.asc())).all()
         )

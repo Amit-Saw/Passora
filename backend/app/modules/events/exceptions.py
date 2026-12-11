@@ -8,3 +8,11 @@ class EventCodeAlreadyExists(Exception):
 
 class EventNotFound(Exception):
     """Raised when an event is unknown or archived."""
+
+
+class InvalidDateRange(Exception):
+    """Raised when a search start-time lower bound exceeds its upper bound."""
+
+
+class InvalidPriceRange(Exception):
+    """Raised when a search price lower bound exceeds its upper bound."""
