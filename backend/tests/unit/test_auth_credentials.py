@@ -40,3 +40,22 @@ def test_verify_credentials_rejects_incorrect_password() -> None:
 def test_verify_credentials_rejects_unknown_account() -> None:
     with pytest.raises(InvalidCredentials):
         verify_credentials(None, PASSWORD)
+
+
+def test_unknown_account_still_performs_password_verification(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import app.modules.auth.service as auth_service
+
+    checked: list[tuple[str, str]] = []
+
+    def check_password(password_hash: str, password: str) -> bool:
+        checked.append((password_hash, password))
+        return False
+
+    monkeypatch.setattr(auth_service, "verify_password", check_password)
+    with pytest.raises(InvalidCredentials):
+        verify_credentials(None, PASSWORD)
+    assert len(checked) == 1
+    assert checked[0][0].startswith("$argon2id$")
+    assert checked[0][1] == PASSWORD

@@ -22,6 +22,10 @@ class CapacityIncreaseNotAllowed(Exception):
     """Raised when capacity is increased outside the add-seats operation."""
 
 
+class CapacityLimitExceeded(Exception):
+    """Raised when an addition exceeds the approved maximum event capacity."""
+
+
 class InvalidDateRange(Exception):
     """Raised when a search start-time lower bound exceeds its upper bound."""
 

@@ -22,6 +22,7 @@ AI governance and commit attribution requirements are defined in AGENTS.md and d
 |---|---|---|
 | ChatGPT | Requirements analysis, planning, architecture, documentation, and technical discussions | Used |
 | OpenCode with OpenAI GPT-6 Astra | Repository baseline review and configuration/documentation assistance | Used |
+| OpenCode with OpenAI GPT-6 Sol | Inventory implementation and concurrency/integrity verification | Used |
 
 Add other AI tools only when they are actually used.
 
@@ -93,6 +94,23 @@ Start a new session when moving to a substantially different workstream or when 
 |---|---|---|---|---|---|
 | AI-001 | ChatGPT | Complete project planning and consolidated documentation | SET-001 | Pending export or share link | PENDING |
 | AI-002 | OpenCode with OpenAI GPT-6 Astra | Repository baseline inspection, approved Git initialization, and documentation corrections | SET-001 | Pending complete session record | PENDING |
+| AI-003 | OpenCode with OpenAI GPT-6 Sol | Inventory capacity, concurrency, and P0 backend readiness audit | INV-001–INV-004; Backend Completion Gate | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc; complete original export pending | PENDING |
+
+### AI-003 — Inventory and Concurrency
+
+Tool: OpenCode. Model: OpenAI GPT-6 Sol (openai/gpt-6-sol).
+Session: ses_d9c0eeb55ffeffh0765OqNOjjc, 2026-12-11.
+Contribution: INV-001–INV-004 implementation, PostgreSQL-backed tests,
+versioned capacity constraint, P0 backend readiness audit and test-first
+corrections, verification, and task progress.
+Commits on `feature/inventory-gates`: 64dcda3, 5212b8b, 4d4df87,
+b1cbd14, 470929b, 7cd2d48, 3262401, 5a8f7ac, 86b9f41,
+a9f4483, 9fea3e9.
+Backend audit TDD and correction commits: 2e58881 through dae72fd on the
+same feature branch; see Git history for the intervening RED/GREEN milestones.
+The complete original conversation export/share link is not yet available;
+this index entry is metadata, not a substitute for that record. Redaction and
+human review are pending.
 
 ### AI-001 — Project Planning and Documentation
 

@@ -39,7 +39,10 @@ class EventRepository:
 
     def get_active_by_id_for_update(self, event_id: UUID) -> Event | None:
         return self._session.scalar(
-            select(Event).where(Event.id == event_id, Event.deleted_at.is_(None)).with_for_update()
+            select(Event)
+            .where(Event.id == event_id, Event.deleted_at.is_(None))
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
 
     def get_by_id_for_update(self, event_id: UUID) -> Event | None:

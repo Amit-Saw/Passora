@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from app.modules.events.models import EventCategory
 
 MAX_TICKET_PRICE = Decimal("9999999999.99")
+MAX_EVENT_CAPACITY = 1_000_000
 MONEY_QUANTUM = Decimal("0.01")
 
 
@@ -19,6 +20,11 @@ class EventMetadataRequest(BaseModel):
     category: EventCategory
     starts_at: AwareDatetime
     ticket_price: Decimal
+
+    @field_validator("event_code", mode="before")
+    @classmethod
+    def trim_event_code_before_length(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
     @field_validator("event_code", "name", "venue")
     @classmethod
@@ -42,11 +48,17 @@ class EventMetadataRequest(BaseModel):
 
 
 class EventCreateRequest(EventMetadataRequest):
-    available_seats: int = Field(strict=True, ge=0)
+    available_seats: int = Field(strict=True, ge=0, le=MAX_EVENT_CAPACITY)
 
 
 class EventUpdateRequest(EventMetadataRequest):
-    total_capacity: int | None = Field(default=None, strict=True, ge=0)
+    total_capacity: int | None = Field(default=None, strict=True, ge=0, le=MAX_EVENT_CAPACITY)
+
+
+class AddSeatsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: int = Field(strict=True, gt=0, le=MAX_EVENT_CAPACITY)
 
 
 class EventSearchParams(BaseModel):

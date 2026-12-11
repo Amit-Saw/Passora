@@ -488,7 +488,7 @@ The following boundaries are recommended but not yet approved:
 | Event name length | 1–150 characters |
 | Venue length | 1–200 characters |
 | Search text length | Maximum 150 characters |
-| Maximum event capacity | 1,000,000 tickets |
+| Maximum event capacity | 1,000,000 tickets (approved 2026-12-11) |
 | Archived event codes | Remain permanently reserved |
 | Started event inventory changes | Reject |
 | Rescheduling started events | Allow only without confirmed bookings |

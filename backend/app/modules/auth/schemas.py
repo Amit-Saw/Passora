@@ -1,9 +1,9 @@
 import re
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
 
 from app.modules.auth.models import UserRole
 from app.modules.auth.security import normalize_email
@@ -12,11 +12,19 @@ EMAIL_MAX_LENGTH = 254
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def normalize_email_input(value: object) -> object:
+    """Apply normalization before checking the persisted email length."""
+    return normalize_email(value) if isinstance(value, str) else value
+
+
+NormalizedEmail = Annotated[str, BeforeValidator(normalize_email_input)]
+
+
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=100)
-    email: str = Field(min_length=1, max_length=EMAIL_MAX_LENGTH)
+    email: NormalizedEmail = Field(min_length=1, max_length=EMAIL_MAX_LENGTH)
     password: str = Field(min_length=15, max_length=128)
 
     @field_validator("name")
@@ -38,7 +46,7 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    email: str = Field(min_length=1, max_length=EMAIL_MAX_LENGTH)
+    email: NormalizedEmail = Field(min_length=1, max_length=EMAIL_MAX_LENGTH)
     password: str = Field(min_length=1)
 
 

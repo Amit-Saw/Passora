@@ -924,7 +924,7 @@ The following implementation choices require confirmation:
 | Item | Proposed default |
 |---|---|
 | String lengths | As specified in REQUIREMENTS.md |
-| Maximum capacity | 1,000,000 tickets |
+| Maximum capacity | 1,000,000 tickets (approved 2026-12-11) |
 | Enum persistence | VARCHAR with CHECK constraints |
 | Connection health checks | pool_pre_ping=True |
 | Foreign key deletion policy | ON DELETE RESTRICT |

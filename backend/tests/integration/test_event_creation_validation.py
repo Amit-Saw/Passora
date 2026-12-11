@@ -66,6 +66,18 @@ def test_duplicate_normalized_event_code_is_rejected(
     assert count_events(test_engine) == 1
 
 
+def test_event_code_length_is_checked_after_trimming(
+    auth_client: TestClient,
+    admin_headers: dict[str, str],
+    clean_events: None,
+) -> None:
+    code = "X" * 32
+    response = create_event(auth_client, admin_headers, event_code=f" {code.lower()} ")
+
+    assert response.status_code == 201
+    assert response.json()["event_code"] == code
+
+
 @pytest.mark.parametrize(
     "ticket_price", ["-0.01", "-100", "499.999", "10000000000.00", "NaN", "Infinity"]
 )

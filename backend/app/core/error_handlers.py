@@ -1,8 +1,75 @@
+import logging
+
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 
 from app.modules.auth.exceptions import AuthenticationError
+
+logger = logging.getLogger(__name__)
+
+
+async def operational_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Classify retryable PostgreSQL failures without disclosing database details."""
+    if not isinstance(exc, OperationalError):
+        raise exc
+    sqlstate = getattr(exc.orig, "sqlstate", None)
+    if sqlstate in {"40P01", "55P03", "57014"}:
+        code, message, status_code = (
+            "TRANSACTION_CONFLICT",
+            "The operation is temporarily blocked; please retry.",
+            503,
+        )
+    elif exc.connection_invalidated or (sqlstate and sqlstate.startswith("08")):
+        code, message, status_code = (
+            "SERVICE_UNAVAILABLE",
+            "The service is temporarily unavailable.",
+            503,
+        )
+    else:
+        code, message, status_code = (
+            "INTERNAL_ERROR",
+            "An unexpected error occurred.",
+            500,
+        )
+    logger.error("Database operation failed with SQLSTATE %s", sqlstate or "unknown")
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": {"code": code, "message": message}},
+    )
+
+
+async def internal_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a safe error and allow configured browser origins to see it."""
+    logger.error("Unhandled backend error: %s", type(exc).__name__)
+    origin = request.headers.get("origin")
+    allowed_origins = request.app.state.settings.cors_allowed_origins
+    headers: dict[str, str] = {}
+    if origin is not None and origin in allowed_origins:
+        headers = {"Access-Control-Allow-Origin": origin, "Vary": "Origin"}
+    return JSONResponse(
+        status_code=500,
+        content={"error": {"code": "INTERNAL_ERROR", "message": "An unexpected error occurred."}},
+        headers=headers,
+    )
+
+
+async def http_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Normalize framework route/method failures without exposing internal details."""
+    if not isinstance(exc, StarletteHTTPException):
+        raise exc
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+    message = {
+        404: "The requested resource is not available.",
+        405: "The requested method is not allowed.",
+    }.get(exc.status_code, "The request could not be completed.")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"code": code, "message": message}},
+        headers=exc.headers,
+    )
 
 
 async def validation_exception_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -200,6 +267,19 @@ async def capacity_increase_not_allowed_handler(request: Request, exc: Exception
             "error": {
                 "code": "CAPACITY_INCREASE_NOT_ALLOWED",
                 "message": "Capacity increases require the add-seats operation.",
+            }
+        },
+    )
+
+
+async def capacity_limit_exceeded_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 when the approved event capacity would be exceeded."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "CAPACITY_LIMIT_EXCEEDED",
+                "message": "The event capacity exceeds the supported limit.",
             }
         },
     )

@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import OperationalError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import api_router
 from app.core.config import Settings, get_settings
@@ -16,17 +18,21 @@ from app.core.error_handlers import (
     booking_value_limit_exceeded_handler,
     capacity_below_allocated_seats_handler,
     capacity_increase_not_allowed_handler,
+    capacity_limit_exceeded_handler,
     email_already_exists_handler,
     event_already_started_handler,
     event_code_already_exists_handler,
     event_has_confirmed_bookings_handler,
     event_not_found_handler,
     forbidden_handler,
+    http_exception_handler,
     insufficient_seats_handler,
+    internal_error_handler,
     invalid_credentials_handler,
     invalid_date_range_handler,
     invalid_event_start_handler,
     invalid_price_range_handler,
+    operational_error_handler,
     validation_exception_handler,
 )
 from app.modules.auth.exceptions import (
@@ -46,6 +52,7 @@ from app.modules.bookings.exceptions import (
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
     CapacityIncreaseNotAllowed,
+    CapacityLimitExceeded,
     EventCodeAlreadyExists,
     EventHasConfirmedBookings,
     EventNotFound,
@@ -75,11 +82,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_allowed_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
     )
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
+    application.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    application.add_exception_handler(OperationalError, operational_error_handler)
+    application.add_exception_handler(Exception, internal_error_handler)
     application.add_exception_handler(EmailAlreadyExists, email_already_exists_handler)
     application.add_exception_handler(InvalidCredentials, invalid_credentials_handler)
     application.add_exception_handler(AuthenticationError, authentication_error_handler)
@@ -98,6 +108,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(
         CapacityIncreaseNotAllowed, capacity_increase_not_allowed_handler
     )
+    application.add_exception_handler(CapacityLimitExceeded, capacity_limit_exceeded_handler)
     application.add_exception_handler(EventAlreadyStarted, event_already_started_handler)
     application.add_exception_handler(InsufficientSeats, insufficient_seats_handler)
     application.add_exception_handler(

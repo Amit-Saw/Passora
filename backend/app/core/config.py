@@ -48,11 +48,13 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
-    def reject_placeholder_production_secret(self) -> "Settings":
+    def reject_insecure_production_settings(self) -> "Settings":
         if self.app_env == "production":
             secret = self.jwt_secret.get_secret_value()
             if secret.startswith(PLACEHOLDER_SECRET_PREFIX):
                 raise ValueError("production JWT_SECRET must not use a placeholder value")
+            if any("*" in origin for origin in self.cors_allowed_origins):
+                raise ValueError("production CORS origins must be explicit")
         return self
 
 
