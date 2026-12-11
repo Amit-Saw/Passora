@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 2 — Authentication
     Current task: AUTH-002
-    Task status: IN_PROGRESS
+    Task status: REVIEW
     Last completed task: AUTH-001
-    Backend status: Registration implemented; validation hardening in progress
+    Backend status: Registration validation implemented and verified
     Frontend status: Not implemented
     Database status: Users migration applied to development and test databases
-    Test status: 17 backend tests passing
+    Test status: 38 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete AUTH-002 Red-Green-Refactor cycles and verification
+    Next action: Human review of AUTH-002; starting AUTH-003 requires approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -448,6 +448,20 @@ Acceptance:
 - Duplicate normalized identities are rejected.
 - Public registration cannot create administrators.
 - Concurrent duplicate registration persists at most one normalized identity.
+
+#### Implementation progress — 2026-12-11
+
+Status: REVIEW; implementation and verification complete, awaiting human review.
+
+- Enforced 15–128 character passwords without trimming, non-blank names, valid
+  normalized emails, and rejection of privileged or unknown fields.
+- Normalized request-validation errors into the standard VALIDATION_ERROR
+  contract and duplicate emails into 409 EMAIL_ALREADY_EXISTS.
+- Covered UT-A02, UT-A06, IT-A02–IT-A04, IT-A14, and CT-12; the full suite has
+  38 passing tests.
+- Concurrent duplicate registration is resolved by the uq_users_email
+  constraint and translated into the conflict response after rollback.
+- Ruff check/format and mypy passed; CI run 48749396472 succeeded.
 
 ### AUTH-003 — Login and JWT Issuance
 
@@ -1710,7 +1724,7 @@ Include only relevant document references in each actual task prompt.
 | Task | Priority | Status |
 |---|---|---|
 | AUTH-001 | P0 | DONE |
-| AUTH-002 | P0 | TODO |
+| AUTH-002 | P0 | REVIEW |
 | AUTH-003 | P0 | TODO |
 | AUTH-004 | P0 | TODO |
 | AUTH-005 | P0 | TODO |
