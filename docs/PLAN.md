@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 4 — Booking and Cancellation
-    Current task: BOOK-004
+    Current task: BOOK-005
     Task status: TODO
-    Last completed task: BOOK-003
-    Backend status: Booking creation, failure handling, and history verified
+    Last completed task: BOOK-004
+    Backend status: Booking creation, history, and cancellation verified
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 190 backend tests passing
+    Test status: 208 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin BOOK-004 (atomic cancellation)
+    Next action: Begin BOOK-005 (cancellation failure-path verification)
 
 All subsequent implementation tasks remain TODO.
 
@@ -988,6 +988,22 @@ Acceptance:
 
 Endpoint completion and main integration additionally require BOOK-005 and the
 concurrency/integrity verification in the Section 1 gate.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE for the BOOK-004 milestone; endpoint completion remains gated by
+BOOK-005 and the Section 1 concurrency/integrity verification. Verified by tests
+and CI run 48778929235.
+
+- Added POST /api/bookings/{id}/cancel with pre-lock ownership rejection,
+  event-then-booking lock ordering, and post-lock revalidation of ownership,
+  CONFIRMED status, and future event start.
+- Cancellation updates status and timestamp, restores the original ticket
+  quantity to availability, preserves capacity and price snapshots, and commits
+  atomically.
+- Covered UT-C01–UT-C04, UT-T01, IT-C05–IT-C13, IT-C15, and DB-11; the full
+  suite has 208 passing tests.
+- ADMIN callers cannot bypass ownership. Ruff check/format and mypy passed.
 
 ### BOOK-005 — Cancellation Failure-Path Verification
 
@@ -1911,7 +1927,7 @@ Include only relevant document references in each actual task prompt.
 | BOOK-001 | P0 | DONE |
 | BOOK-002 | P0 | DONE |
 | BOOK-003 | P0 | DONE |
-| BOOK-004 | P0 | TODO |
+| BOOK-004 | P0 | DONE |
 | BOOK-005 | P0 | TODO |
 | INV-001 | P0 | TODO |
 | INV-002 | P0 | TODO |
