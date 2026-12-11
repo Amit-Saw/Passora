@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 2 — Authentication
     Current task: AUTH-003
-    Task status: IN_PROGRESS
+    Task status: REVIEW
     Last completed task: AUTH-002
-    Backend status: Registration complete; login and JWT issuance in progress
+    Backend status: Registration, login, and JWT issuance implemented and verified
     Frontend status: Not implemented
     Database status: Users migration applied to development and test databases
-    Test status: 38 backend tests passing
+    Test status: 48 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete AUTH-003 Red-Green-Refactor cycles and verification
+    Next action: Human review of AUTH-003; starting AUTH-004 requires approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -485,6 +485,19 @@ Acceptance:
 - Valid credentials produce a usable access token.
 - Invalid credentials return generic authentication errors.
 - Token claims and expiration follow the approved contract.
+
+#### Implementation progress — 2026-12-11
+
+Status: REVIEW; implementation and verification complete, awaiting human review.
+
+- Added HS256 JWT issuance and verification with sub, iat, exp, iss, and aud
+  claims, configured lifetime, and explicit algorithm allowlisting.
+- Added credential verification that returns one generic INVALID_CREDENTIALS
+  failure for unknown accounts and incorrect passwords.
+- Exposed POST /api/auth/login returning TokenResponse with Cache-Control:
+  no-store and WWW-Authenticate: Bearer on 401 responses.
+- Covered UT-A04, UT-A05, and IT-A06–IT-A08; the full suite has 48 passing tests.
+- Ruff check/format and mypy passed; CI run 48750201568 succeeded.
 
 ### AUTH-004 — Authentication and Authorization
 
@@ -1725,7 +1738,7 @@ Include only relevant document references in each actual task prompt.
 |---|---|---|
 | AUTH-001 | P0 | DONE |
 | AUTH-002 | P0 | DONE |
-| AUTH-003 | P0 | IN_PROGRESS |
+| AUTH-003 | P0 | REVIEW |
 | AUTH-004 | P0 | TODO |
 | AUTH-005 | P0 | TODO |
 | EVT-001 | P0 | TODO |
