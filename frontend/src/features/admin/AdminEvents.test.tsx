@@ -74,6 +74,14 @@ async function authenticateAsAdmin() {
 }
 
 describe("administrative event management", () => {
+  it("allows the administration navigation to wrap on narrow screens", async () => {
+    await authenticateAsAdmin();
+
+    expect(
+      screen.getByRole("navigation", { name: "Administration" }),
+    ).toHaveClass("flex-wrap");
+  });
+
   it("renders actual event records in the management table", async () => {
     server.use(
       http.get("http://localhost:8000/api/admin/events", () =>
