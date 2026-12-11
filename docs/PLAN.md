@@ -1579,8 +1579,8 @@ failed deletion. No bulk actions or unapproved inventory changes are present.
 Verification: 56 frontend tests pass, 93.40% statement coverage, ESLint,
 Prettier, TypeScript, production build, and production dependency audit pass.
 CI run 48843576687 passed on `3e751d4`, with both frontend and backend jobs
-successful. The UI-007 test-first history includes five inventory/archival
-scenarios. Human review is complete.
+successful. Main CI run 48843993790 passed on `ee5e70f`. The UI-007 test-first
+history includes five inventory/archival scenarios. Human review is complete.
 
 ### Frontend Completion Gate
 
