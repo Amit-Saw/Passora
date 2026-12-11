@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 3 — Event Management
-    Current task: EVT-002
-    Task status: IN_PROGRESS
-    Last completed task: EVT-001
-    Backend status: Event creation implemented; validation hardening in progress
+    Current task: EVT-003
+    Task status: TODO
+    Last completed task: EVT-002
+    Backend status: Event creation and validation verified
     Frontend status: Not implemented
     Database status: Users and events migrations applied
-    Test status: 69 backend tests passing
+    Test status: 98 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete EVT-002 Red-Green-Refactor cycles and verification
+    Next action: Begin EVT-003 (upcoming events, details, admin listing)
 
 All subsequent implementation tasks remain TODO.
 
@@ -641,6 +641,21 @@ Acceptance:
 - Invalid events are rejected without partial persistence.
 - Duplicate event codes produce consistent conflict responses.
 - Concurrent duplicate event creation persists at most one normalized event code.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE; verified by tests and CI run 48760005021.
+
+- Added future/aware start-time validation using the injectable UTC clock and a
+  standardized 422 INVALID_EVENT_START response.
+- Added normalized event-code uniqueness with 409 EVENT_CODE_ALREADY_EXISTS,
+  including translation of the concurrent unique-constraint race.
+- Validated finite non-negative prices within the maximum and two decimal
+  places, strict non-negative integer capacity, supported categories, and
+  non-blank text fields.
+- Covered UT-E01–UT-E03, IT-E02–IT-E06, DB-02, DB-08, DB-10, and CT-11; the
+  full suite has 98 passing tests.
+- Ruff check/format and mypy passed.
 
 ### EVT-003 — Upcoming Events and Details
 
@@ -1783,7 +1798,7 @@ Include only relevant document references in each actual task prompt.
 | AUTH-004 | P0 | DONE |
 | AUTH-005 | P0 | DONE |
 | EVT-001 | P0 | DONE |
-| EVT-002 | P0 | IN_PROGRESS |
+| EVT-002 | P0 | DONE |
 | EVT-003 | P0 | TODO |
 | EVT-004 | P0 | TODO |
 | EVT-005 | P0 | TODO |
