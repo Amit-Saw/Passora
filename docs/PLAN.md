@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 4 — Booking and Cancellation
-    Current task: BOOK-001
-    Task status: IN_PROGRESS
-    Last completed task: EVT-006
-    Backend status: Event management verified; atomic booking in progress
+    Current task: BOOK-002
+    Task status: TODO
+    Last completed task: BOOK-001
+    Backend status: Atomic booking creation verified
     Frontend status: Not implemented
-    Database status: Users and events migrations applied; bookings in progress
-    Test status: 142 backend tests passing
+    Database status: Users, events, and bookings migrations applied
+    Test status: 179 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete BOOK-001 Red-Green-Refactor cycles and verification
+    Next action: Begin BOOK-002 (booking validation and failure handling)
 
 All subsequent implementation tasks remain TODO.
 
@@ -868,6 +868,24 @@ Acceptance:
 
 Endpoint completion and main integration additionally require BOOK-002 and the
 concurrency/integrity verification in the Section 1 gate.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE for the BOOK-001 milestone; endpoint completion remains gated by
+BOOK-002 and the Section 1 concurrency/integrity verification. Verified by tests
+and CI run 48774470667.
+
+- Added the bookings ORM model and migration 03f007e38f11 with both foreign keys,
+  query indexes, and quantity, price, total, status, and cancellation constraints.
+- Added POST /api/events/{id}/book with an event row lock, principal-derived
+  ownership, locked-state eligibility checks, exact Decimal price snapshots,
+  inventory deduction, and one atomic commit.
+- Covered UT-B01–UT-B04, IT-B01–IT-B10, IT-B12, IT-B17, DB-03, DB-07, and DB-09;
+  the full suite has 179 passing tests.
+- Section 1 gate: event update/archival booking-dependent protections remain
+  deferred to INV-001–INV-002/INV-004, and booking creation completion remains
+  pending BOOK-002 and INV-003–INV-004. This milestone does not close those gates.
+- Ruff check/format and mypy passed.
 
 ### BOOK-002 — Booking Validation and Failure Handling
 
@@ -1863,7 +1881,7 @@ Include only relevant document references in each actual task prompt.
 | EVT-004 | P0 | DONE |
 | EVT-005 | P0 | DONE |
 | EVT-006 | P0 | DONE |
-| BOOK-001 | P0 | IN_PROGRESS |
+| BOOK-001 | P0 | DONE |
 | BOOK-002 | P0 | TODO |
 | BOOK-003 | P0 | TODO |
 | BOOK-004 | P0 | TODO |
