@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 1 — Project Initialization
-    Current task: SET-002
-    Task status: REVIEW
-    Last completed task: SET-001
+    Current task: SET-003
+    Task status: IN_PROGRESS
+    Last completed task: SET-002
     Backend status: Foundation implemented and verified
     Frontend status: Not implemented
     Database status: Development and disposable test databases running
     Test status: 10 backend tests passing
     Deployment status: Not deployed
-    Next action: Human review of SET-002; starting SET-003 requires approval
+    Next action: Authorize push to execute CI and complete SET-003 verification
 
 All subsequent implementation tasks remain TODO.
 
@@ -330,7 +330,7 @@ Verification: Application startup, database connection, smoke test, linting.
 
 #### Implementation progress — 2026-12-11
 
-Status: REVIEW; implementation and verification complete, awaiting human review.
+Status: DONE; human review accepted 2026-12-11 and development resumed.
 
 TDD evidence:
 
@@ -370,6 +370,21 @@ Acceptance:
 - CI failures are visible and actionable.
 
 This task may run after the P0 backend foundation or be consolidated into OPS-001 if time is limited.
+
+#### Implementation progress — 2026-12-11
+
+Status: IN_PROGRESS; workflow and local verification complete; GitHub Actions
+execution pending push authorization.
+
+- Added .github/workflows/ci.yml for pushes and pull requests to main, plus manual runs.
+- Backend job uses locked uv dependencies, PostgreSQL 17 on port 5433, test
+  migrations, Ruff, mypy, pytest coverage, and coverage artifact upload.
+- Actions are pinned to reviewed commit SHAs; workflow permissions are read-only;
+  credentials are test-only values.
+- YAML parsing and actionlint 1.7.12 validation passed.
+- Local equivalent checks passed: Alembic, Ruff check/format, mypy, 10 tests, and
+  99% statement coverage.
+- Actual GitHub Actions execution remains pending push authorization.
 
 ## 7. Phase 2 — Authentication
 
@@ -1675,8 +1690,8 @@ Include only relevant document references in each actual task prompt.
 | Task | Priority | Status |
 |---|---|---|
 | SET-001 | P0 | DONE |
-| SET-002 | P0 | REVIEW |
-| SET-003 | P1 | TODO |
+| SET-002 | P0 | DONE |
+| SET-003 | P1 | IN_PROGRESS |
 
 ### Backend
 
