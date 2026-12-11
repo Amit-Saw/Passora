@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
@@ -60,6 +61,13 @@ def validate_seed_environment(settings: Settings) -> None:
         raise ValueError("Demo events can only be seeded in development.")
     if settings.database_url == settings.test_database_url:
         raise ValueError("Refusing to seed the configured test database.")
+    target = make_url(settings.database_url)
+    if (
+        target.host not in {"localhost", "127.0.0.1"}
+        or target.database not in {"passora", "passora_dev", "passora_demo"}
+        or target.username != "passora_dev"
+    ):
+        raise ValueError("Demo seed requires the approved local development database account.")
 
 
 def seed_demo_events(

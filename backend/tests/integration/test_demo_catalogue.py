@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.modules.events.demo_seed import DemoCatalogue, seed_demo_events
+from app.modules.events.models import Event
 from app.modules.events.schemas import EventCreateRequest
 
 pytestmark = pytest.mark.integration
@@ -59,6 +61,20 @@ def test_seed_is_opt_in_idempotent_and_never_modifies_existing_events(
                 "WHERE event_code = 'DEMO-MUS-001'"
             )
         ).one() == ("Existing", 5, 3)
+        seeded = connection.execute(
+            text(
+                "SELECT starts_at, ticket_price, is_demo FROM events "
+                "WHERE event_code = 'DEMO-MUS-002'"
+            )
+        ).one()
+    source = next(
+        item
+        for item in json.loads(CATALOGUE.read_text(encoding="utf-8"))["events"]
+        if item["event_code"] == "DEMO-MUS-002"
+    )
+    assert seeded[0] == datetime.fromisoformat(source["starts_at"]).astimezone(UTC)
+    assert str(seeded[1]) == source["ticket_price"]
+    assert seeded[2] is True
 
 
 def test_seed_rejects_test_and_production_settings(
@@ -78,6 +94,43 @@ def test_seed_rejects_test_and_production_settings(
                 ),
                 CATALOGUE,
             )
+        with pytest.raises(ValueError, match="local development"):
+            seed_demo_events(
+                session,
+                integration_settings.model_copy(
+                    update={
+                        "database_url": ("postgresql+psycopg://production@remote.example/passora")
+                    }
+                ),
+                CATALOGUE,
+            )
+
+
+def test_seed_does_not_change_confirmed_bookings_or_allocated_seats(
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    create_event_record: Callable[..., Event],
+    test_engine: Engine,
+    integration_settings: Settings,
+) -> None:
+    event: Event = create_event_record(event_code="DEMO-MUS-001")
+    booking = auth_client.post(
+        f"/api/events/{event.id}/book", headers=user_headers, json={"tickets": 2}
+    )
+    assert booking.status_code == 201
+    with Session(test_engine) as session:
+        assert seed_demo_events(session, integration_settings, CATALOGUE) == 59
+    with test_engine.connect() as connection:
+        assert connection.execute(
+            text("SELECT total_capacity, available_seats FROM events WHERE id = :id"),
+            {"id": event.id},
+        ).one() == (100, 98)
+        assert connection.execute(
+            text(
+                "SELECT ticket_count, status, unit_price, total_price FROM bookings WHERE id = :id"
+            ),
+            {"id": booking.json()["id"]},
+        ).one() == (2, "CONFIRMED", event.ticket_price, event.ticket_price * 2)
 
 
 def test_invalid_or_expired_catalogue_is_rejected_before_writes(

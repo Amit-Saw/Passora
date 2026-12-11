@@ -297,4 +297,19 @@ describe("event discovery", () => {
       ).not.toBeInTheDocument(),
     );
   });
+
+  it("does not load untrusted image URLs from event data", async () => {
+    server.use(
+      http.get("http://localhost:8000/api/events", () =>
+        HttpResponse.json([
+          { ...event, image_url: "https://example.invalid/photo.jpg" },
+        ]),
+      ),
+    );
+    await authenticate();
+    expect(
+      await screen.findByRole("heading", { name: event.name }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
 });
