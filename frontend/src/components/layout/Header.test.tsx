@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { AuthContext, type AuthSession } from "../../features/auth/auth-context";
+import {
+  AuthContext,
+  type AuthSession,
+} from "../../features/auth/auth-context";
 import { ThemeProvider } from "../../features/theme/ThemeProvider";
 import { Header } from "./Header";
 
@@ -93,7 +96,9 @@ describe("header navigation", () => {
 
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     const drawer = screen.getByRole("dialog", { name: /navigation menu/i });
-    await user.click(within(drawer).getByRole("link", { name: /explore events/i }));
+    await user.click(
+      within(drawer).getByRole("link", { name: /explore events/i }),
+    );
 
     expect(
       screen.queryByRole("dialog", { name: /navigation menu/i }),

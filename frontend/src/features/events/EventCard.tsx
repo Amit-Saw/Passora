@@ -47,7 +47,11 @@ export function EventCard({ event }: EventCardProps) {
 
         <dl className="mt-4 space-y-2.5 text-sm text-muted-foreground">
           <div className="flex items-start gap-2">
-            <CalendarDays aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
+            <CalendarDays
+              aria-hidden="true"
+              className="mt-0.5 shrink-0"
+              size={16}
+            />
             <dt className="sr-only">Date and time</dt>
             <dd>{formatEventDate(event.starts_at)}</dd>
           </div>

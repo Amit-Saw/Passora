@@ -83,9 +83,8 @@ export function LandingPage() {
                 Your next great experience starts here.
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#B3B6C4] sm:text-lg">
-                Explore unforgettable concerts, inspiring conferences,
-                thrilling sports, and captivating performances - all in one
-                place.
+                Explore unforgettable concerts, inspiring conferences, thrilling
+                sports, and captivating performances - all in one place.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
@@ -153,29 +152,31 @@ export function LandingPage() {
             </p>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map(({ name, description, to, icon: Icon, gradient }) => (
-              <Link
-                key={name}
-                to={to}
-                className={`group relative flex min-h-56 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-gradient-to-br ${gradient} p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
-              >
-                <Icon aria-hidden="true" className="text-primary" size={28} />
-                <div>
-                  <p className="text-lg font-semibold">{name}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {description}
-                  </p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
-                    Browse
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="transition-transform group-hover:translate-x-1"
-                      size={16}
-                    />
-                  </span>
-                </div>
-              </Link>
-            ))}
+            {categories.map(
+              ({ name, description, to, icon: Icon, gradient }) => (
+                <Link
+                  key={name}
+                  to={to}
+                  className={`group relative flex min-h-56 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-gradient-to-br ${gradient} p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+                >
+                  <Icon aria-hidden="true" className="text-primary" size={28} />
+                  <div>
+                    <p className="text-lg font-semibold">{name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {description}
+                    </p>
+                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
+                      Browse
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="transition-transform group-hover:translate-x-1"
+                        size={16}
+                      />
+                    </span>
+                  </div>
+                </Link>
+              ),
+            )}
           </div>
         </Container>
       </section>

@@ -87,8 +87,10 @@ export function HeroAtmosphereCanvas({
 
     function handlePointerMove(event: PointerEvent) {
       const rect = canvasElement.getBoundingClientRect();
-      pointer.x = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      pointer.y = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      pointer.x =
+        ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      pointer.y =
+        ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
     }
 
     resize();

@@ -143,8 +143,12 @@ export function AdminEventsPage() {
                   <th className="px-5 py-4 font-semibold">Category</th>
                   <th className="px-5 py-4 font-semibold">Date</th>
                   <th className="px-5 py-4 text-right font-semibold">Price</th>
-                  <th className="px-5 py-4 text-right font-semibold">Capacity</th>
-                  <th className="px-5 py-4 text-right font-semibold">Available</th>
+                  <th className="px-5 py-4 text-right font-semibold">
+                    Capacity
+                  </th>
+                  <th className="px-5 py-4 text-right font-semibold">
+                    Available
+                  </th>
                   <th className="px-5 py-4 font-semibold">Actions</th>
                 </tr>
               </thead>

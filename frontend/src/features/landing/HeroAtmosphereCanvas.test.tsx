@@ -27,10 +27,7 @@ describe("hero atmosphere canvas", () => {
 
   it("is decorative and skips canvas work with reduced motion", () => {
     installMatchMedia(true);
-    const getContext = vi.spyOn(
-      HTMLCanvasElement.prototype,
-      "getContext",
-    );
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
     const requestFrame = vi.spyOn(window, "requestAnimationFrame");
 
     const { container } = render(<HeroAtmosphereCanvas />);

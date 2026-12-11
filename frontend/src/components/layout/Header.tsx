@@ -60,7 +60,9 @@ export function Header() {
     const drawer = drawerRef.current;
     const trigger = menuButtonRef.current;
     const focusables = () =>
-      Array.from(drawer?.querySelectorAll<HTMLElement>(focusableSelector) ?? []);
+      Array.from(
+        drawer?.querySelectorAll<HTMLElement>(focusableSelector) ?? [],
+      );
     focusables()[0]?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -219,7 +221,10 @@ export function Header() {
               </button>
             </div>
 
-            <nav aria-label="Mobile navigation" className="mt-8 flex flex-col gap-1">
+            <nav
+              aria-label="Mobile navigation"
+              className="mt-8 flex flex-col gap-1"
+            >
               {navigation.map((item) => (
                 <NavLink
                   key={item.to}

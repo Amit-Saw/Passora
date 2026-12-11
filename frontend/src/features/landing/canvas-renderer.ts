@@ -40,12 +40,7 @@ export function renderAtmosphere(
     width * 0.42,
     "rgba(59, 130, 246, 0.12)",
   );
-  glow(
-    width * 0.6,
-    height * 0.95,
-    width * 0.55,
-    "rgba(167, 139, 250, 0.1)",
-  );
+  glow(width * 0.6, height * 0.95, width * 0.55, "rgba(167, 139, 250, 0.1)");
 
   const spotlight = context.createLinearGradient(
     width * 0.55,

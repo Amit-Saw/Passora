@@ -88,7 +88,10 @@ export function EventDetailsPage() {
   if (query.isPending) {
     return (
       <Container>
-        <div className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_23rem]" role="status">
+        <div
+          className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_23rem]"
+          role="status"
+        >
           <span className="sr-only">Loading event details</span>
           <div className="aspect-video animate-pulse rounded-2xl bg-skeleton" />
           <div className="h-72 animate-pulse rounded-2xl bg-skeleton" />
@@ -246,7 +249,10 @@ export function EventDetailsPage() {
                 </button>
               </div>
               {quantityError ? (
-                <p className="mt-2 text-sm font-medium text-danger" role="alert">
+                <p
+                  className="mt-2 text-sm font-medium text-danger"
+                  role="alert"
+                >
                   {quantityError}
                 </p>
               ) : null}

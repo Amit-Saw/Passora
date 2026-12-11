@@ -87,7 +87,9 @@ describe("theme preference", () => {
   it("persists an explicit preference and restores it after remount", async () => {
     installMatchMedia(false);
     const first = renderProbe();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Use dark" }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Use dark" }));
     expect(localStorage.getItem("passora-theme")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
     first.unmount();
@@ -119,10 +121,9 @@ describe("theme preference", () => {
 
     await user.click(screen.getByRole("button", { name: /theme settings/i }));
     const dark = screen.getByRole("menuitemradio", { name: /dark/i });
-    expect(screen.getByRole("menuitemradio", { name: /system/i })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    expect(
+      screen.getByRole("menuitemradio", { name: /system/i }),
+    ).toHaveAttribute("aria-checked", "true");
     await user.click(dark);
     expect(document.documentElement.dataset.theme).toBe("dark");
     await user.click(screen.getByRole("button", { name: /theme settings/i }));
