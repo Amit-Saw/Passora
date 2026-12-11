@@ -574,14 +574,18 @@ It does not run during application startup, migrations, CI, or production.
 The four zero-seat events remain sold out. Do not silently change dates when
 they expire; seek approval for an updated source dataset.
 
-All 84 direct CDN image variants returned JPEG bytes in bounded checks.
-The 42 matching source pages were also reachable through a second read-only
+All 86 active direct CDN image variants returned JPEG bytes in bounded checks.
+The 43 matching source pages were also reachable through a second read-only
 HTTP path (the local HTTP client received 403). The current Pexels license
 and October 2026 terms permit ordinary use subject to restrictions on
 misleading association, people/brands, and third-party rights; they do
 not themselves establish that every photo is suitable for a ticket listing.
 Human review of imagery and delivery terms remains required before public
 release. Do not deploy the demo imagery until that review is complete.
+Four demo entries now use visually reviewed neutral imagery for basketball,
+DJ sets and stage drama. Other sports listings still require a separate
+relevance review before public release; do not interpret illustrative stock
+photos as images of the fictional events.
 
 ## 9. Administrator Provisioning
 

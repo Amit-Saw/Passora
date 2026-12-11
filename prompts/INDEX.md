@@ -110,6 +110,12 @@ test-first implementation, image/link validation, documentation.
 Feature branch commits: e30d620 (backend RED), 1eb28bc (backend GREEN),
 a15aea2 (frontend RED), 3fec5b1 (frontend GREEN), d3368c7 (seed
 safety/regressions), and the documentation commit following this entry.
+Corrective RED/GREEN commits on `feature/demo-catalogue`: 24227da
+(image relevance RED), 196d34d (CI-environment seed-test GREEN), 50bed16
+(verified image GREEN). The first CI run 48851725143 failed four seed
+tests; the corrective run passed.
+Corrective code CI run 48853727910 passed on `50bed16`, including both
+backend and frontend jobs. Documentation-only follow-up is pending CI.
 Original conversation export is pending; this entry is not a substitute.
 
 ### AI-003 — Inventory and Concurrency
