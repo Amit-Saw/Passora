@@ -96,3 +96,15 @@ export async function updateEvent(eventId: string, input: EventUpdateInput) {
   );
   return eventSchema.parse(response);
 }
+
+export async function addSeats(eventId: string, seats: number) {
+  const response = await apiClient.post<unknown>(
+    `/api/events/${eventId}/add-seats`,
+    { seats },
+  );
+  return eventSchema.parse(response);
+}
+
+export async function archiveEvent(eventId: string) {
+  await apiClient.delete(`/api/events/${eventId}`);
+}

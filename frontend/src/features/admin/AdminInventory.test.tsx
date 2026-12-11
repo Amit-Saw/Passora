@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -86,16 +86,16 @@ describe("administrative inventory and archival", () => {
     );
     await authenticateAsAdmin();
 
-    await userEvent.setup().click(
-      await screen.findByRole("button", { name: /add seats/i }),
-    );
-    await userEvent.setup().type(
-      screen.getByLabelText(/additional seats/i),
-      "0",
-    );
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /^add seats$/i }),
-    );
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: /add seats/i }));
+    await userEvent
+      .setup()
+      .type(screen.getByLabelText(/additional seats/i), "0");
+    const dialog = screen.getByRole("dialog", { name: /add seats/i });
+    await userEvent
+      .setup()
+      .click(within(dialog).getByRole("button", { name: /^add seats$/i }));
 
     expect(
       screen.getByText(/additional seats must be a positive integer/i),
@@ -126,16 +126,16 @@ describe("administrative inventory and archival", () => {
     );
     await authenticateAsAdmin();
 
-    await userEvent.setup().click(
-      await screen.findByRole("button", { name: /add seats/i }),
-    );
-    await userEvent.setup().type(
-      screen.getByLabelText(/additional seats/i),
-      "10",
-    );
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /^add seats$/i }),
-    );
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: /add seats/i }));
+    await userEvent
+      .setup()
+      .type(screen.getByLabelText(/additional seats/i), "10");
+    const dialog = screen.getByRole("dialog", { name: /add seats/i });
+    await userEvent
+      .setup()
+      .click(within(dialog).getByRole("button", { name: /^add seats$/i }));
 
     await waitFor(() => expect(submittedSeats).toBe(10));
     expect(await screen.findByText(/90 available/i)).toBeInTheDocument();
@@ -145,41 +145,44 @@ describe("administrative inventory and archival", () => {
   it("requires confirmation before archiving an event", async () => {
     await authenticateAsAdmin();
 
-    await userEvent.setup().click(
-      await screen.findByRole("button", { name: /delete/i }),
-    );
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: /delete/i }));
 
     expect(
       screen.getByRole("dialog", { name: /delete event/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(event.name)).toBeInTheDocument();
-    expect(screen.getByText(/historical booking records are preserved/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("dialog", { name: /delete event/i })).getByText(
+        event.name,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/historical booking records are preserved/i),
+    ).toBeInTheDocument();
   });
 
   it("archives an event and removes it from management", async () => {
     let archived = false;
     let events = [event];
     server.use(
-      http.delete(
-        `http://localhost:8000/api/events/${event.id}`,
-        () => {
-          archived = true;
-          events = [];
-          return new HttpResponse(null, { status: 204 });
-        },
-      ),
+      http.delete(`http://localhost:8000/api/events/${event.id}`, () => {
+        archived = true;
+        events = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
       http.get("http://localhost:8000/api/admin/events", () =>
         HttpResponse.json(events),
       ),
     );
     await authenticateAsAdmin();
 
-    await userEvent.setup().click(
-      await screen.findByRole("button", { name: /delete/i }),
-    );
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /^delete event$/i }),
-    );
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: /delete/i }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /^delete event$/i }));
 
     await waitFor(() => expect(archived).toBe(true));
     expect(
@@ -189,33 +192,37 @@ describe("administrative inventory and archival", () => {
 
   it("preserves the event when archival fails", async () => {
     server.use(
-      http.delete(
-        `http://localhost:8000/api/events/${event.id}`,
-        () =>
-          HttpResponse.json(
-            {
-              error: {
-                code: "EVENT_HAS_CONFIRMED_BOOKINGS",
-                message: "Events with confirmed bookings cannot be deleted.",
-                details: null,
-              },
+      http.delete(`http://localhost:8000/api/events/${event.id}`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "EVENT_HAS_CONFIRMED_BOOKINGS",
+              message: "Events with confirmed bookings cannot be deleted.",
+              details: null,
             },
-            { status: 409 },
-          ),
+          },
+          { status: 409 },
+        ),
       ),
     );
     await authenticateAsAdmin();
 
-    await userEvent.setup().click(
-      await screen.findByRole("button", { name: /delete/i }),
-    );
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /^delete event$/i }),
-    );
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: /delete/i }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /^delete event$/i }));
 
     expect(
-      await screen.findByText(/events with confirmed bookings cannot be deleted/i),
+      await screen.findByText(
+        /events with confirmed bookings cannot be deleted/i,
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText(event.name)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("dialog", { name: /delete event/i })).getByText(
+        event.name,
+      ),
+    ).toBeInTheDocument();
   });
 });
