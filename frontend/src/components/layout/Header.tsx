@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../features/auth/useAuth";
+import { ThemeToggle } from "../../features/theme/ThemeToggle";
 import { Container } from "../ui/Container";
 
 export function Header() {
@@ -32,32 +33,35 @@ export function Header() {
   }
 
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur">
       <Container>
-        <div className="flex min-h-16 items-center justify-between gap-6">
+        <div className="flex min-h-18 items-center justify-between gap-6">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-lg font-bold text-foreground"
           >
-            <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-white">
+            <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Ticket aria-hidden="true" size={20} />
             </span>
             Passora
           </Link>
 
-          <button
-            type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <Menu aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-2 md:order-3">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:hidden"
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu aria-hidden="true" />
+            </button>
+          </div>
 
           <nav
             aria-label="Primary navigation"
-            className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-16 z-20 flex-col border-b border-border bg-surface p-4 shadow-lg md:static md:flex md:flex-row md:items-center md:border-0 md:p-0 md:shadow-none`}
+            className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-18 z-20 flex-col border-b border-border bg-surface p-4 shadow-lg md:static md:order-2 md:flex md:flex-row md:items-center md:border-0 md:p-0 md:shadow-none`}
           >
             {navigation.map((item) => (
               <NavLink

@@ -8,6 +8,26 @@
       content="Passora — discover events and reserve tickets."
     />
     <title>Passora</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("passora-theme");
+          var preference =
+            stored === "light" || stored === "dark" || stored === "system"
+              ? stored
+              : "system";
+          var systemDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme =
+            preference === "dark" || (preference === "system" && systemDark)
+              ? "dark"
+              : "light";
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,52 +1,129 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #f8f9fc;
-  --color-surface: #ffffff;
-  --color-foreground: #18181b;
-  --color-primary: #6d28d9;
-  --color-primary-hover: #5b21b6;
-  --color-primary-subtle: #f5f3ff;
-  --color-muted-foreground: #52525b;
-  --color-border: #e4e4e7;
-  --color-input-border: #a1a1aa;
-  --color-muted: #f4f4f5;
-  --color-success: #16a34a;
-  --color-success-subtle: #f0fdf4;
-  --color-danger: #dc2626;
-  --color-danger-subtle: #fef2f2;
-  --color-warning: #92400e;
-  --color-warning-subtle: #fffbeb;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--passora-background);
+  --color-surface: var(--passora-surface);
+  --color-surface-elevated: var(--passora-surface-elevated);
+  --color-surface-hover: var(--passora-surface-hover);
+  --color-foreground: var(--passora-foreground);
+  --color-secondary-foreground: var(--passora-secondary-foreground);
+  --color-muted-foreground: var(--passora-muted-foreground);
+  --color-border: var(--passora-border);
+  --color-input-border: var(--passora-input-border);
+  --color-input: var(--passora-input);
+  --color-primary: var(--passora-primary);
+  --color-primary-hover: var(--passora-primary-hover);
+  --color-primary-subtle: var(--passora-primary-subtle);
+  --color-primary-foreground: var(--passora-primary-foreground);
+  --color-muted: var(--passora-muted);
+  --color-focus-ring: var(--passora-focus-ring);
+  --color-overlay: var(--passora-overlay);
+  --color-skeleton: var(--passora-skeleton);
+  --color-disabled: var(--passora-disabled);
+  --color-disabled-foreground: var(--passora-disabled-foreground);
+  --color-success: var(--passora-success);
+  --color-success-subtle: var(--passora-success-subtle);
+  --color-danger: var(--passora-danger);
+  --color-danger-subtle: var(--passora-danger-subtle);
+  --color-warning: var(--passora-warning);
+  --color-warning-subtle: var(--passora-warning-subtle);
   --font-sans:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 }
 
 :root {
-  font-family: var(--font-sans);
-  color: var(--color-foreground);
-  background: var(--color-background);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  color-scheme: light;
+  --passora-background: #f8f9fc;
+  --passora-surface: #ffffff;
+  --passora-surface-elevated: #ffffff;
+  --passora-surface-hover: #f1f2f6;
+  --passora-foreground: #18181b;
+  --passora-secondary-foreground: #52525b;
+  --passora-muted-foreground: #71717a;
+  --passora-border: #e4e4e7;
+  --passora-input-border: #a1a1aa;
+  --passora-input: #ffffff;
+  --passora-primary: #6d28d9;
+  --passora-primary-hover: #5b21b6;
+  --passora-primary-subtle: #f5f3ff;
+  --passora-primary-foreground: #ffffff;
+  --passora-muted: #f1f2f6;
+  --passora-focus-ring: #6d28d9;
+  --passora-overlay: rgb(24 24 27 / 45%);
+  --passora-skeleton: #e4e4e7;
+  --passora-disabled: #f4f4f5;
+  --passora-disabled-foreground: #a1a1aa;
+  --passora-success: #15803d;
+  --passora-success-subtle: #f0fdf4;
+  --passora-danger: #b91c1c;
+  --passora-danger-subtle: #fef2f2;
+  --passora-warning: #92400e;
+  --passora-warning-subtle: #fffbeb;
 }
 
-html {
-  min-width: 320px;
-  background: var(--color-background);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --passora-background: #090a10;
+  --passora-surface: #141620;
+  --passora-surface-elevated: #1d202c;
+  --passora-surface-hover: #262938;
+  --passora-foreground: #f4f4f5;
+  --passora-secondary-foreground: #b3b6c4;
+  --passora-muted-foreground: #9297a8;
+  --passora-border: #303342;
+  --passora-input-border: #414556;
+  --passora-input: #141620;
+  --passora-primary: #a78bfa;
+  --passora-primary-hover: #c4b5fd;
+  --passora-primary-subtle: #211832;
+  --passora-primary-foreground: #140a2b;
+  --passora-muted: #262938;
+  --passora-focus-ring: #a78bfa;
+  --passora-overlay: rgb(2 3 8 / 70%);
+  --passora-skeleton: #262938;
+  --passora-disabled: #262938;
+  --passora-disabled-foreground: #6b7080;
+  --passora-success: #4ade80;
+  --passora-success-subtle: #10261a;
+  --passora-danger: #fda4af;
+  --passora-danger-subtle: #2a1418;
+  --passora-warning: #fbbf24;
+  --passora-warning-subtle: #2a2110;
 }
 
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-}
+@layer base {
+  html {
+    min-width: 320px;
+    background: var(--passora-background);
+  }
 
-button,
-a,
-input,
-select,
-textarea {
-  -webkit-tap-highlight-color: transparent;
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--passora-background);
+    color: var(--passora-foreground);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--passora-primary);
+    color: var(--passora-primary-foreground);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
