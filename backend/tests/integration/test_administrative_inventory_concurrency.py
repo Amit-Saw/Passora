@@ -1,7 +1,7 @@
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -241,3 +241,47 @@ def test_administrative_lock_refreshes_event_after_competing_booking(
                 service.archive(event.id)
             admin_session.rollback()
             assert verify_event(test_engine, event.id)[4] is None
+
+
+def test_archival_rechecks_event_start_after_lock_wait(
+    test_engine: Engine,
+    create_event_record: Callable[..., Event],
+    auth_client: TestClient,
+    user_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import app.modules.events.service as event_service
+
+    user_id = UUID(auth_client.get("/api/auth/me", headers=user_headers).json()["id"])
+    event = create_event_record(total_capacity=2, available_seats=2)
+    with Session(test_engine) as session:
+        BookingService(session).create(event.id, BookingCreateRequest(tickets=1), user_id)
+    starts_at = event.starts_at
+    after_start = False
+    waiting = threading.Event()
+    original_lock = EventRepository.get_active_by_id_for_update
+
+    def signal_lock(self: EventRepository, event_id: UUID) -> Event | None:
+        waiting.set()
+        return original_lock(self, event_id)
+
+    def current_time() -> datetime:
+        return starts_at if after_start else starts_at - timedelta(seconds=1)
+
+    monkeypatch.setattr(EventRepository, "get_active_by_id_for_update", signal_lock)
+    monkeypatch.setattr(event_service, "utc_now", current_time)
+
+    def archive() -> None:
+        with Session(test_engine) as session:
+            EventService(session).archive(event.id)
+
+    with Session(test_engine) as blocker:
+        blocker.get(Event, event.id, with_for_update=True)
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(archive)
+            assert waiting.wait(timeout=10)
+            after_start = True
+            blocker.commit()
+            future.result(timeout=20)
+
+    assert verify_event(test_engine, event.id)[4] is not None
