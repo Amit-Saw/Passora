@@ -11,8 +11,12 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.main import create_app
+from app.modules.auth.models import User, UserRole
+from app.modules.auth.security import hash_password
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
+ADMIN_EMAIL = "admin@example.com"
+ADMIN_PASSWORD = "correct horse battery staple"
 
 
 @pytest.fixture(scope="session")
@@ -85,3 +89,23 @@ def auth_app(integration_settings: Settings, clean_users: None) -> Iterator[Fast
 def auth_client(auth_app: FastAPI) -> Iterator[TestClient]:
     with TestClient(auth_app) as client:
         yield client
+
+
+@pytest.fixture
+def admin_headers(auth_client: TestClient, test_engine: Engine) -> dict[str, str]:
+    """Provision an administrator directly and return its bearer headers."""
+    with Session(test_engine) as session:
+        session.add(
+            User(
+                name="Admin",
+                email=ADMIN_EMAIL,
+                password_hash=hash_password(ADMIN_PASSWORD),
+                role=UserRole.ADMIN.value,
+            )
+        )
+        session.commit()
+    response = auth_client.post(
+        "/api/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}
+    )
+    assert response.status_code == 200
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
