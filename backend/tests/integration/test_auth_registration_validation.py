@@ -62,15 +62,11 @@ def test_email_length_applies_after_normalization_for_registration_and_login(
     assert len(email) == 254
     padded = f"  {email.upper()}  "
 
-    registered = auth_client.post(
-        "/api/auth/register", json=registration_payload(email=padded)
-    )
+    registered = auth_client.post("/api/auth/register", json=registration_payload(email=padded))
     assert registered.status_code == 201
     assert registered.json()["email"] == email
 
-    login = auth_client.post(
-        "/api/auth/login", json={"email": padded, "password": PASSWORD}
-    )
+    login = auth_client.post("/api/auth/login", json={"email": padded, "password": PASSWORD})
     assert login.status_code == 200
 
 
