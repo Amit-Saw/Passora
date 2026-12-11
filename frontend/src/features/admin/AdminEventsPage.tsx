@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -94,15 +95,18 @@ export function AdminEventsPage() {
       <div className="py-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold">Manage events</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">
+              Manage events
+            </h1>
             <p className="mt-2 text-muted-foreground">
-              Review event details and inventory.
+              Create, update, and manage your event catalogue.
             </p>
           </div>
           <Link
             to="/admin/events/new"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
+            <Plus aria-hidden="true" size={18} />
             Create Event
           </Link>
         </div>
@@ -131,55 +135,66 @@ export function AdminEventsPage() {
           </p>
         ) : null}
         {query.isSuccess && query.data.length > 0 ? (
-          <div className="mt-8 overflow-x-auto rounded-xl border border-border bg-surface">
+          <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-surface">
             <table className="min-w-full divide-y divide-border text-left text-sm">
-              <thead className="bg-muted">
+              <thead className="bg-muted/70">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Event</th>
+                  <th className="px-5 py-4 font-semibold">Category</th>
                   <th className="px-5 py-4 font-semibold">Date</th>
-                  <th className="px-5 py-4 font-semibold">Price</th>
-                  <th className="px-5 py-4 font-semibold">Capacity</th>
-                  <th className="px-5 py-4 font-semibold">Available</th>
+                  <th className="px-5 py-4 text-right font-semibold">Price</th>
+                  <th className="px-5 py-4 text-right font-semibold">Capacity</th>
+                  <th className="px-5 py-4 text-right font-semibold">Available</th>
                   <th className="px-5 py-4 font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {query.data.map((event) => (
-                  <tr key={event.id}>
+                  <tr
+                    key={event.id}
+                    className="transition-colors hover:bg-muted/40"
+                  >
                     <td className="px-5 py-4">
                       <h2 className="font-semibold">{event.name}</h2>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {event.event_code} · {event.category}
+                        {event.event_code}
                       </p>
                     </td>
                     <td className="px-5 py-4">
+                      <span className="rounded-full bg-primary-subtle px-2.5 py-1 text-[11px] font-semibold text-primary">
+                        {event.category}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-muted-foreground">
                       {formatEventDate(event.starts_at)}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4 text-right">
                       {formatCurrency(event.ticket_price)}
                     </td>
-                    <td className="px-5 py-4">{event.total_capacity}</td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4 text-right">
+                      {event.total_capacity}
+                    </td>
+                    <td className="px-5 py-4 text-right">
                       {event.available_seats} available
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-3">
                         <Link
                           to={`/admin/events/${event.id}/edit`}
-                          className="font-semibold text-primary"
+                          className="font-semibold text-primary hover:underline"
                         >
                           Edit
                         </Link>
                         <button
                           type="button"
-                          className="font-semibold text-primary"
+                          className="font-semibold text-primary hover:underline"
                           onClick={() => openDialog(event, "ADD_SEATS")}
                         >
                           Add Seats
                         </button>
                         <button
                           type="button"
-                          className="font-semibold text-danger"
+                          className="font-semibold text-danger hover:underline"
                           onClick={() => openDialog(event, "DELETE")}
                         >
                           Delete
@@ -200,7 +215,7 @@ export function AdminEventsPage() {
           description={`Increase inventory for ${selectedEvent.name}.`}
           onClose={closeDialog}
         >
-          <dl className="grid grid-cols-2 gap-3 rounded-lg bg-muted p-4 text-sm">
+          <dl className="grid grid-cols-2 gap-3 rounded-xl bg-muted p-4 text-sm">
             <div>
               <dt className="text-muted-foreground">Current capacity</dt>
               <dd className="mt-1 font-semibold">
@@ -277,7 +292,7 @@ export function AdminEventsPage() {
           description="The event will be removed from normal discovery. Historical booking records are preserved."
           onClose={closeDialog}
         >
-          <div className="rounded-lg bg-muted p-4">
+          <div className="rounded-xl bg-muted p-4">
             <p className="font-semibold">{selectedEvent.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {selectedEvent.event_code}

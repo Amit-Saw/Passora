@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "../../components/ui/Button";
@@ -89,6 +90,24 @@ type EventFormProps = {
   onCancel: () => void;
 };
 
+function AdminImagePreview({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  const safe = /^https:\/\/images\.pexels\.com\/photos\//.test(url);
+  if (!safe || failed) {
+    return null;
+  }
+  return (
+    <div className="mt-5 overflow-hidden rounded-xl border border-border bg-muted">
+      <img
+        src={url}
+        alt="Event card preview"
+        className="aspect-video w-full object-cover"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
 function toLocalParts(value: string): { date: string; time: string } {
   const date = new Date(value);
   const localDate = [
@@ -118,6 +137,7 @@ export function EventForm({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(formSchema),
@@ -140,6 +160,7 @@ export function EventForm({
       is_demo: event?.is_demo ?? false,
     },
   });
+  const imageUrl = useWatch({ control, name: "image_url" });
 
   function submit(values: FormValues) {
     const common = {
@@ -168,7 +189,7 @@ export function EventForm({
 
   return (
     <form className="space-y-8" onSubmit={handleSubmit(submit)} noValidate>
-      <section className="rounded-xl border border-border bg-surface p-6">
+      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="text-lg font-semibold">Event information</h2>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <FormField
@@ -199,7 +220,7 @@ export function EventForm({
           >
             <select
               id="event-category"
-              className="min-h-11 w-full rounded-lg border border-input-border bg-surface px-3 text-sm"
+              className="min-h-12 w-full rounded-xl border border-input-border bg-input px-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-focus-ring/25"
               {...register("category")}
             >
               {eventCategories.map((category) => (
@@ -212,7 +233,7 @@ export function EventForm({
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-6">
+      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="text-lg font-semibold">Presentation</h2>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div className="md:col-span-2">
@@ -225,7 +246,7 @@ export function EventForm({
                 id="event-description"
                 rows={5}
                 maxLength={5000}
-                className="w-full rounded-lg border border-input-border bg-surface p-3 text-sm"
+                className="w-full rounded-xl border border-input-border bg-input p-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-focus-ring/25"
                 {...register("description")}
               />
             </FormField>
@@ -273,13 +294,14 @@ export function EventForm({
             <Input id="event-credit" {...register("image_credit")} />
           </FormField>
         </div>
+        <AdminImagePreview key={imageUrl} url={imageUrl} />
         <label className="mt-5 flex items-center gap-2 text-sm">
           <input type="checkbox" {...register("is_demo")} /> Demo event
           (fictional)
         </label>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-6">
+      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="text-lg font-semibold">Scheduling</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Times are interpreted in your local timezone.
@@ -302,7 +324,7 @@ export function EventForm({
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-6">
+      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="text-lg font-semibold">Pricing and inventory</h2>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <FormField
@@ -342,7 +364,7 @@ export function EventForm({
 
       {operationError ? (
         <p
-          className="rounded-lg bg-danger-subtle p-4 text-sm text-danger"
+          className="rounded-xl bg-danger-subtle p-4 text-sm text-danger"
           role="alert"
         >
           {operationError}
