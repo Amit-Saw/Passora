@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 2 — Authentication
     Current task: AUTH-004
-    Task status: IN_PROGRESS
+    Task status: REVIEW
     Last completed task: AUTH-003
-    Backend status: Registration and login complete; authorization in progress
+    Backend status: Registration, login, and role-based authorization verified
     Frontend status: Not implemented
     Database status: Users migration applied to development and test databases
-    Test status: 48 backend tests passing
+    Test status: 57 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete AUTH-004 Red-Green-Refactor cycles and verification
+    Next action: Human review of AUTH-004; starting AUTH-005 requires approval
 
 All subsequent implementation tasks remain TODO.
 
@@ -523,6 +523,20 @@ Acceptance:
 - Current roles are resolved from persistent user data.
 - Ordinary users cannot access administrative operations.
 - Authentication queries do not interfere with service-owned transactions.
+
+#### Implementation progress — 2026-12-11
+
+Status: REVIEW; implementation and verification complete, awaiting human review.
+
+- Added bearer authentication with standardized 401 responses for missing,
+  invalid-signature, expired, and unsupported-algorithm tokens.
+- Added immutable principal resolution from persistent user data and GET
+  /api/auth/me; current roles are read from the database rather than token claims.
+- Added require_admin enforcement returning 403 FORBIDDEN for USER accounts.
+- Authentication lookup uses a short-lived session closed before the business
+  operation, verified to leave the business session without an open transaction.
+- Covered IT-A09–IT-A13, IT-A15, and DB-16; the full suite has 57 passing tests.
+- Ruff check/format and mypy passed; CI run 48751752704 succeeded.
 
 ### AUTH-005 — Administrator Provisioning
 
@@ -1739,7 +1753,7 @@ Include only relevant document references in each actual task prompt.
 | AUTH-001 | P0 | DONE |
 | AUTH-002 | P0 | DONE |
 | AUTH-003 | P0 | DONE |
-| AUTH-004 | P0 | IN_PROGRESS |
+| AUTH-004 | P0 | REVIEW |
 | AUTH-005 | P0 | TODO |
 | EVT-001 | P0 | TODO |
 | EVT-002 | P0 | TODO |
