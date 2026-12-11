@@ -1,16 +1,22 @@
-import { Menu, Ticket } from "lucide-react";
-import { useState } from "react";
+import { LogOut, Menu, Ticket, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../features/auth/useAuth";
 import { ThemeToggle } from "../../features/theme/ThemeToggle";
 import { Container } from "../ui/Container";
 
+const focusableSelector =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { session, clearSession } = useAuth();
   const navigate = useNavigate();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
   const navigation = session
     ? [
         { label: "Explore Events", to: "/events" },
@@ -24,6 +30,71 @@ export function Header() {
         { label: "Log In", to: "/login" },
         { label: "Sign Up", to: "/register" },
       ];
+
+  useEffect(() => {
+    if (!accountOpen) {
+      return;
+    }
+    function handlePointerDown(event: MouseEvent) {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [accountOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+    const drawer = drawerRef.current;
+    const focusables = () =>
+      Array.from(drawer?.querySelectorAll<HTMLElement>(focusableSelector) ?? []);
+    focusables()[0]?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") {
+        return;
+      }
+      const items = focusables();
+      if (items.length === 0) {
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      menuButtonRef.current?.focus();
+    };
+  }, [menuOpen]);
 
   function logout() {
     clearSession();
@@ -46,13 +117,15 @@ export function Header() {
             Passora
           </Link>
 
-          <div className="flex items-center gap-2 md:order-3">
+          <div className="flex items-center gap-1 md:order-3">
             <ThemeToggle />
             <button
+              ref={menuButtonRef}
               type="button"
               className="inline-flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring md:hidden"
               aria-label={menuOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
               onClick={() => setMenuOpen((open) => !open)}
             >
               <Menu aria-hidden="true" />
@@ -61,42 +134,48 @@ export function Header() {
 
           <nav
             aria-label="Primary navigation"
-            className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-18 z-20 flex-col border-b border-border bg-surface p-4 shadow-lg md:static md:order-2 md:flex md:flex-row md:items-center md:border-0 md:p-0 md:shadow-none`}
+            className="hidden items-center gap-1 md:order-2 md:flex"
           >
             {navigation.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `rounded-lg px-4 py-3 text-sm font-medium transition-colors hover:bg-muted ${
-                    isActive ? "text-primary" : "text-muted-foreground"
+                  `rounded-lg px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted ${
+                    isActive
+                      ? "bg-primary-subtle text-primary"
+                      : "text-secondary-foreground"
                   }`
                 }
-                onClick={() => setMenuOpen(false)}
               >
                 {item.label}
               </NavLink>
             ))}
             {session ? (
-              <div className="relative mt-2 border-t border-border pt-2 md:mt-0 md:border-0 md:pt-0">
+              <div ref={accountRef} className="relative ml-1">
                 <button
                   type="button"
-                  className="min-h-11 w-full rounded-lg px-4 text-left text-sm font-medium text-foreground hover:bg-muted md:w-auto"
+                  className="min-h-11 rounded-lg px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   aria-expanded={accountOpen}
+                  aria-haspopup="menu"
                   onClick={() => setAccountOpen((open) => !open)}
                 >
                   {session.user.name}
                 </button>
                 {accountOpen ? (
-                  <div className="mt-1 rounded-lg border border-border bg-surface p-2 md:absolute md:right-0 md:top-12 md:w-56 md:shadow-lg">
+                  <div
+                    aria-label="Account"
+                    className="absolute right-0 top-12 w-60 rounded-xl border border-border bg-surface-elevated p-2 shadow-lg"
+                  >
                     <p className="px-3 py-2 text-xs text-muted-foreground">
                       {session.user.email}
                     </p>
                     <button
                       type="button"
-                      className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-medium text-danger hover:bg-danger-subtle"
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-danger hover:bg-danger-subtle"
                       onClick={logout}
                     >
+                      <LogOut aria-hidden="true" size={16} />
                       Log out
                     </button>
                   </div>
@@ -106,6 +185,77 @@ export function Header() {
           </nav>
         </div>
       </Container>
+
+      {menuOpen ? (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div
+            className="absolute inset-0 bg-overlay"
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+          />
+          <div
+            id="mobile-navigation"
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto border-l border-border bg-surface p-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-lg font-bold">
+                <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <Ticket aria-hidden="true" size={20} />
+                </span>
+                Passora
+              </span>
+              <button
+                type="button"
+                className="inline-flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                aria-label="Close navigation"
+                onClick={() => setMenuOpen(false)}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile navigation" className="mt-8 flex flex-col gap-1">
+              {navigation.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `flex min-h-12 items-center rounded-xl px-4 text-base font-medium transition-colors ${
+                      isActive
+                        ? "bg-primary-subtle text-primary"
+                        : "text-secondary-foreground hover:bg-muted"
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            {session ? (
+              <div className="mt-auto border-t border-border pt-5">
+                <p className="text-sm font-semibold">{session.user.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {session.user.email}
+                </p>
+                <button
+                  type="button"
+                  className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-danger hover:bg-danger-subtle"
+                  onClick={logout}
+                >
+                  <LogOut aria-hidden="true" size={16} />
+                  Log out
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }
