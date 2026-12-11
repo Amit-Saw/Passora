@@ -104,16 +104,16 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 6 — Customer Frontend
     Current task: UI-005 — Personal Bookings and Cancellation
-    Task status: TODO
+    Task status: REVIEW
     Last completed task: UI-004 — Event Details and Reservation
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-001–UI-004 merged; UI-005 not started
+    Frontend status: UI-005 implemented and verified
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 38 frontend tests passing
+    Test status: 278 backend tests passing; 45 frontend tests passing
     Deployment status: Not deployed
-    Next action: Await explicit authorization to start UI-005
+    Next action: Await UI-005 review before starting UI-006
 
-UI-005 and all subsequent implementation tasks remain TODO.
+UI-006 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1500,6 +1500,16 @@ Acceptance:
 - Eligible cancellations work.
 - Affected booking and event data refresh correctly.
 
+Status: REVIEW — implementation and verification completed 2026-12-11.
+Personal history now uses the real booking API, applies upcoming/past/cancelled
+classification, preserves historical prices, and provides accessible
+cancellation confirmation with cache refresh and failure-state preservation.
+
+Verification: 45 frontend tests pass, 93.55% statement coverage, ESLint,
+Prettier, TypeScript, production build, and production dependency audit pass.
+The UI-005 test-first history includes seven history/cancellation scenarios.
+Human review is pending before UI-006.
+
 ## 12. Phase 7 — Administrative Frontend
 
 ### UI-006 — Event Management and Forms
@@ -2167,7 +2177,7 @@ Include only relevant document references in each actual task prompt.
 | UI-002 | P0 | DONE |
 | UI-003 | P0 | DONE |
 | UI-004 | P0 | DONE |
-| UI-005 | P0 | TODO |
+| UI-005 | P0 | REVIEW |
 | UI-006 | P0 | TODO |
 | UI-007 | P0 | TODO |
 
