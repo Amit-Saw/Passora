@@ -53,24 +53,24 @@ def test_engine(integration_settings: Settings, migrated_test_database: None) ->
 def clean_users(test_engine: Engine, migrated_test_database: None) -> Iterator[None]:
     """Isolate each test from users persisted by another test."""
     with test_engine.begin() as connection:
-        connection.execute(text("TRUNCATE TABLE users"))
+        connection.execute(text("TRUNCATE TABLE bookings, users"))
     try:
         yield
     finally:
         with test_engine.begin() as connection:
-            connection.execute(text("TRUNCATE TABLE users"))
+            connection.execute(text("TRUNCATE TABLE bookings, users"))
 
 
 @pytest.fixture
 def clean_events(test_engine: Engine, migrated_test_database: None) -> Iterator[None]:
     """Isolate each test from events persisted by another test."""
     with test_engine.begin() as connection:
-        connection.execute(text("TRUNCATE TABLE events"))
+        connection.execute(text("TRUNCATE TABLE bookings, events"))
     try:
         yield
     finally:
         with test_engine.begin() as connection:
-            connection.execute(text("TRUNCATE TABLE events"))
+            connection.execute(text("TRUNCATE TABLE bookings, events"))
 
 
 @pytest.fixture
