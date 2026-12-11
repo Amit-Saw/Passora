@@ -12,6 +12,7 @@ from app.modules.auth.dependencies import (
 )
 from app.modules.events.models import Event
 from app.modules.events.schemas import (
+    AddSeatsRequest,
     EventCreateRequest,
     EventResponse,
     EventSearchParams,
@@ -75,6 +76,16 @@ def update_event(
     _: Annotated[Principal, Depends(require_admin)],
 ) -> Event:
     return EventService(session).update(event_id, payload)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: UUID,
+    payload: AddSeatsRequest,
+    session: Annotated[Session, Depends(get_db_session)],
+    _: Annotated[Principal, Depends(require_admin)],
+) -> Event:
+    return EventService(session).add_seats(event_id, payload.seats)
 
 
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)

@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from app.modules.events.models import EventCategory
 
 MAX_TICKET_PRICE = Decimal("9999999999.99")
+MAX_EVENT_CAPACITY = 1_000_000
 MONEY_QUANTUM = Decimal("0.01")
 
 
@@ -42,11 +43,17 @@ class EventMetadataRequest(BaseModel):
 
 
 class EventCreateRequest(EventMetadataRequest):
-    available_seats: int = Field(strict=True, ge=0)
+    available_seats: int = Field(strict=True, ge=0, le=MAX_EVENT_CAPACITY)
 
 
 class EventUpdateRequest(EventMetadataRequest):
-    total_capacity: int | None = Field(default=None, strict=True, ge=0)
+    total_capacity: int | None = Field(default=None, strict=True, ge=0, le=MAX_EVENT_CAPACITY)
+
+
+class AddSeatsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: int = Field(strict=True, gt=0, le=MAX_EVENT_CAPACITY)
 
 
 class EventSearchParams(BaseModel):

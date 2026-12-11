@@ -205,6 +205,19 @@ async def capacity_increase_not_allowed_handler(request: Request, exc: Exception
     )
 
 
+async def capacity_limit_exceeded_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return a standardized 422 when the approved event capacity would be exceeded."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "CAPACITY_LIMIT_EXCEEDED",
+                "message": "The event capacity exceeds the supported limit.",
+            }
+        },
+    )
+
+
 async def invalid_date_range_handler(request: Request, exc: Exception) -> JSONResponse:
     """Return a standardized 422 for inverted search date ranges."""
     return JSONResponse(

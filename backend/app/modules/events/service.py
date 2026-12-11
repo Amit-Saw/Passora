@@ -8,6 +8,7 @@ from app.core.clock import utc_now
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
     CapacityIncreaseNotAllowed,
+    CapacityLimitExceeded,
     EventCodeAlreadyExists,
     EventHasConfirmedBookings,
     EventNotFound,
@@ -18,6 +19,7 @@ from app.modules.events.exceptions import (
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
 from app.modules.events.schemas import (
+    MAX_EVENT_CAPACITY,
     EventCreateRequest,
     EventSearchParams,
     EventUpdateRequest,
@@ -69,6 +71,17 @@ class EventService:
 
     def list_for_admin(self) -> list[Event]:
         return self._events.list_all_active()
+
+    def add_seats(self, event_id: UUID, seats: int) -> Event:
+        event = self._events.get_active_by_id_for_update(event_id)
+        if event is None:
+            raise EventNotFound(event_id)
+        if event.total_capacity + seats > MAX_EVENT_CAPACITY:
+            raise CapacityLimitExceeded
+        event.total_capacity += seats
+        event.available_seats += seats
+        self._session.commit()
+        return event
 
     def update(
         self, event_id: UUID, payload: EventUpdateRequest, *, now: datetime | None = None

@@ -37,6 +37,7 @@ class Event(Base):
             name="ck_events_ticket_price_range",
         ),
         CheckConstraint("total_capacity >= 0", name="ck_events_total_capacity_non_negative"),
+        CheckConstraint("total_capacity <= 1000000", name="ck_events_total_capacity_maximum"),
         CheckConstraint("available_seats >= 0", name="ck_events_available_seats_non_negative"),
         CheckConstraint(
             "available_seats <= total_capacity",

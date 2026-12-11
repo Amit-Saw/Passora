@@ -16,6 +16,7 @@ from app.core.error_handlers import (
     booking_value_limit_exceeded_handler,
     capacity_below_allocated_seats_handler,
     capacity_increase_not_allowed_handler,
+    capacity_limit_exceeded_handler,
     email_already_exists_handler,
     event_already_started_handler,
     event_code_already_exists_handler,
@@ -46,6 +47,7 @@ from app.modules.bookings.exceptions import (
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
     CapacityIncreaseNotAllowed,
+    CapacityLimitExceeded,
     EventCodeAlreadyExists,
     EventHasConfirmedBookings,
     EventNotFound,
@@ -98,6 +100,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(
         CapacityIncreaseNotAllowed, capacity_increase_not_allowed_handler
     )
+    application.add_exception_handler(CapacityLimitExceeded, capacity_limit_exceeded_handler)
     application.add_exception_handler(EventAlreadyStarted, event_already_started_handler)
     application.add_exception_handler(InsufficientSeats, insufficient_seats_handler)
     application.add_exception_handler(
