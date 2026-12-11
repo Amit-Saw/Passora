@@ -1,3 +1,4 @@
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.modules.auth.exceptions import EmailAlreadyExists
@@ -25,5 +26,11 @@ class RegistrationService:
             role=UserRole.USER.value,
         )
         self._users.add(user)
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            if "uq_users_email" in str(error.orig):
+                raise EmailAlreadyExists(normalized_email) from error
+            raise
         return user
