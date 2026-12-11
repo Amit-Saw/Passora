@@ -38,3 +38,17 @@ async def email_already_exists_handler(request: Request, exc: Exception) -> JSON
             }
         },
     )
+
+
+async def invalid_credentials_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return the same generic authentication failure for all invalid logins."""
+    return JSONResponse(
+        status_code=401,
+        content={
+            "error": {
+                "code": "INVALID_CREDENTIALS",
+                "message": "Invalid email or password.",
+            }
+        },
+        headers={"WWW-Authenticate": "Bearer"},
+    )

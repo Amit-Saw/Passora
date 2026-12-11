@@ -14,6 +14,17 @@ def verify_credentials(user: User | None, password: str) -> User:
     return user
 
 
+class AuthenticationService:
+    """Authenticate existing accounts and issue access tokens."""
+
+    def __init__(self, session: Session) -> None:
+        self._users = UserRepository(session)
+
+    def authenticate(self, *, email: str, password: str) -> User:
+        user = self._users.get_by_email(normalize_email(email))
+        return verify_credentials(user, password)
+
+
 class RegistrationService:
     """Register new customer accounts."""
 

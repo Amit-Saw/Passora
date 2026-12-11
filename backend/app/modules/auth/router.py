@@ -1,12 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import get_db_session
+from app.core.config import Settings
+from app.core.dependencies import get_app_settings, get_db_session
 from app.modules.auth.models import User
-from app.modules.auth.schemas import RegisterRequest, UserResponse
-from app.modules.auth.service import RegistrationService
+from app.modules.auth.schemas import (
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserResponse,
+)
+from app.modules.auth.service import AuthenticationService, RegistrationService
+from app.modules.auth.tokens import create_access_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -20,4 +27,22 @@ def register(
         name=payload.name,
         email=payload.email,
         password=payload.password,
+    )
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(
+    payload: LoginRequest,
+    response: Response,
+    session: Annotated[Session, Depends(get_db_session)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> TokenResponse:
+    user = AuthenticationService(session).authenticate(
+        email=payload.email, password=payload.password
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return TokenResponse(
+        access_token=create_access_token(user.id, settings),
+        expires_in=settings.access_token_expire_minutes * 60,
+        user=UserResponse.model_validate(user),
     )

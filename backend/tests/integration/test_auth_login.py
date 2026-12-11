@@ -21,9 +21,7 @@ def register_user(auth_client: TestClient, email: str = "user@example.com") -> d
 
 
 def login(auth_client: TestClient, email: str, password: str) -> Response:
-    return auth_client.post(
-        "/api/auth/login", json={"email": email, "password": password}
-    )
+    return auth_client.post("/api/auth/login", json={"email": email, "password": password})
 
 
 def assert_invalid_credentials(response: Response) -> None:
