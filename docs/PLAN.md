@@ -102,16 +102,18 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 4 — Booking and Cancellation
-    Current task: BOOK-005
-    Task status: TODO
-    Last completed task: BOOK-004
-    Backend status: Booking creation, history, and cancellation verified
+    Current phase: Phase 4 checkpoint
+    Current task: Booking Checkpoint
+    Task status: REVIEW
+    Last completed task: BOOK-005
+    Backend status: Booking and cancellation workflows verified through APIs
     Frontend status: Not implemented
     Database status: Users, events, and bookings migrations applied
-    Test status: 208 backend tests passing
+    Test status: 209 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin BOOK-005 (cancellation failure-path verification)
+    Next action: Human review of the Booking Checkpoint; INV-001 requires
+      approval, and inventory-sensitive endpoint completion still needs
+      INV-001–INV-004
 
 All subsequent implementation tasks remain TODO.
 
@@ -1027,6 +1029,18 @@ Acceptance:
 - ADMIN cannot bypass booking ownership.
 - Invalid cancellation causes no persistent changes.
 
+#### Implementation progress — 2026-12-11
+
+Status: DONE; verified by tests and CI run 48780090055.
+
+- Added a flushed-then-failed commit test proving cancellation status,
+  cancellation timestamp, and restored inventory roll back together.
+- Regression coverage for ownership, ADMIN bypass, repeated cancellation,
+  unknown bookings, exact-start boundaries, and one-booking independence comes
+  from UT-C01–UT-C04, UT-T01, and IT-C08–IT-C15.
+- No defects were discovered; the full suite has 209 passing tests.
+- Ruff check/format and mypy passed.
+
 ### Booking Checkpoint
 
 Before proceeding:
@@ -1928,7 +1942,7 @@ Include only relevant document references in each actual task prompt.
 | BOOK-002 | P0 | DONE |
 | BOOK-003 | P0 | DONE |
 | BOOK-004 | P0 | DONE |
-| BOOK-005 | P0 | TODO |
+| BOOK-005 | P0 | DONE |
 | INV-001 | P0 | TODO |
 | INV-002 | P0 | TODO |
 | INV-003 | P0 | TODO |
