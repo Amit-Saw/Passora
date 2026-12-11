@@ -53,6 +53,25 @@ def test_duplicate_event_code_violates_uniqueness(db_session: Session, clean_eve
     db_session.rollback()
 
 
+@pytest.mark.parametrize(
+    "total_capacity, available_seats",
+    [(1_000_001, 1_000_001), (1_000_001, 0)],
+)
+def test_capacity_above_approved_maximum_violates_constraint(
+    db_session: Session,
+    clean_events: None,
+    total_capacity: int,
+    available_seats: int,
+) -> None:
+    with pytest.raises(IntegrityError):
+        insert_event(
+            db_session,
+            total_capacity=total_capacity,
+            available_seats=available_seats,
+        )
+    db_session.rollback()
+
+
 @pytest.mark.parametrize("ticket_price", [Decimal("-0.01"), Decimal("NaN"), Decimal("Infinity")])
 def test_invalid_monetary_values_are_rejected(
     db_session: Session, clean_events: None, ticket_price: Decimal
