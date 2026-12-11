@@ -9,6 +9,7 @@ dependencies = [
     "fastapi>=0.115",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.5",
+    "pyjwt>=2.15.1",
     "sqlalchemy>=2.0",
     "uvicorn[standard]>=0.30",
 ]

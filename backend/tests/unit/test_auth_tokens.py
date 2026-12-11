@@ -33,7 +33,7 @@ def make_settings(*, minutes: int = 30, secret: str = "s" * 64) -> Settings:
 def test_access_token_contains_required_claims() -> None:
     settings = make_settings()
     subject = uuid4()
-    issued_at = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
+    issued_at = datetime.now(UTC)
 
     token = create_access_token(subject, settings, now=issued_at)
     claims = decode_access_token(token, settings)
