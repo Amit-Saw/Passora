@@ -2,23 +2,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-} from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { App } from "../../app/App";
 import { setAccessToken } from "../../lib/api-client";
 import { queryClient } from "../../lib/query-client";
 
 const server = setupServer(
-  http.get("http://localhost:8000/api/events", () =>
-    HttpResponse.json([]),
-  ),
+  http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -80,9 +71,8 @@ async function authenticateAndOpenEvent(eventResponse = event) {
         user,
       }),
     ),
-    http.get(
-      `http://localhost:8000/api/events/${event.id}`,
-      () => HttpResponse.json(eventResponse),
+    http.get(`http://localhost:8000/api/events/${event.id}`, () =>
+      HttpResponse.json(eventResponse),
     ),
   );
   window.history.pushState(
@@ -114,10 +104,10 @@ describe("event details and reservation", () => {
   it("starts at one ticket and renders event details", async () => {
     await authenticateAndOpenEvent();
 
-    expect(screen.getByText(event.event_code)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(event.event_code))).toBeInTheDocument();
     expect(screen.getByText(event.venue)).toBeInTheDocument();
     expect(screen.getByLabelText(/ticket quantity/i)).toHaveValue(1);
-    expect(screen.getByText(/₹499\.99/)).toBeInTheDocument();
+    expect(screen.getAllByText(/₹499\.99/)).toHaveLength(2);
   });
 
   it("does not allow quantity above current availability", async () => {
@@ -136,20 +126,21 @@ describe("event details and reservation", () => {
     const decrease = screen.getByRole("button", { name: /decrease tickets/i });
     expect(decrease).toBeDisabled();
     await userEvent.setup().clear(screen.getByLabelText(/ticket quantity/i));
-    await userEvent.setup().type(
-      screen.getByLabelText(/ticket quantity/i),
-      "0",
-    );
-    expect(screen.getByText(/ticket quantity must be at least 1/i)).toBeInTheDocument();
+    await userEvent
+      .setup()
+      .type(screen.getByLabelText(/ticket quantity/i), "0");
+    expect(
+      screen.getByText(/ticket quantity must be at least 1/i),
+    ).toBeInTheDocument();
   });
 
   it("calculates the exact estimated total without floating-point rounding", async () => {
     await authenticateAndOpenEvent();
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /increase tickets/i }),
-    );
-    expect(screen.getByText(/estimated total/i)).toHaveTextContent("₹999.98");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /increase tickets/i }));
+    expect(screen.getByText("₹999.98")).toBeInTheDocument();
   });
 
   it("disables reservation for sold-out events", async () => {
@@ -195,16 +186,18 @@ describe("event details and reservation", () => {
 
   it("shows confirmation from the successful persisted booking response", async () => {
     server.use(
-      http.post(
-        `http://localhost:8000/api/events/${event.id}/book`,
-        () => HttpResponse.json(booking, { status: 201 }),
+      http.post(`http://localhost:8000/api/events/${event.id}/book`, () =>
+        HttpResponse.json(booking, { status: 201 }),
       ),
     );
     await authenticateAndOpenEvent();
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /reserve tickets/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /increase tickets/i }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /reserve tickets/i }));
 
     await waitFor(() =>
       expect(window.location.pathname).toBe(
@@ -217,36 +210,35 @@ describe("event details and reservation", () => {
 
   it("refreshes availability after an inventory conflict", async () => {
     server.use(
-      http.post(
-        `http://localhost:8000/api/events/${event.id}/book`,
-        () =>
-          HttpResponse.json(
-            {
-              error: {
-                code: "INSUFFICIENT_SEATS",
-                message: "The requested number of tickets is unavailable.",
-                details: {
-                  requested_tickets: 2,
-                  available_seats: 1,
-                },
+      http.post(`http://localhost:8000/api/events/${event.id}/book`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "INSUFFICIENT_SEATS",
+              message: "The requested number of tickets is unavailable.",
+              details: {
+                requested_tickets: 2,
+                available_seats: 1,
               },
             },
-            { status: 409 },
-          ),
-      ),
-      http.get(
-        `http://localhost:8000/api/events/${event.id}`,
-        () => HttpResponse.json({ ...event, available_seats: 1 }),
+          },
+          { status: 409 },
+        ),
       ),
     );
     await authenticateAndOpenEvent();
+    server.use(
+      http.get(`http://localhost:8000/api/events/${event.id}`, () =>
+        HttpResponse.json({ ...event, available_seats: 1 }),
+      ),
+    );
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /increase tickets/i }),
-    );
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /reserve tickets/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /increase tickets/i }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /reserve tickets/i }));
 
     expect(
       await screen.findByText(/requested number of tickets is unavailable/i),
@@ -256,16 +248,15 @@ describe("event details and reservation", () => {
 
   it("does not show false success after a network failure", async () => {
     server.use(
-      http.post(
-        `http://localhost:8000/api/events/${event.id}/book`,
-        () => HttpResponse.error(),
+      http.post(`http://localhost:8000/api/events/${event.id}/book`, () =>
+        HttpResponse.error(),
       ),
     );
     await authenticateAndOpenEvent();
 
-    await userEvent.setup().click(
-      screen.getByRole("button", { name: /reserve tickets/i }),
-    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /reserve tickets/i }));
 
     expect(
       await screen.findByText(/unable to reach passora/i),

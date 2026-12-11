@@ -59,3 +59,8 @@ export async function listEvents(filters: EventFilters = {}) {
   const response = await apiClient.get<unknown>(path);
   return eventListSchema.parse(response);
 }
+
+export async function getEvent(eventId: string) {
+  const response = await apiClient.get<unknown>(`/api/events/${eventId}`);
+  return eventSchema.parse(response);
+}
