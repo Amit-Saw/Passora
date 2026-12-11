@@ -25,3 +25,16 @@ async def validation_exception_handler(request: Request, exc: Exception) -> JSON
             }
         },
     )
+
+
+async def email_already_exists_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Translate duplicate normalized email registration into a conflict response."""
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "EMAIL_ALREADY_EXISTS",
+                "message": "An account with this email already exists.",
+            }
+        },
+    )

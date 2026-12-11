@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.modules.auth.models import User
@@ -12,3 +13,6 @@ class UserRepository:
     def add(self, user: User) -> User:
         self._session.add(user)
         return user
+
+    def get_by_email(self, email: str) -> User | None:
+        return self._session.scalar(select(User).where(User.email == email))

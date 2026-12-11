@@ -19,9 +19,7 @@ def count_users(engine: Engine) -> int:
 def test_duplicate_normalized_email_is_rejected(
     auth_client: TestClient, test_engine: Engine
 ) -> None:
-    first = auth_client.post(
-        "/api/auth/register", json=registration_payload("User@Example.COM")
-    )
+    first = auth_client.post("/api/auth/register", json=registration_payload("User@Example.COM"))
     assert first.status_code == 201
     assert first.json()["email"] == "user@example.com"
 

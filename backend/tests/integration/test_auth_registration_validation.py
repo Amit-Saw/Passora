@@ -73,12 +73,8 @@ def test_missing_or_invalid_fields_are_rejected(
     assert count_users(test_engine) == 0
 
 
-def test_registration_cannot_create_admin(
-    auth_client: TestClient, test_engine: Engine
-) -> None:
-    response = auth_client.post(
-        "/api/auth/register", json=registration_payload(role="ADMIN")
-    )
+def test_registration_cannot_create_admin(auth_client: TestClient, test_engine: Engine) -> None:
+    response = auth_client.post("/api/auth/register", json=registration_payload(role="ADMIN"))
 
     assert_validation_error(response)
     assert count_users(test_engine) == 0

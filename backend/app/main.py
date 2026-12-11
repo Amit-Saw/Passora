@@ -8,7 +8,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import api_router
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine_from_settings, create_session_factory
-from app.core.error_handlers import validation_exception_handler
+from app.core.error_handlers import (
+    email_already_exists_handler,
+    validation_exception_handler,
+)
+from app.modules.auth.exceptions import EmailAlreadyExists
 
 
 @asynccontextmanager
@@ -36,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
+    application.add_exception_handler(EmailAlreadyExists, email_already_exists_handler)
     application.include_router(api_router)
     return application
 

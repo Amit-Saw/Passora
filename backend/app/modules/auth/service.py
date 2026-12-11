@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from app.modules.auth.exceptions import EmailAlreadyExists
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.repository import UserRepository
 from app.modules.auth.security import hash_password, normalize_email
@@ -13,9 +14,13 @@ class RegistrationService:
         self._users = UserRepository(session)
 
     def register(self, *, name: str, email: str, password: str) -> User:
+        normalized_email = normalize_email(email)
+        if self._users.get_by_email(normalized_email) is not None:
+            raise EmailAlreadyExists(normalized_email)
+
         user = User(
             name=name,
-            email=normalize_email(email),
+            email=normalized_email,
             password_hash=hash_password(password),
             role=UserRole.USER.value,
         )
