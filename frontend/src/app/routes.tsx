@@ -5,6 +5,8 @@ import { AdminRoute } from "../components/layout/AdminRoute";
 import { ProtectedRoute } from "../components/layout/ProtectedRoute";
 import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
+import { BookingConfirmationPage } from "../features/bookings/BookingConfirmationPage";
+import { EventDetailsPage } from "../features/bookings/EventDetailsPage";
 import { EventDiscoveryPage } from "../features/events/EventDiscoveryPage";
 import { FeaturePage } from "../pages/FeaturePage";
 import { ForbiddenPage } from "../pages/ForbiddenPage";
@@ -20,6 +22,11 @@ export function AppRoutes() {
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="events" element={<EventDiscoveryPage />} />
+          <Route path="events/:eventId" element={<EventDetailsPage />} />
+          <Route
+            path="bookings/confirmation/:bookingId"
+            element={<BookingConfirmationPage />}
+          />
           <Route
             path="my-bookings"
             element={

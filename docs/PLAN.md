@@ -103,17 +103,17 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: UI-004 — Event Details and Reservation
+    Current task: UI-005 — Personal Bookings and Cancellation
     Task status: TODO
-    Last completed task: UI-003 — Event Discovery Interface
+    Last completed task: UI-004 — Event Details and Reservation
     Backend status: P0 approved and integrated into main
-    Frontend status: UI-001–UI-003 merged; UI-004 not started
+    Frontend status: UI-001–UI-004 merged; UI-005 not started
     Database status: Users, events, bookings, and capacity migrations applied
-    Test status: 278 backend tests passing; 28 frontend tests passing
+    Test status: 278 backend tests passing; 38 frontend tests passing
     Deployment status: Not deployed
-    Next action: Begin UI-004 with TDD after main integration
+    Next action: Await explicit authorization to start UI-005
 
-UI-003 and all subsequent implementation tasks remain TODO.
+UI-005 and all subsequent implementation tasks remain TODO.
 
 Update this section after each approved task completion.
 
@@ -1463,6 +1463,19 @@ Acceptance:
 - Invalid and unavailable operations receive meaningful feedback.
 - Confirmation reflects actual persisted booking information.
 
+Status: DONE — verified and approved 2026-12-11.
+Event details now load through the approved API, quantity controls enforce
+availability, exact INR totals use integer cents, and successful bookings
+navigate to a confirmation derived from the persisted response. Sold-out,
+started, pending, inventory-conflict, validation, and network-failure states
+are handled without fabricated booking data.
+
+Verification: 38 frontend tests pass, 93.56% statement coverage, ESLint,
+Prettier, TypeScript, production build, and production dependency audit pass.
+CI run 48833433003 passed on `43d8ffb`, with both frontend and backend jobs
+successful. The UI-004 test-first history includes ten reservation behavior
+tests and the corresponding implementation. Human review is complete.
+
 ### UI-005 — Personal Bookings and Cancellation
 
 Priority: P0
@@ -2152,7 +2165,7 @@ Include only relevant document references in each actual task prompt.
 | UI-001 | P0 | DONE |
 | UI-002 | P0 | DONE |
 | UI-003 | P0 | DONE |
-| UI-004 | P0 | TODO |
+| UI-004 | P0 | DONE |
 | UI-005 | P0 | TODO |
 | UI-006 | P0 | TODO |
 | UI-007 | P0 | TODO |
