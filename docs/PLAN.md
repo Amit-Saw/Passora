@@ -102,16 +102,17 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 3 — Event Management
-    Current task: EVT-006
-    Task status: TODO
-    Last completed task: EVT-005
-    Backend status: Event creation, retrieval, search, and updates verified
+    Current phase: Phase 3 checkpoint
+    Current task: Event Management Checkpoint
+    Task status: REVIEW
+    Last completed task: EVT-006
+    Backend status: Event management milestones implemented and verified
     Frontend status: Not implemented
     Database status: Users and events migrations applied
-    Test status: 137 backend tests passing
+    Test status: 142 backend tests passing
     Deployment status: Not deployed
-    Next action: Begin EVT-006 (basic event archival)
+    Next action: Human review of the Event Management Checkpoint;
+      BOOK-001 requires approval and the Section 1 gate
 
 All subsequent implementation tasks remain TODO.
 
@@ -807,6 +808,22 @@ Acceptance:
 This is an incremental milestone. Confirmed-booking archival restrictions are
 completed in INV-002 and verified under contention in INV-004. Until the Section 1
 gate passes, the archival endpoint is incomplete and cannot be integrated into main.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE for the EVT-006 milestone; booking-dependent completion remains in
+INV-002/INV-004 as stated above. Verified by tests and CI run 48770990805.
+
+- Added ADMIN-only DELETE /api/events/{id} performing soft deletion with a row
+  lock and a 204 response without a body.
+- Upcoming events with allocated seats are rejected with 409
+  EVENT_HAS_CONFIRMED_BOOKINGS; started events remain archivable. Repeated
+  deletion returns 404 EVENT_NOT_FOUND without further mutation.
+- Archived events stay persisted and are excluded from discovery, details, and
+  the admin listing, and normal updates remain unavailable.
+- Covered IT-D01, IT-D03, IT-D07, IT-E11, and IT-E15; the full suite has 142
+  passing tests.
+- Ruff check/format and mypy passed.
 
 ### Event Management Checkpoint
 
@@ -1846,7 +1863,7 @@ Include only relevant document references in each actual task prompt.
 | EVT-003 | P0 | DONE |
 | EVT-004 | P0 | DONE |
 | EVT-005 | P0 | DONE |
-| EVT-006 | P0 | TODO |
+| EVT-006 | P0 | DONE |
 | BOOK-001 | P0 | TODO |
 | BOOK-002 | P0 | TODO |
 | BOOK-003 | P0 | TODO |
