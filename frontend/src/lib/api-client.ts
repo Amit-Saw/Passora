@@ -46,12 +46,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 
 async function request<T>(
   path: string,
-  {
-    body,
-    headers,
-    handleUnauthorized = true,
-    ...options
-  }: RequestOptions = {},
+  { body, headers, handleUnauthorized = true, ...options }: RequestOptions = {},
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
 

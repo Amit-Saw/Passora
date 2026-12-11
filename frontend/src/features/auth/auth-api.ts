@@ -62,8 +62,12 @@ export async function login(request: LoginRequest) {
 }
 
 export async function register(request: RegisterRequest) {
-  const response = await apiClient.post<unknown>("/api/auth/register", request, {
-    handleUnauthorized: false,
-  });
+  const response = await apiClient.post<unknown>(
+    "/api/auth/register",
+    request,
+    {
+      handleUnauthorized: false,
+    },
+  );
   return userSchema.parse(response);
 }
