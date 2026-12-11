@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 6 — Customer Frontend
-    Current task: DEMO-001 — Fictional Demo Catalogue (approved enhancement)
+    Current task: Frontend Completion Gate
     Task status: REVIEW
-    Last completed task: UI-007 — Administrative Inventory and Archival
+    Last completed task: DEMO-001 — Fictional Demo Catalogue
     Backend status: P0 approved and integrated into main
     Frontend status: UI-001–UI-007 implemented and verified
-    Database status: Demo migration applied locally; 60 matching demo records already present
+    Database status: Demo migration applied; 60 matching local development events
     Test status: 285 backend tests passing; 60 frontend tests passing
     Deployment status: Not deployed
-    Next action: Verify main CI, then run the opt-in seed against local development only
+    Next action: Complete frontend gate review before QA-001
 
 QA-001 and all subsequent implementation tasks remain TODO.
 
@@ -1602,8 +1602,8 @@ gate can be declared DONE.
 
 ### DEMO-001 — Fictional Demo Catalogue
 
-Status: REVIEW — integrated into `main` with human approval; main CI and
-explicit local seed verification remain pending.
+Status: DONE — human-approved category-level imagery; integrated into `main`,
+verified in main CI, and opt-in local development seed confirmed idempotent.
 Source: `docs/passora-demo-events.json` and
 `docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` (user-provided, preserved).
 Add optional event metadata with an additive migration/API contract, explicit
@@ -1660,6 +1660,16 @@ development preflight found migration `8a4e61c0d2b7` already applied and all
 60 matching demo records present with no bookings. The explicit seed command
 has not yet run in this execution; main CI must pass first. Public release
 still needs human review of third-party image rights; no deployment approved.
+
+Completion, 2026-12-12: main [CI 48856771018](https://github.com/Amit-Saw/Passora/actions/runs/48856771018)
+passed after merge `9227d63` and documentation commit `598d4ee` (backend and
+frontend jobs). The explicit `seed-demo-events` command ran against the
+approved local development account, inserted **0** because all 60 catalogue
+events were already present, and left existing event codes unchanged.
+Post-run verification found 60/60 matching records, 4 sold-out records,
+0 bookings and no missing codes. No production changes or deployment.
+The general frontend completion gate and public image-rights review remain
+separate release matters.
 
 ## 13. Phase 8 — Core Product Verification
 

@@ -116,9 +116,11 @@ Corrective RED/GREEN commits on `feature/demo-catalogue`: 24227da
 tests; the corrective run passed.
 Corrective code CI run 48853727910 passed on `50bed16`, including both
 backend and frontend jobs. Documentation-only follow-up is pending CI.
-Human-approved category-level reuse led to local main integration at
-`9227d63` after feature CI run 48856256431 passed; main CI and local
-idempotent seed verification are pending.
+Human-approved category-level reuse led to main integration at
+`9227d63` after feature CI run 48856256431 passed.
+Main CI run 48856771018 passed on documentation commit 598d4ee. The
+explicit local development seed command inserted 0 because all 60
+matching demo records already existed; no production data was touched.
 Original conversation export is pending; this entry is not a substitute.
 
 ### AI-003 — Inventory and Concurrency
