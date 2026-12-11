@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 3 — Event Management
-    Current task: EVT-005
-    Task status: IN_PROGRESS
-    Last completed task: EVT-004
-    Backend status: Event creation, retrieval, and search verified; updates in progress
+    Current task: EVT-006
+    Task status: TODO
+    Last completed task: EVT-005
+    Backend status: Event creation, retrieval, search, and updates verified
     Frontend status: Not implemented
     Database status: Users and events migrations applied
-    Test status: 127 backend tests passing
+    Test status: 137 backend tests passing
     Deployment status: Not deployed
-    Next action: Complete EVT-005 Red-Green-Refactor cycles and verification
+    Next action: Begin EVT-006 (basic event archival)
 
 All subsequent implementation tasks remain TODO.
 
@@ -765,6 +765,22 @@ Acceptance:
 This is an incremental milestone. Booking-dependent restrictions are completed in
 INV-001–INV-002 and verified under contention in INV-004. Until the Section 1 gate
 passes, the update endpoint is incomplete and cannot be integrated into main.
+
+#### Implementation progress — 2026-12-11
+
+Status: DONE for the EVT-005 milestone; booking-dependent completion remains in
+INV-001–INV-004 as stated above. Verified by tests and CI run 48768913076.
+
+- Added ADMIN-only PUT /api/events/{id} with row-level locking, atomic updates,
+  normalized event-code uniqueness, and 409 EVENT_CODE_ALREADY_EXISTS.
+- Archived events are unavailable (404 EVENT_NOT_FOUND); unchanged start
+  timestamps do not trigger rescheduling checks.
+- Rescheduling rejects past times (422 INVALID_EVENT_START) and events with
+  allocated seats (409 EVENT_HAS_CONFIRMED_BOOKINGS); capacity increases return
+  422 CAPACITY_INCREASE_NOT_ALLOWED and reductions below allocations return 409
+  CAPACITY_BELOW_ALLOCATED_SEATS while preserving allocated seats.
+- Covered IT-E16–IT-E18, IT-E21, and IT-E30; the full suite has 137 passing tests.
+- Ruff check/format and mypy passed.
 
 ### EVT-006 — Basic Event Archival
 
@@ -1829,7 +1845,7 @@ Include only relevant document references in each actual task prompt.
 | EVT-002 | P0 | DONE |
 | EVT-003 | P0 | DONE |
 | EVT-004 | P0 | DONE |
-| EVT-005 | P0 | IN_PROGRESS |
+| EVT-005 | P0 | DONE |
 | EVT-006 | P0 | TODO |
 | BOOK-001 | P0 | TODO |
 | BOOK-002 | P0 | TODO |
