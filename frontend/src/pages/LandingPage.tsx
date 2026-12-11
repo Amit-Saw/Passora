@@ -1,13 +1,48 @@
-import { ArrowRight, CalendarDays, Search, TicketCheck } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Drama,
+  Music,
+  Presentation,
+  Search,
+  Sparkles,
+  TicketCheck,
+  Trophy,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Container } from "../components/ui/Container";
+import { HeroAtmosphereCanvas } from "../features/landing/HeroAtmosphereCanvas";
 
 const categories = [
-  { name: "Concerts", to: "/events?category=Concert" },
-  { name: "Conferences", to: "/events?category=Conference" },
-  { name: "Sports", to: "/events?category=Sports" },
-  { name: "Theatre", to: "/events?category=Theatre" },
+  {
+    name: "Concerts",
+    description: "Feel every beat.",
+    to: "/events?category=CONCERT",
+    icon: Music,
+    gradient: "from-violet-500/25 via-fuchsia-500/10 to-transparent",
+  },
+  {
+    name: "Conferences",
+    description: "Connect with new ideas.",
+    to: "/events?category=CONFERENCE",
+    icon: Presentation,
+    gradient: "from-sky-500/25 via-cyan-500/10 to-transparent",
+  },
+  {
+    name: "Sports",
+    description: "Experience the energy.",
+    to: "/events?category=SPORTS",
+    icon: Trophy,
+    gradient: "from-emerald-500/25 via-lime-500/10 to-transparent",
+  },
+  {
+    name: "Theatre",
+    description: "Stories come alive.",
+    to: "/events?category=THEATRE",
+    icon: Drama,
+    gradient: "from-amber-500/25 via-orange-500/10 to-transparent",
+  },
 ];
 
 const steps = [
@@ -32,93 +67,137 @@ const steps = [
 export function LandingPage() {
   return (
     <>
-      <section className="border-b border-border bg-surface">
-        <Container>
-          <div className="grid gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:py-24">
+      <section className="relative isolate overflow-hidden border-b border-border bg-[#090A10] text-[#F4F4F5]">
+        <HeroAtmosphereCanvas />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.16),transparent_60%)]"
+        />
+        <Container className="relative">
+          <div className="grid gap-14 py-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:py-28">
             <div className="max-w-3xl">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-                Event discovery, simplified
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4B5FD]">
+                Discover what&apos;s next
               </p>
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
                 Your next great experience starts here.
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-                Discover upcoming events and reserve tickets with a clear,
-                reliable booking experience.
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#B3B6C4] sm:text-lg">
+                Explore unforgettable concerts, inspiring conferences,
+                thrilling sports, and captivating performances - all in one
+                place.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/events"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-6 text-sm font-semibold text-[#140A2B] transition-colors hover:bg-[#C4B5FD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090A10]"
                 >
                   Explore Events
                   <ArrowRight aria-hidden="true" size={18} />
                 </Link>
+                <a
+                  href="#how-it-works"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+                >
+                  How It Works
+                </a>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-primary-subtle p-8">
-              <TicketCheck
-                aria-hidden="true"
-                className="text-primary"
-                size={40}
-              />
-              <p className="mt-6 text-xl font-semibold">
-                One place for discovery and reservations.
-              </p>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                Passora keeps event details, ticket availability, and booking
-                status easy to understand.
-              </p>
+            <div
+              aria-hidden="true"
+              className="relative mx-auto hidden w-full max-w-sm lg:block"
+            >
+              <div className="absolute -inset-6 rounded-[2rem] bg-[#A78BFA]/10 blur-2xl" />
+              <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-7 shadow-2xl backdrop-blur">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-white/60">
+                  <span>Passora presents</span>
+                  <TicketCheck size={18} />
+                </div>
+                <p className="mt-12 text-3xl font-semibold leading-tight">
+                  A season of
+                  <br />
+                  unforgettable
+                  <br />
+                  moments.
+                </p>
+                <div className="mt-10 flex flex-wrap gap-2 text-[11px] font-medium uppercase tracking-wider text-white/70">
+                  <span className="rounded-full border border-white/15 px-3 py-1">
+                    Concerts
+                  </span>
+                  <span className="rounded-full border border-white/15 px-3 py-1">
+                    Conferences
+                  </span>
+                  <span className="rounded-full border border-white/15 px-3 py-1">
+                    Sports
+                  </span>
+                  <span className="rounded-full border border-white/15 px-3 py-1">
+                    Theatre
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </Container>
       </section>
 
-      <section className="py-16 lg:py-20">
+      <section className="py-16 lg:py-24">
         <Container>
           <div className="max-w-xl">
             <h2 className="text-2xl font-semibold sm:text-3xl">
-              Explore by category
+              Find your kind of experience
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Start with the kind of experience you are looking for.
+              From live performances to inspiring conversations, discover what
+              moves you.
             </p>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((category) => (
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map(({ name, description, to, icon: Icon, gradient }) => (
               <Link
-                key={category.name}
-                to={category.to}
-                className="group rounded-xl border border-border bg-surface p-6 transition-colors hover:border-primary hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                key={name}
+                to={to}
+                className={`group relative flex min-h-56 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-gradient-to-br ${gradient} p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
               >
-                <span className="text-lg font-semibold">{category.name}</span>
-                <span className="mt-4 flex items-center gap-2 text-sm font-medium text-primary">
-                  Browse
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                    size={16}
-                  />
-                </span>
+                <Icon aria-hidden="true" className="text-primary" size={28} />
+                <div>
+                  <p className="text-lg font-semibold">{name}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {description}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
+                    Browse
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="transition-transform group-hover:translate-x-1"
+                      size={16}
+                    />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="border-y border-border bg-surface py-16 lg:py-20">
+      <section
+        id="how-it-works"
+        className="scroll-mt-24 border-y border-border bg-surface py-16 lg:py-24"
+      >
         <Container>
-          <h2 className="text-2xl font-semibold sm:text-3xl">
-            How Passora works
-          </h2>
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          <div className="flex items-center gap-3">
+            <Sparkles aria-hidden="true" className="text-primary" size={20} />
+            <h2 className="text-2xl font-semibold sm:text-3xl">
+              How Passora works
+            </h2>
+          </div>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {steps.map((step, index) => {
               const Icon = step.icon;
               return (
                 <article
                   key={step.title}
-                  className="rounded-xl border border-border p-6"
+                  className="rounded-2xl border border-border bg-background p-6"
                 >
                   <div className="flex items-center justify-between">
                     <Icon aria-hidden="true" className="text-primary" />
