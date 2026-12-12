@@ -109,7 +109,7 @@ A task must not be marked DONE merely because implementation code exists.
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only
-    Test status: Main CI passed on 1b3b5a6; 316 backend and 83 frontend tests passing
+    Test status: Main CI passed on 1800bc6; 316 backend and 83 frontend tests passing
     Deployment status: Not deployed
     Next action: Owner review of release checklist; approve an independent backup strategy before real data
 
@@ -2188,7 +2188,10 @@ Neon production safety integration (2026-12-12):
   display; Neon private `uploads` bucket policy; recovery and API/database
   documentation.
 - Merge CI passed: backend and frontend jobs, run
-  `48971454135`, head `1b3b5a6`.
+  `48971454135`, head `1b3b5a6`. The first documentation CI run exposed an
+  intermittent system-theme test race; `1800bc6` waits for the applied
+  `data-theme` attribute without weakening the assertion. Main CI passed on
+  `1800bc6`, run `48972126573`.
 - Guards verified on the merge candidate: explicit `APP_ENV=production`
   selects `.env.production`; non-production database URLs must be loopback;
   remote migrations, cleanup and destructive operations require exact
@@ -2237,7 +2240,8 @@ before the documentation-only release-preparation commit):
 - [x] Reconcile the committed README and `prompts/INDEX.md` with approved
   owner-deferred conversation status, merged UI, current test results and
   known accessibility/E2E/coverage limitations in this clean worktree.
-- [ ] Verify CI on the final documentation commit.
+- [x] Verify main CI after the documentation update; passed on `1800bc6`
+  (run `48972126573`) after fixing the system-theme test race.
 - [ ] Owner: reconcile the uncommitted correction in `.env.example` before
   relying on its setup example; review unrelated original-checkout edits
   in `README.md`, `docs/PLAN.md` and `prompts/INDEX.md`, and decide whether
