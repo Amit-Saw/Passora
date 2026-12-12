@@ -1236,15 +1236,20 @@ Performance, scalability, accessibility, and security claims must be supported b
 
 | Item | Current value |
 |---|---|
-| Release version | `v1.0.0` (proposed; human approval pending) |
-| Final commit SHA | Pending (no tag created) |
+| Release version | `v1.0.0` |
+| Final commit SHA | `86c6c429bb4b2d9f295af74ae812644ef2e3f196` |
+| Final CI | Run `48975198834` passed on `86c6c42` |
+| Annotated tag object | `0565d11089bb5533369866ad87876e87eff0f560` |
 | Repository URL | https://github.com/Amit-Saw/Passora |
-| Git bundle | `passora-v1.0.0.bundle` (proposed; not created) |
-| Bundle verification | Pending |
+| Git bundle | `passora-v1.0.0.bundle` (9,051,544 bytes) |
+| Bundle SHA-256 | `459c197da31f284801f53cecf3e3c58c4cf6f86c8e3334e37ab732abd13e2c32` |
+| Bundle verification | Passed: complete history, 33 refs, tag and `main` at `86c6c42`; fresh clone tree matches, 228 tracked files, 6 migrations, clean `git fsck --full` |
 | Source archive | Not requested |
 | Deployment URLs | Not deployed |
 
-Release information will be updated only after the corresponding artifacts and references have been verified.
+The annotated tag and bundle were created and verified locally on 2026-12-12.
+Publishing the tag, pushing post-release documentation, and deployment require
+separate authorization.
 
 ## 20. Author
 

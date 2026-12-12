@@ -102,7 +102,7 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-006 | OpenCode with OpenAI GPT-6 Sol | Fictional demo catalogue metadata, seed, UI and verification | DEMO-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, and final release documentation | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, final release documentation, and v1.0.0 tag/bundle packaging | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
 complete verbatim transcript has been verified for AI-001–AI-009. Those three
@@ -118,6 +118,15 @@ use the prohibited `AI@users.noreply.github.com` address; 48 Copilot
 GitHub-account trailers have not been verified against the current
 provider-controlled identity policy. Do not rewrite published history; owner
 review remains open and the limitation is disclosed in README.md.
+
+Release packaging evidence (2026-12-12): annotated tag `v1.0.0` object
+`0565d11089bb5533369866ad87876e87eff0f560` points to commit `86c6c42`.
+`passora-v1.0.0.bundle` is 9,051,544 bytes with SHA-256
+`459c197da31f284801f53cecf3e3c58c4cf6f86c8e3334e37ab732abd13e2c32`; bundle
+verification, 33 refs, a fresh clone and `git fsck --full` passed. Final CI run
+`48975198834` passed on `86c6c42`. The tag and bundle are local and
+unpublished. This post-release documentation update is committed locally but
+not pushed, so it has no remote CI run yet.
 
 ### AI-006 — Fictional Demo Catalogue
 

@@ -104,14 +104,14 @@ A task must not be marked DONE merely because implementation code exists.
 
     Current phase: Phase 11 — Final Release
     Current task: REL-002 — Repository and Release Packaging
-    Task status: IN_PROGRESS
+    Task status: IN_PROGRESS — tag and bundle verified; publication, deployment and production backups require separate approval
     Last completed task: UX-009 — Final UI Refinements
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
-    Test status: 323 backend and 83 frontend tests; main CI passed on d4a10df (run 48975012541)
-    Deployment status: Not deployed
-    Next action: Owner review of release checklist; decide demo-source files, dependency upgrades, Pexels publication and legacy attribution; approve or reject the v1.0.0 tag and bundle
+    Test status: 323 backend and 83 frontend tests; final main CI passed on 86c6c42 (run 48975198834)
+    Deployment status: Not deployed; v1.0.0 tag and bundle created and verified locally, not published
+    Next action: Owner authorization to publish v1.0.0 and post-release documentation; decide demo-source files, dependency upgrades, Pexels publication and legacy attribution; approve deployment and production backup infrastructure separately
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2152,32 +2152,32 @@ Acceptance:
 - Release references are recorded.
 - Human release approval is obtained.
 
-Proposed release tag:
+Release tag:
 
     v1.0.0
 
 Use the approved bundle filename and packaging commands from ENGINEERING.md.
 
-Status: IN_PROGRESS. UX-009 is approved and merged. The proposed bundle
-filename is `passora-v1.0.0.bundle` (name only, not an existing artifact).
-Release tag, bundle creation and deployment require separate approvals.
-The original checkout contains user-owned uncommitted documentation,
-configuration and demo-source files; do not stage, discard or overwrite them.
-Read-only checks on merged `main` at `178db2f`: clean detached integration
-worktree; remote main accessible at that commit; 214 tracked files including
-46 backend test files, 15 frontend test files, 5 versioned migrations and both
-lockfiles; no tracked generated or credential filenames; no `v1.0.0` tag.
-A narrow tracked-text scan found six database URLs, classified as README
-placeholders or test fixtures; this does not replace a full history/secret
-review. Historical metadata still has 1 ChatGPT and 5 OpenCode trailers with
-the disallowed `AI@users.noreply.github.com` address, plus 48 Copilot GitHub
-account trailers not verified under the current attribution policy. Preserve
-history and request human review. Committed README and `prompts/INDEX.md`
-still contain outdated REL-001-blocked wording; their corrected versions are
-uncommitted in the original checkout and must not be staged here. Reconcile
-those documents with the owner before final release packaging. Bundle,
-fresh-clone verification on the final release reference and final release
-approval remain pending.
+Status: PACKAGED (2026-12-12). UX-009 is approved and merged. The annotated
+tag `v1.0.0` points to `86c6c42`; the verified bundle is
+`passora-v1.0.0.bundle` (9,051,544 bytes). The tag and bundle are local only.
+Publishing, deployment and production backup infrastructure require separate
+approvals. The original checkout contains user-owned uncommitted documentation,
+configuration and demo-source files; none were staged, discarded or included.
+
+Earlier pre-packaging checks on merged `main` at `178db2f` recorded a clean
+detached integration worktree, remote access at that commit, 214 tracked files
+including 46 backend test files, 15 frontend test files, 5 versioned migrations
+and both lockfiles, no tracked generated or credential filenames, and no
+`v1.0.0` tag. A narrow tracked-text scan found six database URLs, classified as
+README placeholders or test fixtures; this does not replace a full
+history/secret review. Historical metadata still has 1 ChatGPT and 5 OpenCode
+trailers with the disallowed `AI@users.noreply.github.com` address, plus 48
+Copilot GitHub account trailers not verified under the current attribution
+policy. History was preserved and disclosed without rewriting. The previously
+outdated committed README and `prompts/INDEX.md` wording was corrected and
+merged before packaging. Final bundle and fresh-clone verification are recorded
+below.
 
 Neon production safety integration (2026-12-12):
 
@@ -2205,9 +2205,9 @@ Neon production safety integration (2026-12-12):
 - Production read-only audit: revision `c1645f90d3e2`, nullable
   `events.image_object_key`, no schema drift, zero users/events/bookings,
   zero stored images, private `uploads` bucket, unsigned access `403`.
-- Remaining blockers: six-hour PITR only; empty unused public
+- Remaining blockers at merge: six-hour PITR only; empty unused public
   `passora-images` bucket; owner reconciliation of original-checkout files;
-  release tag, bundle and deployment not authorized.
+  release tag, bundle and deployment not yet authorized.
 - Backup proposal pending approval: daily encrypted `pg_dump --format=custom`
   into independent private object storage outside the Neon production
   project, 30-day retention, monthly restore rehearsal, and failure alerting;
@@ -2261,25 +2261,28 @@ Original-checkout reconciliation and backup readiness (2026-12-12 follow-up):
   production connection or data was used.
 - Verification: 323 backend tests, 83 frontend tests, 94.07% frontend statement
   coverage and 84.90% branch coverage; Ruff, formatting and mypy pass. Main CI
-  passed on `d4a10df`, run `48975012541`; the final documentation-only commit
-  must pass its own CI run before the release reference is approved.
+  passed on `d4a10df` (run `48975012541`) and on the release commit `86c6c42`
+  (run `48975198834`) before packaging.
 
-Release proposal awaiting approval (2026-12-12):
+Release packaging completed (2026-12-12):
 
-- Annotated tag: `v1.0.0`, message `Passora initial release`, created only
-  against the final approved `main` commit after its CI run passes. Commit
-  `d4a10df` passed CI run `48975012541`; the tag target must be the later
-  documentation-only commit that also passes CI.
-- Git bundle: `passora-v1.0.0.bundle`, created with
-  `git bundle create passora-v1.0.0.bundle --all`, verified with
-  `git bundle verify` and `git bundle list-heads`, then cloned into a temporary
-  directory for a final reference check.
-- No tag, bundle, source archive, deployment, or production backup
-  infrastructure has been created or provisioned.
+- Annotated tag `v1.0.0`, message `Passora initial release`, object
+  `0565d11089bb5533369866ad87876e87eff0f560`, points to commit
+  `86c6c429bb4b2d9f295af74ae812644ef2e3f196`. It was created after CI run
+  `48975198834` passed on that commit.
+- Git bundle `passora-v1.0.0.bundle`, created with
+  `git bundle create passora-v1.0.0.bundle --all`: 9,051,544 bytes, SHA-256
+  `459c197da31f284801f53cecf3e3c58c4cf6f86c8e3334e37ab732abd13e2c32`.
+  `git bundle verify` and `git bundle list-heads` passed with 33 refs. A fresh
+  clone reported `main` and the annotated tag at `86c6c42`, an identical tree,
+  a clean `git fsck --full`, 228 tracked files, 6 migrations, and the ops
+  scripts and tests. No demo-source files or tracked `.env` files were included.
+- The tag and bundle remain local. No tag push, source archive, deployment,
+  production backup provisioning, or production infrastructure change occurred.
 
 REL-002 release checklist (2026-12-12 follow-up; evidence spans `086cae8`
-through the reconciliation and backup follow-up; the tag and bundle candidate
-remain subject to owner approval):
+through packaging; tag and bundle created and verified, publication pending
+owner approval):
 
 - [x] Public `origin/main` accessible; clean integration worktree, tests,
   migrations and lockfiles present; separate UX-009 RED/GREEN commits retained.
@@ -2323,10 +2326,11 @@ remain subject to owner approval):
   archive integrity, migration revision, tables, rows and inventory. Production
   schedule, independent storage and failure alerting are not provisioned and
   require separate approval.
-- [ ] Owner: review the candidate and authorize any release tag, bundle
-  creation/verification using `passora-v1.0.0.bundle`, deployment, or
-  production backup infrastructure separately. Re-validate the final release
-  reference and run final `main` CI after authorized pushes. The conversation
+- [x] Create annotated tag `v1.0.0` at `86c6c42` and verify its target; create
+  `passora-v1.0.0.bundle` with `--all`; verify the bundle and a fresh clone.
+  Final `main` CI passed on `86c6c42` (run `48975198834`).
+- [ ] Owner: authorize publishing the tag and post-release documentation, plus
+  deployment and production backup infrastructure separately. The conversation
   record requirement remains owner-deferred and not a release gate. QA-002
   Playwright E2E and screen-reader testing remain outstanding and are not
   represented as complete.
