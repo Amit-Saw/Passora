@@ -2,7 +2,8 @@
 
 Status: **prepared, not executed.** No screen-reader session has been run. Automated
 axe scans in `frontend/e2e/accessibility.spec.ts` cover only detectable rule
-violations; they do not replace this checklist.
+violations; they do not replace this checklist. A step-by-step NVDA walkthrough
+for a human operator is in `docs/NVDA_SESSION_GUIDE.md`.
 
 Scope: customer discovery, booking and cancellation, authentication and session
 lifecycle, and administrator event management.
