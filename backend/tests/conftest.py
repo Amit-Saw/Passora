@@ -14,6 +14,7 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.safety import require_disposable_test_database
 from app.main import create_app
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.security import hash_password
@@ -27,8 +28,13 @@ ADMIN_PASSWORD = "correct horse battery staple"
 
 @pytest.fixture(scope="session")
 def integration_settings() -> Settings:
-    """Load the local integration configuration from the ignored repository .env."""
-    return Settings(_env_file=("../.env", ".env"))
+    """Load local integration configuration and refuse any non-disposable target."""
+    settings = Settings(_env_file=("../.env", ".env"))
+    if settings.test_database_url is None:
+        raise RuntimeError("TEST_DATABASE_URL must be configured for integration tests")
+    # Pytest is the test context; the guard still verifies the URL is local and named for tests.
+    require_disposable_test_database(settings.test_database_url, "test")
+    return settings
 
 
 @pytest.fixture(scope="session")
@@ -42,7 +48,9 @@ def migrated_test_database(integration_settings: Settings) -> None:
 
 @pytest.fixture
 def test_engine(integration_settings: Settings, migrated_test_database: None) -> Iterator[Engine]:
-    engine = create_engine(integration_settings.test_database_url, pool_pre_ping=True)
+    test_database_url = integration_settings.test_database_url
+    assert test_database_url is not None
+    engine = create_engine(test_database_url, pool_pre_ping=True)
     try:
         yield engine
     finally:

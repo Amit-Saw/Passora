@@ -200,6 +200,64 @@ describe("administrative event management", () => {
     expect(screen.getByText(/20 allocated seats/i)).toBeInTheDocument();
   });
 
+  it("uploads an event image only from the admin editor", async () => {
+    let uploaded:
+      | {
+          authorized: boolean;
+          contentType: string | null;
+          alt: string | null;
+          bytes: number[];
+        }
+      | undefined;
+    server.use(
+      http.get(`http://localhost:8000/api/events/${event.id}`, () =>
+        HttpResponse.json(event),
+      ),
+      http.put(
+        `http://localhost:8000/api/events/${event.id}/image`,
+        async ({ request }) => {
+          uploaded = {
+            authorized:
+              request.headers.get("Authorization") === "Bearer admin-token",
+            contentType: request.headers.get("Content-Type"),
+            alt: request.headers.get("X-Image-Alt"),
+            bytes: [...new Uint8Array(await request.arrayBuffer())],
+          };
+          return HttpResponse.json({ ...event, has_uploaded_image: true });
+        },
+      ),
+    );
+    await authenticateAsAdmin();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("link", { name: /^edit$/i }));
+
+    const file = new File(["image data"], "stage.png", { type: "image/png" });
+    await userEvent
+      .setup()
+      .upload(screen.getByLabelText(/upload event image/i), file);
+    await userEvent
+      .setup()
+      .type(screen.getByLabelText(/image description/i), "Stage lights");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /upload image/i }));
+    expect(
+      screen.queryByText("Choose an image and describe it before uploading."),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(uploaded).toEqual({
+        authorized: true,
+        contentType: "image/png",
+        alt: "Stage lights",
+        bytes: [...new TextEncoder().encode("image data")],
+      }),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /image uploaded/i,
+    );
+  });
+
   it("edits optional event presentation fields without losing inventory", async () => {
     let submittedPayload: Record<string, unknown> | undefined;
     const demo = {

@@ -57,6 +57,7 @@ def test_admin_creates_valid_event(
         "created_at",
         "description",
         "image_url",
+        "has_uploaded_image",
         "banner_url",
         "image_alt",
         "image_source",

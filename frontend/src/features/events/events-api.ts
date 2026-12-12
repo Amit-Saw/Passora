@@ -24,6 +24,7 @@ export const eventSchema = z.object({
   created_at: z.string(),
   description: z.string().nullable().optional(),
   image_url: z.string().nullable().optional(),
+  has_uploaded_image: z.boolean().optional(),
   banner_url: z.string().nullable().optional(),
   image_alt: z.string().nullable().optional(),
   image_source: z.string().nullable().optional(),
@@ -70,6 +71,33 @@ export async function listEvents(filters: EventFilters = {}) {
 
 export async function getEvent(eventId: string) {
   const response = await apiClient.get<unknown>(`/api/events/${eventId}`);
+  return eventSchema.parse(response);
+}
+
+export async function getEventImageUrl(eventId: string): Promise<string> {
+  const response = await apiClient.get<unknown>(
+    `/api/events/${eventId}/image-url`,
+  );
+  return z.object({ url: z.string().url() }).parse(response).url;
+}
+
+export async function uploadEventImage(
+  eventId: string,
+  file: File,
+  alt: string,
+) {
+  const content = await new Promise<ArrayBuffer>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () =>
+      reject(new Error("Unable to read the selected image."));
+    reader.readAsArrayBuffer(file);
+  });
+  const response = await apiClient.putBinary<unknown>(
+    `/api/events/${eventId}/image`,
+    content,
+    { "Content-Type": file.type, "X-Image-Alt": alt },
+  );
   return eventSchema.parse(response);
 }
 

@@ -126,6 +126,7 @@ class EventResponse(BaseModel):
     available_seats: int
     description: str | None = None
     image_url: str | None = None
+    has_uploaded_image: bool = False
     banner_url: str | None = None
     image_alt: str | None = None
     image_source: str | None = None

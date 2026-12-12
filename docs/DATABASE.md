@@ -120,6 +120,15 @@ Table: events
 | ticket_price | NUMERIC(12,2) | No | Non-negative |
 | total_capacity | INTEGER | No | Non-negative |
 | available_seats | INTEGER | No | Between zero and capacity |
+| description | TEXT | Yes | NULL; optional presentation text |
+| image_url | VARCHAR(500) | Yes | NULL; trusted external image URL |
+| image_object_key | VARCHAR(512) | Yes | NULL; private bucket key for an uploaded image |
+| banner_url | VARCHAR(500) | Yes | NULL; trusted external banner URL |
+| image_alt | VARCHAR(300) | Yes | NULL; descriptive alternative text |
+| image_source | VARCHAR(100) | Yes | NULL; image provenance label |
+| image_source_url | VARCHAR(500) | Yes | NULL; trusted source-page URL |
+| image_credit | VARCHAR(200) | Yes | NULL; image attribution |
+| is_demo | BOOLEAN | No | `false` |
 | created_at | TIMESTAMPTZ | No | Current UTC timestamp |
 | deleted_at | TIMESTAMPTZ | Yes | NULL |
 
@@ -156,6 +165,11 @@ Add the maximum capacity constraint only after confirming the proposed limit.
 Event code uniqueness applies across all persisted events, including archived events, subject to confirmation of the permanent reservation policy.
 
 Do not persist derived lifecycle states such as AVAILABLE, SOLD_OUT, or STARTED.
+
+`image_object_key` identifies an object in the private `uploads` bucket. It is
+internal persistence state and must never appear in public event responses.
+Clients receive short-lived signed URLs instead. Replacing an uploaded image
+updates the key and removes the previous object after the database commit.
 
 Do not add a constraint requiring starts_at to remain in the future. Events naturally become historical as time progresses. Future-time validation belongs in application services.
 
