@@ -822,69 +822,50 @@ The complete testing strategy is available in [Testing Documentation](docs/TESTI
 
 ## 12. Application Screenshots
 
-Captured from the running application on 2026-12-12 at 1440×900 (desktop) and
-375×812 (mobile emulation) from the local development database. These are
-actual application screenshots, not mockups. The dark theme is the cinematic
-default; one light-theme capture demonstrates the supported dual theme.
+Captured in a real browser from the current running application on 2026-12-12
+at 1440×900 (desktop) and 375×812 (mobile emulation). The customer and admin
+screens use the local development database; these are not mockups. Both themes
+retain the deliberately dark cinematic hero, while the surrounding shell
+follows the selected theme.
 
 ### Customer Experience
 
-![Landing page](docs/screenshots/customer-landing.png)
+![Cinematic landing page with dark theme](docs/screenshots/landing-cinematic-dark-1440.png)
 
-_Landing page._
+_Landing page, dark theme._
 
-![Login](docs/screenshots/customer-login.png)
+![Cinematic landing page with light theme](docs/screenshots/landing-cinematic-light-1440.png)
 
-_Login._
+_Landing page, light theme._
 
-![Registration](docs/screenshots/customer-registration.png)
+![First-visit demo notice on the dark landing page](docs/screenshots/demo-notice-first-visit-dark-1440.png)
 
-_Registration._
+_Dismissible demo information, available again from the header._
 
-![Event discovery](docs/screenshots/customer-event-discovery.png)
+![Event discovery with fictional demo listings](docs/screenshots/event-discovery-dark-1440.png)
 
-_Event discovery with the demo catalogue._
+_Event discovery with the local demo catalogue and individual demo badges._
 
-![Event discovery in light theme](docs/screenshots/customer-event-discovery-light.png)
+![Event details and booking controls](docs/screenshots/event-details-booking-dark-1440.png)
 
-_Event discovery in light theme._
+_Event details, photo attribution and reservation controls._
 
-![Event details](docs/screenshots/customer-event-details.png)
+![Personal booking history](docs/screenshots/booking-history-dark-1440.png)
 
-_Event details and reservation controls._
-
-![Booking confirmation](docs/screenshots/customer-booking-confirmation.png)
-
-_Booking confirmation with the persisted server response._
-
-![My bookings](docs/screenshots/customer-my-bookings.png)
-
-_Personal booking history._
+_Personal booking history from the local database._
 
 ### Administrative Experience
 
-![Event management](docs/screenshots/admin-event-management.png)
+![Administrator event-management workspace](docs/screenshots/admin-workspace-dark-1440.png)
 
-_Event management._
-
-![Event creation](docs/screenshots/admin-event-creation.png)
-
-_Event creation._
-
-![Event editing](docs/screenshots/admin-event-editing.png)
-
-_Event editing._
-
-![Inventory dialog](docs/screenshots/admin-inventory-dialog.png)
-
-_Add-seats inventory dialog._
+_Administrator workspace with the local demo catalogue._
 
 ### Responsive Experience
 
-![Event discovery at 375px](docs/screenshots/responsive-event-discovery-375.png)
+![Mobile navigation drawer at 375px](docs/screenshots/mobile-navigation-dark-375.png)
 
-_Event discovery at 375×812. Tablet and desktop layouts were checked through
-emulated 768/1024/1440px viewports during the P0 audit._
+_Mobile navigation at 375×812. Landing, discovery, details, bookings and
+administrator layouts were also inspected from 320px through 1920px._
 
 ## 13. Deployment
 
