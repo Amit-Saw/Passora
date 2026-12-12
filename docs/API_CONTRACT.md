@@ -64,6 +64,8 @@ The exact response field names, supporting routes, and status-code mappings belo
 | GET | /api/auth/me | Authenticated | 200 |
 | GET | /api/events/{id} | Authenticated | 200 |
 | GET | /api/admin/events | ADMIN | 200 |
+| PUT | /api/events/{id}/image | ADMIN | 200 |
+| GET | /api/events/{id}/image-url | Authenticated | 200 |
 
 ### Enhancement Endpoints [P1]
 
@@ -130,6 +132,10 @@ to preserve existing presentation metadata. Explicit null clears an optional
 string. Image and banner URLs must use HTTPS `images.pexels.com/photos/`;
 source-page URLs must use HTTPS `www.pexels.com/photo/`. The backend validates
 lengths and trusted hosts; frontend content is rendered as text, not HTML.
+
+Private uploads add `has_uploaded_image`, a read-only boolean derived from the
+internal `image_object_key`. The key itself must never appear in an event
+response. Uploaded images are delivered only through short-lived signed URLs.
 
 Do not expose internal persistence fields unnecessarily.
 
@@ -504,6 +510,64 @@ Expected errors:
 | 422 | VALIDATION_ERROR |
 
 EVENT_ALREADY_STARTED applies if the proposed restriction on historical inventory changes is approved.
+
+### 6.8 Upload Event Image
+
+    PUT /api/events/{id}/image
+
+Access: ADMIN.
+
+Headers:
+
+| Header | Requirement |
+|---|---|
+| Content-Type | `image/jpeg`, `image/png`, or `image/webp` |
+| X-Image-Alt | Required descriptive text, 1-300 characters after trimming |
+
+Request body is the raw image, limited to 5 MB. The backend verifies the file
+signature as well as the declared content type. JSON and multipart payloads are
+not accepted.
+
+Response: 200 OK, EventResponse with `has_uploaded_image: true`, updated
+`image_alt`, cleared external image URLs, and `image_source: "Admin upload"`.
+
+The object is stored under the private `events/{id}/` prefix. A replacement
+keeps the existing image until the database commit succeeds, then removes the
+previous object. Storage failures return 503 without exposing provider details.
+
+Expected errors:
+
+| Status | Error code |
+|---|---|
+| 401 | AUTHENTICATION_REQUIRED |
+| 403 | FORBIDDEN |
+| 404 | EVENT_NOT_FOUND |
+| 422 | VALIDATION_ERROR |
+| 503 | SERVICE_UNAVAILABLE |
+
+### 6.9 Event Image URL
+
+    GET /api/events/{id}/image-url
+
+Access: Authenticated.
+
+Response: 200 OK.
+
+    {
+      "url": "https://<private-storage-host>/uploads/events/<event-id>/<key>?<signature>"
+    }
+
+The URL is HTTPS-only, expires after 15 minutes, and must not be persisted or
+shared outside the authenticated session. This endpoint returns 404 when the
+event does not exist or has no uploaded image.
+
+Expected errors:
+
+| Status | Error code |
+|---|---|
+| 401 | AUTHENTICATION_REQUIRED |
+| 404 | EVENT_NOT_FOUND |
+| 503 | SERVICE_UNAVAILABLE |
 
 ## 7. Booking Endpoints
 
