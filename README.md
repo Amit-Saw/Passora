@@ -903,7 +903,7 @@ The intended deployment architecture is:
 |---|---|---|
 | Frontend | Vercel | Not deployed |
 | Backend | Render | Not deployed |
-| Database | Neon PostgreSQL | Not provisioned |
+| Database | Neon PostgreSQL | Production project exists (empty); independent backups not provisioned |
 | CI/CD | GitHub Actions | CI configured and passing on main; no deployment |
 
 ### Application Links
@@ -1232,6 +1232,7 @@ Performance, scalability, accessibility, and security claims must be supported b
 | [Testing](docs/TESTING.md) | Test strategy and verification scenarios |
 | [Implementation Plan](docs/PLAN.md) | Task roadmap and development progress |
 | [Engineering](docs/ENGINEERING.md) | Engineering standards and operations |
+| [Production Readiness](docs/PRODUCTION_READINESS_CHECKLIST.md) | Deployment authorization checklist and blockers |
 | [AI Conversation Index](prompts/INDEX.md) | AI conversation records |
 
 ## 19. Release Information
