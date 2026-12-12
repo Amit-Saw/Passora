@@ -210,7 +210,7 @@ Configure corresponding package.json scripts during frontend initialization.
 | Component | Target version |
 |---|---|
 | Python | 3.12 |
-| Node.js | 20.17.0 (approved baseline) |
+| Node.js | 24 LTS (demo build baseline; previously 20.17.0) |
 | PostgreSQL | 17 |
 | Python package manager | uv |
 | JavaScript package manager | npm |

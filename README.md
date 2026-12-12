@@ -164,9 +164,9 @@ These observations include the SET-001 follow-up environment verification.
 | Docker engine | 27.4.0; running Linux engine through desktop-linux, verified by version and info |
 | Git | 2.47.0.windows.1 |
 
-Package metadata supports the approved runtime direction. Node.js 20.17.0 is the
-project baseline; compatible frontend versions are pinned in ARCHITECTURE.md and
-resolved successfully with engine-strict npm metadata. The P0 application and
+These are historical 2026-12-11 observations. The current frontend build
+baseline is Node.js 24 LTS/npm 11 for the ₹0 demo; Node.js 24.24.0/npm
+11.21.3 were verified locally with the unchanged locked dependencies. The P0 application and
 database integration are implemented and verified. See SET-001 in docs/PLAN.md
 for baseline findings and later entries for implementation evidence.
 
@@ -342,8 +342,7 @@ Install the following tools:
 - Git.
 - Python 3.12.
 - uv.
-- Node.js 20.17.0.
-- npm.
+- Node.js 24 LTS with npm 11.
 - Docker with Docker Compose.
 
 Verify installation:

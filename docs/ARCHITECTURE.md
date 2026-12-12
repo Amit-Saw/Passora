@@ -41,7 +41,7 @@ operations and a lightweight create_app() application factory.
 
 | Technology | Responsibility |
 |---|---|
-| Node.js 20.17.0 | Frontend development runtime (approved baseline) |
+| Node.js 24 LTS / npm 11 | Frontend development and Vercel build baseline (demo preparation) |
 | React | Component-based user interface |
 | TypeScript | Static typing |
 | Vite 6.4.6 | Development server and build tooling |
@@ -83,12 +83,13 @@ operations and a lightweight create_app() application factory.
 | Render | Intended backend hosting |
 | Neon | Intended production PostgreSQL hosting |
 
-Frontend dependency baseline approved for Node.js 20.17.0 and verified by
-engine-strict npm resolution: Vite 6.4.6, Vitest 3.2.7, @vitejs/plugin-react
+Frontend dependency graph is retained from the original Node.js 20.17.0
+baseline and verified locally with Node.js 24.24.0/npm 11.21.3 using
+`npm ci --engine-strict`: Vite 6.4.6, Vitest 3.2.7, @vitejs/plugin-react
 4.7.0, React and React DOM 19.3.1, TypeScript 5.9.3, Tailwind CSS and
 @tailwindcss/vite 4.3.5, TanStack Query 5.108.7, React Hook Form 7.93.0, Zod
 4.6.7, MSW 2.15.0, ESLint 9.39.5, and Prettier 3.10.2. Preserve resolved
-versions in uv.lock and frontend/package-lock.json when those projects are initialized.
+versions in `uv.lock` and `frontend/package-lock.json`.
 
 Hosting providers remain subject to availability, compatibility, and cost verification.
 
