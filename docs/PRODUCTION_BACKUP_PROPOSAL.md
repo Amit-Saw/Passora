@@ -5,6 +5,11 @@ change, storage bucket, backup credentials, scheduler, alert monitor or
 rehearsal branch exists. Production must remain empty or disposable until this
 work is approved and completed.
 
+The owner has deferred this paid proposal under the ₹0 portfolio/demo scope.
+It remains an optional future production design, not a deployment prerequisite
+or an authorization to provision B2 or upgrade Neon. The free demo's manual
+backup limitations are recorded in `docs/PLAN.md` OPS-002.
+
 Pricing was read on 2026-12-12 from the vendors' public pages and third-party
 summaries. Prices change; obtain current quotes before purchase. All amounts are
 USD excluding tax.

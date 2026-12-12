@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 11 — Final Release
-    Current task: QA-002 — Automated End-to-End Verification (manual accessibility review pending)
+    Current task: OPS-002 — Free-Tier Portfolio/Demo Deployment (preparation only)
     Task status: IN_PROGRESS
     Last completed task: REL-002 — Repository and Release Packaging
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; `/health` endpoint added; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
-    Test status: 326 backend, 83 frontend and 24 Playwright E2E checks across three browsers pass locally; main CI run 48983822603 passed on 3ed41af
+    Test status: Main CI run 48994678147 passed on 48d8010 (Node 20); Node 24 local verification: 83 frontend unit and 24 three-browser Playwright E2E checks passed; backend unchanged
     Deployment status: Not deployed; v1.0.0 tag published, bundle verified locally; Render and Vercel configuration prepared but not applied
-    Next action: Human NVDA session; approve backup budget and Neon plan; provision production secrets and hosting; obtain final deployment authorization
+    Next action: Owner reviews Node 24 preparation; confirm free-tier eligibility and publication rights before separately authorizing any demo service or deployment
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2060,38 +2060,94 @@ frontend Dockerfile exists and `compose.yaml` defines only the PostgreSQL
 services, so a full-stack local environment is not reproducible. Remaining
 work: Dockerfiles, full-stack Compose services and a verified local run.
 
-### OPS-002 — Live Deployment
+### OPS-002 — Free-Tier Portfolio/Demo Deployment
 
 Priority: P1
 
-Dependencies: OPS-001 and applicable verification gates.
+Dependencies: OPS-001 and applicable verification gates. The owner approved a
+**demo-only exception** to OPS-001's full-stack Docker prerequisite on
+2026-12-12. OPS-001 remains TODO; this exception does not complete it or waive
+applicable verification and security gates.
 
 Implementation:
 
-- Verify intended hosting providers and costs.
-- Provision approved production database.
-- Configure production environment variables.
-- Execute controlled migrations.
-- Deploy backend and frontend.
-- Configure HTTPS and explicit CORS.
-- Verify deployed application workflows.
+- Confirm ₹0 eligibility and quotas for Neon Free, Render Free web service
+  (where available), and non-commercial personal Vercel Hobby. No billing
+  activation, paid plan, custom domain purchase, or Render Free Postgres
+  (which expires after 30 days).
+- With separate authorization, use an isolated Neon Free PostgreSQL 18 demo
+  project and a private `uploads` object-storage bucket (where the service is
+  available), not the existing production project. Keep image upload functional.
+  Use fictional demo events and disposable accounts only. No real payments or
+  sensitive customer data.
+- Keep `render.yaml` (`plan: free`, Python 3.12.6, manual deploy, `/health`) and
+  `frontend/vercel.json` (Vite SPA rewrite). The Free service has no shell or
+  one-off jobs, so any approved
+  Alembic migration must run separately from a controlled local environment.
+- Migrate the frontend build engine and both frontend/E2E CI jobs from
+  Node.js 20.17.0 to Node 24 LTS with npm 11; keep the pinned dependency graph.
+  Verify `npm ci --engine-strict`, lint, formatting, typecheck, unit tests,
+  production build and all three Playwright browsers before deployment.
+- Supply only demo-scoped secrets via Render (`DATABASE_URL` pooled,
+  `DATABASE_URL_UNPOOLED` direct, `JWT_SECRET`, explicit
+  `CORS_ALLOWED_ORIGINS`, and Neon private `uploads` S3 credentials:
+  `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`,
+  `AWS_REGION`); use `postgresql+psycopg://` and TLS for both database
+  connections. Independently review and authorize schema migrations against
+  this demo project using the existing guarded Alembic procedure.
+  `VITE_API_BASE_URL` is a public Vercel build setting, never a secret.
+- With explicit deployment approval, verify HTTPS `/health`, SPA deep links,
+  CORS, register/login, event discovery, booking/cancellation, inventory,
+  admin operations and signed private-image upload/display using disposable
+  data. Record URLs and a rollback decision.
 
 Acceptance:
 
-- Verified frontend and backend URLs are available.
-- Production configuration contains no exposed secrets.
-- Authentication and core workflows operate.
-- Deployment and rollback procedures are documented.
+- Verified free-tier frontend and backend URLs are available.
+- Demo configuration contains no exposed secrets; no sensitive or real customer
+  data is accepted.
+- Authentication, private images and core booking workflows operate.
+- Deployment and rollback procedures are documented; limitations are disclosed.
 
 Do not deploy failing or unreviewed code.
 
-Do not provision paid resources without approval.
+Do not provision paid resources or activate billing under the ₹0 budget.
 
 If hosting availability or cost prevents deployment, document the limitation and preserve complete local reproducibility.
 
-Status (2026-12-12): **TODO.** `render.yaml` and `frontend/vercel.json` are
-prepared, but no Render or Vercel resources exist and no deployment occurred.
-Production backups, secrets and final authorization remain outstanding.
+Status (2026-12-12): **IN_PROGRESS — preparation only.** No Render or
+Vercel resources exist and no deployment occurred. The owner approved the
+demo-only OPS-001 exception and Node 24 baseline migration. Hobby eligibility,
+publication rights, isolated demo resource authorization and final deployment
+approval remain outstanding. Local Node 24.24.0/npm 11.21.3 verification:
+`npm ci --engine-strict`, ESLint, typecheck, 83 unit tests (94.05%
+statement coverage), Vite production build and 24 Playwright E2E checks
+(Chromium/Firefox/WebKit) passed. Formatting passed on a clean LF copy of
+the 94 tracked frontend files; the raw Windows check includes CRLF and
+generated Playwright reports. Node 24 GitHub CI has **not** run; no merge or
+deploy is claimed. Render Free spins down after 15 minutes (cold starts around one minute), has ephemeral
+storage and no one-off jobs; Neon Free has a six-hour PITR window, 1 GB
+database storage, 5 GB object storage, 100 CU-hours and 5 GB public transfer
+per project/month.
+Quotas can suspend availability. Vercel Hobby is personal/non-commercial only;
+the owner must confirm eligibility. This is not a commercial production SLA.
+
+₹0 demo backup alternative: keep seed data reproducible locally; for demo
+data worth retaining, an owner can manually export the approved demo database
+from a local encrypted machine using PostgreSQL 18 `pg_dump` and encrypt the
+dump before copying it to owner-controlled offline media. This is a **manual
+alternative, not an implemented or verified remote-backup workflow**.
+`scripts/postgres_backup.py` supports local-only backups of loopback
+databases, but deliberately refuses a remote Neon target without off-site
+storage; do not bypass this guard. Neon Free's six-hour history offers
+short-term rollback only. A single manual snapshot is listed on Free, but
+Neon's published snapshot-storage pricing is not unambiguously ₹0: do not
+create one under this budget without explicit zero-cost confirmation.
+Manual export/copy/restore checks require operator action; there is no
+automatic off-site verification, heartbeat, proven RPO/RTO or independent
+availability. Loss of the device, key, project or data outside the history
+window can be unrecoverable. Never use this as readiness for real customer
+data.
 
 Backup-safety implementation (2026-12-12): **DONE (code only).** Off-site
 encrypted upload/readback verification, failure signaling, post-verification
@@ -2101,12 +2157,14 @@ decrypted archive and uses a separate `postgres` maintenance connection for
 cleanup. Feature-branch GitHub CI run `48994176873` passed: 340 backend tests
 with OpenSSL exercised, frontend, and Chromium/Firefox/WebKit E2E.
 
-**Operational gates remain pending:** verify real B2 upload/download,
-versioning, object lock, lifecycle and alerts with approved infrastructure;
-perform and record the PostgreSQL 18 restore rehearsal on a disposable
-non-production Neon project. No production backup provisioned or verified;
-OPS-001 and OPS-002 remain TODO. Do not enable real data or deploy without
-their other approvals and acceptance gates.
+**Deferred for this ₹0 demo, not DONE:** real B2 upload/download, versioning,
+object lock, lifecycle and alerts; Neon Launch/PITR upgrade; and the PostgreSQL
+18 Neon recovery rehearsal. The existing backup tooling and
+`docs/PRODUCTION_BACKUP_PROPOSAL.md` /
+`docs/NEON_RESTORE_REHEARSAL.md` remain optional future references. No
+production backup was provisioned or verified; OPS-001 remains TODO and
+OPS-002 is IN_PROGRESS. Do not enable real customer data, accept payments or deploy without
+the remaining approvals.
 
 ## 16. Phase 11 — Final Release
 
@@ -2374,10 +2432,11 @@ through packaging; tag published and bundle verified):
   Final `main` CI passed on `86c6c42` (run `48975198834`).
 - [x] Publish the tag and release documentation; remote tag object and target
   verified. Main CI run `48983822603` passed on `3ed41af`.
-- [ ] Owner: authorize deployment and production backup infrastructure
-  separately. The conversation record requirement remains owner-deferred and
-  not a release gate. QA-002 manual accessibility review remains outstanding
-  and is not represented as complete.
+- [ ] Owner: authorize the ₹0 demo deployment separately. Paid production
+  backup infrastructure and Neon recovery rehearsal are deferred, not demo
+  deployment gates. The conversation record requirement remains owner-deferred
+  and not a release gate. QA-002 manual accessibility review remains
+  outstanding and is not represented as complete.
 
 ## 17. Optional Backlog [P2]
 
@@ -2729,7 +2788,7 @@ Include only relevant document references in each actual task prompt.
 | EXT-004 | P1 | TODO |
 | QA-002 | P1 | IN PROGRESS |
 | OPS-001 | P1 | TODO |
-| OPS-002 | P1 | TODO |
+| OPS-002 | P1 | IN PROGRESS |
 | REL-001 | P0 | REVIEW |
 | REL-002 | P0 | DONE |
 
@@ -2747,8 +2806,15 @@ P2 backlog items are excluded from the primary completion percentage.
 Counts reconciled on 2026-12-12 against the status tables: REL-002 is DONE
 (published `v1.0.0`); REL-001 remains REVIEW with owner-deferred conversation
 preservation and no preserved records claimed; QA-002 is IN_PROGRESS pending
-manual accessibility review; OPS-001 and OPS-002 are not complete; and
+manual accessibility review; OPS-001 is TODO and OPS-002 is IN PROGRESS (demo
+preparation, not deployment); neither is complete; and
 EXT-001–EXT-004 remain TODO with no implementation evidence.
+
+The ₹0 demo re-scope and approved OPS-001 exception leave OPS-001 TODO and
+advance OPS-002 to IN PROGRESS without increasing the completion count.
+Backup-safety code is complete, while the deployment remains incomplete. Paid
+backup/PITR and Neon PostgreSQL 18 rehearsal are explicitly DEFERRED
+operational enhancements, not completed OPS-002 acceptance criteria.
 
 Update task counts when approved tasks are added, removed, or divided.
 

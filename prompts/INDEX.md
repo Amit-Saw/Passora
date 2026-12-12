@@ -105,6 +105,7 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, final release documentation, and v1.0.0 tag/bundle packaging | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-010 | OpenCode with SubQ Savant 1.4 Free | Release publication verification, Playwright E2E and automated accessibility suite, and production backup/rehearsal planning | REL-002; QA-002; OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-011 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Backup-safety RED/GREEN tests, off-site verification and retention, non-production restore procedure correction | OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-012 | OpenCode with SubQ Savant 1.4 Free | ₹0 demo re-scope, Node 24 frontend/CI baseline, free-host configuration and local verification | OPS-002 preparation | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
 complete verbatim transcript has been verified for AI-001–AI-009. Those three

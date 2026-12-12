@@ -5,6 +5,9 @@ modified. This rehearsal uses only disposable non-production resources and a
 local development dump. It must never touch the production project, branch or
 database.
 
+Deferred for the ₹0 portfolio/demo scope; retained as an optional future
+recovery gate, not a completed rehearsal or authorization to create resources.
+
 Purpose: prove that the PostgreSQL 18 client tools, the encrypted archive
 format, and the restore/verification steps work against a Neon-hosted
 PostgreSQL 18 target before relying on them for production recovery.
