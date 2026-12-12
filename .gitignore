@@ -25,6 +25,10 @@ playwright-report/
 test-results/
 *.log
 *.dump
+*.dump.enc
+*.dump.sha256
+*.dump.meta.json
+backups/
 *.bundle
 .idea/
 .DS_Store
