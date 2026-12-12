@@ -91,7 +91,7 @@ export function MyBookingsPage() {
               className={`min-h-11 rounded-xl px-4 text-sm font-semibold transition-colors ${
                 activeTab === tab.value
                   ? "bg-surface text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-secondary-foreground hover:text-foreground"
               }`}
               onClick={() => setActiveTab(tab.value)}
             >
@@ -166,7 +166,7 @@ export function MyBookingsPage() {
         >
           <div className="rounded-lg bg-muted p-4">
             <p className="font-semibold">{selectedBooking.event.name}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-secondary-foreground">
               {selectedBooking.ticket_count}{" "}
               {selectedBooking.ticket_count === 1 ? "ticket" : "tickets"}
             </p>
