@@ -1,6 +1,7 @@
 """Public operational health endpoint."""
 
 import logging
+import re
 
 from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import text
@@ -17,7 +18,10 @@ def database_is_ready(engine: Engine) -> bool:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
     except Exception as error:  # Fail closed for any dependency error.
-        logger.warning("Database readiness check failed: %s", type(error).__name__)
+        detail = re.sub(r"postgres(ql)?(\+psycopg)?://\S+", "<database-url-redacted>", str(error))
+        logger.warning(
+            "Database readiness check failed: %s: %s", type(error).__name__, detail[:400]
+        )
         return False
     return True
 
