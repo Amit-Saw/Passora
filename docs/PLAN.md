@@ -1965,7 +1965,7 @@ inventory behaviour are unchanged.
 | UX-005 | Event details and booking presentation | DONE |
 | UX-006 | Authentication and My Bookings | DONE |
 | UX-007 | Administrator workspace | DONE |
-| UX-008 | Complete visual regression audit | REVIEW |
+| UX-008 | Complete visual regression audit | DONE |
 
 Verification (2026-12-12): 76 frontend tests pass (13 new behavioral tests for
 theme preference/persistence/system updates, the mobile drawer focus contract,
@@ -1987,8 +1987,10 @@ theme, with one light-theme discovery capture.
 
 Retained limitations: no screen-reader session has been run; the Playwright E2E
 suite (QA-002) is still P1; visual review was performed through emulated
-viewports. UX-008 and the branch remain unmerged pending human approval; no
-deployment occurred.
+viewports. Human visual review and UX-008 were approved on 2026-12-12; the
+feature branch was merged into `main` by merge commit
+`8fa6ff1080db4451651ab54ce915e07d74328820`, preserving all 15 commits
+and TDD history. No deployment occurred.
 
 ## 15. Phase 10 — Infrastructure and Deployment
 
@@ -2468,7 +2470,7 @@ Include only relevant document references in each actual task prompt.
 | UX-005 | P1 | DONE |
 | UX-006 | P1 | DONE |
 | UX-007 | P1 | DONE |
-| UX-008 | P1 | REVIEW |
+| UX-008 | P1 | DONE |
 
 ### Verification, Enhancements, and Release
 
@@ -2490,8 +2492,8 @@ Include only relevant document references in each actual task prompt.
 | Category | Total | Completed |
 |---|---:|---:|
 | P0 tasks | 32 | 23 |
-| P1 tasks | 16 | 9 |
-| Planned implementation tasks | 48 | 32 |
+| P1 tasks | 16 | 10 |
+| Planned implementation tasks | 48 | 33 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
