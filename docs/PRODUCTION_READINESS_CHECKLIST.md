@@ -4,6 +4,13 @@ Status: **not authorized for deployment.** This document separates verified
 technical work from actions only a human can complete. Nothing here provisions
 infrastructure or authorizes a deploy. Evidence date: 2026-12-12.
 
+Scope note: This is the **commercial-production** checklist, not a claim that
+the ₹0 portfolio demo meets production recovery objectives. The owner has
+deferred paid backup infrastructure, a longer PITR window and the PostgreSQL
+18 Neon recovery rehearsal for the demo; see `docs/PLAN.md` OPS-002 for its
+separate scope and pending authorization. Unchecked production gates remain
+unchecked.
+
 ## 1. Completed technical work (verified)
 
 - [x] Backend and frontend implemented as a modular monolith with role-based
@@ -126,7 +133,7 @@ Current state: service not created.
 
 ### Vercel (frontend)
 
-- [ ] Vercel project created with Node 20.17.0, `npm ci`, `npm run build`,
+- [ ] Vercel project created with Node 24 LTS/npm 11, `npm ci --engine-strict`, `npm run build`,
       output `dist`.
 - [ ] SPA rewrite (`/*` to `/index.html`) configured for deep links.
 - [ ] `VITE_API_BASE_URL` points to the Render HTTPS API; no secrets in the
