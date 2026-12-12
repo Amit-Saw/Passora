@@ -4,6 +4,7 @@ import { E2E_DATABASE_URL } from "./e2e/support/e2e-database";
 
 const BACKEND_URL = "http://localhost:8100";
 const FRONTEND_URL = "http://localhost:5180";
+const UV_COMMAND = process.env.E2E_UV_COMMAND ?? "python -m uv";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -20,11 +21,14 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "off",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: [
     {
-      command:
-        "python -m uv run uvicorn app.main:app --host 127.0.0.1 --port 8100",
+      command: `${UV_COMMAND} run uvicorn app.main:app --host 127.0.0.1 --port 8100`,
       cwd: "../backend",
       url: `${BACKEND_URL}/docs`,
       reuseExistingServer: false,
@@ -33,7 +37,6 @@ export default defineConfig({
         ...process.env,
         APP_ENV: "development",
         DATABASE_URL: E2E_DATABASE_URL,
-        TEST_DATABASE_URL: E2E_DATABASE_URL,
         CORS_ALLOWED_ORIGINS: JSON.stringify([FRONTEND_URL]),
       },
     },

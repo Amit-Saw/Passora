@@ -8,8 +8,6 @@ production.
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -21,7 +19,6 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 from app.core.config import Settings  # noqa: E402
 from app.modules.auth.service import AdminProvisioningService  # noqa: E402
-from app.modules.events.models import Event  # noqa: E402
 
 E2E_DATABASE_NAME = "passora_e2e"
 E2E_ADMIN_EMAIL = "admin@e2e.passora.test"
@@ -69,7 +66,7 @@ def migrate(database_url: URL) -> None:
     )
 
 
-def seed_fixtures(database_url: URL) -> None:
+def seed_admin(database_url: URL) -> None:
     engine = create_engine(database_url)
     try:
         session_factory = sessionmaker(bind=engine)
@@ -79,45 +76,6 @@ def seed_fixtures(database_url: URL) -> None:
                 email=E2E_ADMIN_EMAIL,
                 password=E2E_ADMIN_PASSWORD,
             )
-            starts_at = datetime.now(UTC) + timedelta(days=30)
-            fixtures = (
-                {
-                    "event_code": "E2E-CUSTOMER",
-                    "name": "E2E Customer Journey Event",
-                    "venue": "E2E Test Hall",
-                    "category": "CONCERT",
-                    "starts_at": starts_at,
-                    "ticket_price": Decimal("250.00"),
-                    "total_capacity": 5,
-                    "available_seats": 5,
-                    "description": "Deterministic fixture for the customer booking journey.",
-                },
-                {
-                    "event_code": "E2E-CONFLICT",
-                    "name": "E2E Inventory Conflict Event",
-                    "venue": "E2E Conflict Arena",
-                    "category": "THEATRE",
-                    "starts_at": starts_at,
-                    "ticket_price": Decimal("100.00"),
-                    "total_capacity": 1,
-                    "available_seats": 1,
-                    "description": "Single-seat fixture for the inventory conflict journey.",
-                },
-                {
-                    "event_code": "E2E-A11Y",
-                    "name": "E2E Accessibility Journey Event",
-                    "venue": "E2E Accessible Hall",
-                    "category": "CONFERENCE",
-                    "starts_at": starts_at,
-                    "ticket_price": Decimal("150.00"),
-                    "total_capacity": 5,
-                    "available_seats": 5,
-                    "description": "Fixture for the automated accessibility checks.",
-                },
-            )
-            for fixture in fixtures:
-                session.add(Event(**fixture, is_demo=False))
-            session.commit()
     finally:
         engine.dispose()
 
@@ -127,11 +85,8 @@ def main() -> int:
     database_url = resolve_e2e_database_url(settings)
     recreate_database(database_url)
     migrate(database_url)
-    seed_fixtures(database_url)
-    print(
-        f"Prepared {E2E_DATABASE_NAME}: migrations at head, "
-        "administrator and fixture events seeded."
-    )
+    seed_admin(database_url)
+    print(f"Prepared {E2E_DATABASE_NAME}: migrations at head and administrator provisioned.")
     return 0
 
 

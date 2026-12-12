@@ -84,3 +84,35 @@ export async function findEventByCode(
   }
   return event;
 }
+
+export type CreateEventInput = {
+  event_code: string;
+  name: string;
+  available_seats: number;
+  ticket_price?: string;
+  category?: "CONCERT" | "CONFERENCE" | "SPORTS" | "THEATRE";
+};
+
+export async function createEvent(
+  request: APIRequestContext,
+  adminToken: string,
+  input: CreateEventInput,
+): Promise<EventResult> {
+  const response = await request.post(`${API_BASE_URL}/api/events`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+    data: {
+      venue: "E2E Test Venue",
+      category: "CONCERT",
+      starts_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      ticket_price: "250.00",
+      description: "Deterministic Playwright fixture event.",
+      ...input,
+    },
+  });
+  if (!response.ok()) {
+    throw new Error(
+      `Event creation failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  return (await response.json()) as EventResult;
+}
