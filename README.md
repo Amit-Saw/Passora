@@ -785,18 +785,18 @@ npm run build
 |---|---|---|
 | Backend statement coverage | At least 85% | 95% (branch-enabled run) |
 | Critical business services | Aim for 95% or higher | Bookings 98%, auth service 96%, events service 93% |
-| Frontend coverage | Aim for 75% or higher | 90.6% statements, 84.4% branches |
+| Frontend coverage | Aim for 75% or higher | 94.12% statements, 84.74% branches |
 | Backend unit tests | Pass | 285 tests pass in total (unit, integration, concurrency) |
 | API integration tests | Pass | Pass |
 | PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
-| Frontend interaction tests | Pass | 76 tests pass |
+| Frontend interaction tests | Pass | 81 tests pass |
 | End-to-end journeys | Pass when implemented | Deferred [P1] (QA-002); no Playwright suite yet |
 | Linting | Pass | Ruff and ESLint pass |
 | Type checking | Pass | Mypy and TypeScript pass |
 | Production build | Pass | Vite production build passes |
 | Database migration verification | Pass | Fresh database upgraded through 5 revisions to `8a4e61c0d2b7`; Alembic reports no model drift |
 | Inventory consistency | Zero inconsistent events | Integrity audit tests pass |
-| Fresh-clone verification | Pass | Clone of `0025c89` installed, migrated, tested, built and served successfully on 2026-12-12 |
+| Fresh-clone verification | Pass with setup caveat | Clone of `086cae8` installed from lockfiles, migrated fresh isolated databases, provisioned an administrator, passed tests, built and served successfully on 2026-12-12; existing local PostgreSQL containers and development credentials were reused |
 
 Results recorded 2026-12-12. Backend coverage is measured with `--cov-branch`;
 frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
@@ -806,8 +806,9 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 - Automated Playwright end-to-end tests (QA-002) are P1 and not implemented.
 - Responsive checks used emulated viewports; no physical-device or screen-reader
   testing has been performed. No formal WCAG compliance is claimed.
-- Original ChatGPT and OpenCode conversation exports are not yet preserved in
-  `prompts/`; REL-001 remains blocked on that mandatory deliverable.
+- Original ChatGPT, Copilot and OpenCode conversation records are not yet preserved in
+  `prompts/`; preservation is explicitly owner-deferred, not complete, and
+  does not block development, release preparation, or deployment.
 - Pexels image rights and delivery terms still require human review before
   public release of the demo catalogue.
 - Local development and QA data (demo events, review accounts, one archived
@@ -815,8 +816,18 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
   PostgreSQL database; they are not production data.
 - Health endpoints, metrics, booking idempotency, rate limiting and public
   event endpoints are P1 and not implemented.
-- The P1 cinematic UI/UX redesign is implemented on `feature/ux-redesign` and
-  awaits human approval before merge.
+- The P1 cinematic UI/UX redesign and final UI refinements (UX-009) were
+  approved and merged into `main`.
+- One local coverage run reported an unexplained test failure without captured
+  details; a rerun and main CI passed. Screen-reader testing and Playwright E2E
+  remain outstanding.
+- The committed root `.env.example` shows `VITE_API_BASE_URL` with a trailing
+  `/api`, while frontend API paths already include `/api`; use the default
+  frontend base URL or `frontend/.env.example` until the owner reconciles the
+  uncommitted correction. The root `.env` is not loaded by Vite.
+- `npm audit` reports 13 development-dependency advisories (11 moderate,
+  2 critical); `npm audit --omit=dev` reports none. Dependency updates require
+  review and are not included in this release-preparation change.
 
 The complete testing strategy is available in [Testing Documentation](docs/TESTING.md).
 
@@ -1013,17 +1024,19 @@ Actual Git history will reflect executed development activities rather than pred
 | Tool | Usage | Current status |
 |---|---|---|
 | ChatGPT | Requirements analysis, architecture planning, documentation, and engineering discussions | Used during planning (AI-001) |
-| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, and release verification | Used across several sessions (AI-002, AI-003, AI-006, AI-007) |
+| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, UI/UX redesign, and release readiness | Used across several sessions (AI-002, AI-003, AI-006–AI-008) |
 | Copilot SDK in VS Code | UI-001 frontend foundation and UI-002 authentication interface | Used (AI-004, AI-005) |
 
 OpenCode sessions used different models (OpenAI GPT-6 Astra, OpenAI GPT-6
-Sol, and SubQ Savant 1.4 Free for the current continuation); the model for each
+Sol, and SubQ Savant 1.4 Free); the model for each
 session is recorded in [prompts/INDEX.md](prompts/INDEX.md).
 
-Original conversation exports have not yet been preserved. The approved
-preservation methods are original exports, accessible share links, or complete
-verbatim transcripts; REL-001 remains blocked until those records are supplied.
-Nothing has been fabricated to fill the gap.
+Original conversation records have not yet been verified as preserved. The
+approved methods remain original exports, accessible share links, or complete
+verbatim transcripts. Preservation is deferred by explicit project-owner
+decision and does not block development, release preparation, or deployment.
+The requirement and missing-record status remain visible. Nothing was
+fabricated to fill the gap.
 
 ### How AI Has Been Used So Far
 
@@ -1051,14 +1064,14 @@ backend, inventory concurrency protections, the fictional demo catalogue, the
 frontend gate, the P0 audit and release verification, with the human developer
 approving each task. A Copilot SDK session in VS Code contributed the UI-001
 foundation and UI-002 authentication interface. Automated application testing is
-established: 285 backend and 63 frontend tests pass.
+established: 285 backend and 81 frontend tests pass.
 
 ### Planned Implementation Workflow
 
-OpenCode is the current primary development agent. This continuation uses SubQ
-Savant 1.4 Free (opencode/subq-savant-1.4-free); earlier sessions used other
-models as recorded in prompts/INDEX.md. Record the actual tool and model for
-each session.
+OpenCode is the current primary development agent. This release-preparation
+continuation uses OpenAI GPT-6 Sol (openai/gpt-6-sol); earlier sessions used
+other models as recorded in prompts/INDEX.md. Record the actual tool and model
+for each session.
 
 The planned workflow is:
 
@@ -1114,7 +1127,10 @@ Do not invent implementation incidents or claim reviews that have not occurred.
 
 ### AI Attribution in Git
 
-Commits containing AI-assisted work include appropriate co-author attribution.
+Recent AI-assisted commits include the verified OpenCode co-author attribution.
+Legacy commits retain six `AI@users.noreply.github.com` trailers and 48 Copilot
+GitHub-account trailers whose provider-controlled identity has not been verified
+under the current policy. These require owner review; history has not been rewritten.
 
 Example:
 
@@ -1130,7 +1146,7 @@ provider-controlled email.
 
 ### Conversation Records
 
-AI conversation records are maintained in:
+The conversation register and preservation status are maintained in:
 
 ```text
 prompts/
@@ -1138,7 +1154,11 @@ prompts/
 
 See [AI Conversation Index](prompts/INDEX.md).
 
-Original exports, accessible share links, or complete verbatim transcripts are the approved preservation methods and will be committed with sensitive information redacted where necessary. None has been supplied yet; REL-001 is blocked on this deliverable. The index does not replace the original conversations.
+Original exports, accessible share links, or complete verbatim transcripts
+remain the approved preservation methods, subject to sensitive-information
+review. None has been verified as preserved; the owner explicitly deferred
+this work without making it a release or deployment gate. The index does not
+replace the original conversations.
 
 ### Reflection
 
@@ -1155,8 +1175,8 @@ Implementation confirmed the value of verification over assumption: CI exposed a
 - The P0 backend, frontend, and demo catalogue are implemented; selected P1
   enhancements are deferred.
 - Five versioned Alembic migrations exist; head is `8a4e61c0d2b7`.
-- 285 backend and 63 frontend tests pass.
-- Measured coverage: backend 95%, frontend 93.9% statements.
+- 285 backend and 81 frontend tests pass.
+- Measured coverage: backend 95%, frontend 94.12% statements (local rerun).
 - Application screenshots are captured in `docs/screenshots/`.
 - Live infrastructure has not been provisioned.
 - Backend and frontend setup are verified from a fresh clone.

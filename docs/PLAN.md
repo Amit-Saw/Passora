@@ -2158,9 +2158,9 @@ Proposed release tag:
 
 Use the approved bundle filename and packaging commands from ENGINEERING.md.
 
-Status: IN_PROGRESS. UX-009 is approved and merged; continue repository,
-attribution, secret, remote and artifact-readiness checks. Release tag, bundle
-filename, bundle creation and deployment still require separate approvals.
+Status: IN_PROGRESS. UX-009 is approved and merged. The proposed bundle
+filename is `passora-v1.0.0.bundle` (name only, not an existing artifact).
+Release tag, bundle creation and deployment require separate approvals.
 The original checkout contains user-owned uncommitted documentation,
 configuration and demo-source files; do not stage, discard or overwrite them.
 Read-only checks on merged `main` at `178db2f`: clean detached integration
@@ -2178,6 +2178,50 @@ uncommitted in the original checkout and must not be staged here. Reconcile
 those documents with the owner before final release packaging. Bundle,
 fresh-clone verification on the final release reference and final release
 approval remain pending.
+
+REL-002 release checklist (2026-12-12 follow-up; evidence is for `086cae8`
+before the documentation-only release-preparation commit):
+
+- [x] Public `origin/main` accessible; clean integration worktree, tests,
+  migrations and lockfiles present; separate UX-009 RED/GREEN commits retained.
+- [x] Review reachable history without rewriting it: 219 `main` commits
+  authored by Amit-Saw; six older prohibited ChatGPT/OpenCode trailers occur
+  across all refs, and 48 Copilot trailers need provider-identity review.
+- [x] Scan 577 small text blobs in 1,822 reachable objects for private-key
+  blocks, common provider/AWS tokens and PostgreSQL credential URLs. No
+  unclassified matches or historical tracked `.env` paths; nine URL-bearing
+  paths are examples or tests. This pattern scan cannot prove absence of all
+  secret types; generated/credential file paths are not tracked.
+- [x] Fresh public clone at `086cae8`: locked backend/frontend installs,
+  Ruff, mypy, ESLint, TypeScript, database migrations (five revisions, no
+  model drift) on new isolated local PostgreSQL databases, backend tests,
+  81 frontend tests (94.25% statements, 84.89% branches), build, server
+  smoke checks and administrator provisioning passed. Existing local Docker
+  containers and development credentials supplied the databases; no
+  production connection or infrastructure was used. Clone remained clean.
+  Root `.env.example` has a misleading frontend API base URL: the frontend
+  does not load root `.env` and appends `/api` to its own base URL.
+- [x] Reconcile the committed README and `prompts/INDEX.md` with approved
+  owner-deferred conversation status, merged UI, current test results and
+  known accessibility/E2E/coverage limitations in this clean worktree.
+- [ ] Verify CI on the final documentation commit.
+- [ ] Owner: reconcile the uncommitted correction in `.env.example` before
+  relying on its setup example; review unrelated original-checkout edits
+  in `README.md`, `docs/PLAN.md` and `prompts/INDEX.md`, and decide whether
+  `docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` and
+  `docs/passora-demo-events.json` belong in the release. Do not stage these
+  files from the original checkout implicitly.
+- [ ] Owner: review the legacy AI attribution limitation and Pexels image
+  rights. `npm audit` reports 13 development-only advisories (11 moderate,
+  2 critical) in the locked frontend dependency graph; production-only
+  audit finds none. Decide on dependency remediation separately in
+  `frontend/package.json` and `frontend/package-lock.json`.
+- [ ] Owner: review the candidate and authorize any release tag, bundle
+  creation/verification using `passora-v1.0.0.bundle`, or deployment
+  separately. Re-validate the final release reference after owner changes.
+  The conversation record requirement remains owner-deferred and not a
+  release gate. QA-002 Playwright E2E and screen-reader testing remain
+  outstanding and are not represented as complete.
 
 ## 17. Optional Backlog [P2]
 

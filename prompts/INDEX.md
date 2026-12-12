@@ -101,11 +101,21 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-005 | Copilot SDK in VS Code | UI-002 authentication interface, route guards, session handling, and TDD | UI-002 | Session 4f710ef6-7d7c-4dac-8adb-ac1c3d8af035; complete original export pending | PENDING |
 | AI-006 | OpenCode with OpenAI GPT-6 Sol | Fictional demo catalogue metadata, seed, UI and verification | DEMO-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
-complete verbatim transcript has been supplied for AI-001–AI-007. Those three
-are the approved preservation methods. Nothing was fabricated to fill the gap,
-and REL-001 remains BLOCKED only on this mandatory deliverable.
+complete verbatim transcript has been verified for AI-001–AI-008. Those three
+remain the approved preservation methods. By explicit project-owner decision,
+conversation preservation is DEFERRED, not complete, and must not block
+development, release preparation, or deployment. Nothing was fabricated to
+fill the gap. Other release gates and human approvals remain in force.
+
+Legacy attribution audit (2026-12-12): all 219 commits reachable from `main`
+retain Amit-Saw as author. Across all reachable refs, six older trailers
+(one ChatGPT, five OpenCode) use the prohibited
+`AI@users.noreply.github.com` address; 48 Copilot GitHub-account trailers
+have not been verified against the current provider-controlled identity
+policy. Do not rewrite published history; owner review remains open.
 
 ### AI-006 — Fictional Demo Catalogue
 
@@ -457,6 +467,11 @@ For planning, architectural discussions, and technical guidance:
 
 Preserve AI-001 before completing the repository initialization task.
 
+This sequencing requirement is retained for traceability. The explicit
+project-owner deferral in Section 5 makes the missing record non-blocking
+for current development, release preparation and deployment; it does not
+mean the record was preserved or verified.
+
 Do not assume that creating this index automatically exports the current conversation.
 
 ## 12. Development Agent Session Workflow
@@ -579,20 +594,21 @@ Before release, verify:
 - [ ] Preservation limitations are documented.
 - [ ] Human verification is complete.
 
-Audit note (2026-12-12): all tools and sessions are indexed, but no conversation
-record has been preserved, so the record-related checklist items above remain
-open. The documented limitation is that no export, share link, or verbatim
-transcript has been supplied; see the release audit note in Section 5.
+Audit note (2026-12-12): the register is not a complete verified inventory;
+no conversation record has been verified as preserved, so record-related
+checklist items above remain open. Preservation is deferred by the owner, not
+completed, and is not a development, release preparation, or deployment gate;
+see the release audit note in Section 5.
 
 ## 16. Current Preservation Summary
 
 | Metric | Current value |
 |---|---|
-| Registered AI sessions | 2 |
+| Registered AI sessions | 8 |
 | Preserved sessions | 0 |
 | Verified sessions | 0 |
-| Pending preservation (including active sessions) | 2 |
-| Recorded implementation commits | 0 |
+| Pending preservation (including active sessions) | 8 (owner-deferred) |
+| Recorded implementation commits | Not fully inventoried |
 
 Update these values as actual sessions are recorded.
 
