@@ -2093,6 +2093,16 @@ Status (2026-12-12): **TODO.** `render.yaml` and `frontend/vercel.json` are
 prepared, but no Render or Vercel resources exist and no deployment occurred.
 Production backups, secrets and final authorization remain outstanding.
 
+Backup-safety implementation checkpoint (2026-12-12): Off-site encrypted
+upload/readback verification, failure signaling, post-verification success
+heartbeat, and 30-daily/12-monthly pruning have local tests. The PostgreSQL 18
+non-production rehearsal instructions now validate only decrypted archives and
+drop the drill database via `postgres`. No backup infrastructure, Neon rehearsal,
+production write, deployment or OPS-002 completion is claimed. Local backend
+verification: 339 passed, 1 skipped (OpenSSL unavailable on Windows), 95%
+application coverage; Ruff and mypy passed. GitHub CI on the feature branch
+remains pending at this checkpoint.
+
 ## 16. Phase 11 — Final Release
 
 ### REL-001 — Documentation and Final Verification

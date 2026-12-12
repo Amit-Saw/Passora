@@ -104,6 +104,7 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, final release documentation, and v1.0.0 tag/bundle packaging | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-010 | OpenCode with SubQ Savant 1.4 Free | Release publication verification, Playwright E2E and automated accessibility suite, and production backup/rehearsal planning | REL-002; QA-002; OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-011 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Backup-safety RED/GREEN tests, off-site verification and retention, non-production restore procedure correction | OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
 complete verbatim transcript has been verified for AI-001–AI-009. Those three
@@ -622,10 +623,10 @@ see the release audit note in Section 5.
 
 | Metric | Current value |
 |---|---|
-| Registered AI sessions | 9 |
+| Registered AI sessions | 11 |
 | Preserved sessions | 0 |
 | Verified sessions | 0 |
-| Pending preservation (including active sessions) | 9 (owner-deferred) |
+| Pending preservation (including active sessions) | 11 (owner-deferred) |
 | Recorded implementation commits | Not fully inventoried |
 
 Update these values as actual sessions are recorded.
