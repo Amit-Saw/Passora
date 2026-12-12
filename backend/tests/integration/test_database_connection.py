@@ -10,7 +10,9 @@ pytestmark = pytest.mark.integration
 def test_test_database_is_reachable_and_isolated(
     integration_settings: Settings, test_engine: Engine
 ) -> None:
-    expected_database = make_url(integration_settings.test_database_url).database
+    test_database_url = integration_settings.test_database_url
+    assert test_database_url is not None
+    expected_database = make_url(test_database_url).database
     development_database = make_url(integration_settings.database_url).database
 
     assert expected_database != development_database
