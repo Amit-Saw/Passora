@@ -236,6 +236,97 @@ briefly in the operating-system temporary directory before encryption; secure
 deletion cannot be guaranteed on every filesystem, so use an encrypted temporary
 volume when that residual risk matters.
 
+### Planned production backup operations (not provisioned)
+
+Status on 2026-12-12: **plan only**. No schedule, storage bucket, alert monitor,
+backup role, or Neon rehearsal branch has been created. Every item below needs
+owner approval, credentials, and cost review before provisioning. Production must
+not hold real customer data until this is in place.
+
+Target design:
+
+| Concern | Planned choice |
+|---|---|
+| Schedule | Daily at 02:00 UTC from a dedicated ops runner; alert if no success heartbeat within 26 hours |
+| Client tools | PostgreSQL 18 `pg_dump`/`pg_restore` matching the production server; verify versions before every run |
+| Database access | Dedicated read-only role (`CONNECT`, `SELECT` only) using the direct, unpooled connection |
+| Encryption | `scripts/postgres_backup.py` (AES-256-CBC, PBKDF2 210,000 iterations) with a passphrase held in a secret manager, separate from storage |
+| Off-project storage | Private S3-compatible bucket in a separate provider/account from Neon, with versioning, object lock, server-side encryption, and least-privilege write-only credentials |
+| Retention | 30 daily archives plus optional monthly archives; lifecycle rules match the script's retention |
+| Integrity | SHA-256 sidecar and metadata verified locally and after upload; remote size/checksum checked before the run is reported successful |
+| Alerting | Heartbeat dead-man's switch (email/Slack) for missed runs, immediate alert on non-zero exit, storage errors, or failed monthly drill |
+| Ownership | Amit Saw reviews backup and drill outcomes monthly; delegation requires an explicit owner decision |
+| Drill cadence | Monthly, after any tooling change, and before enabling real customer data |
+
+Daily command (secrets are read from the runner environment, never inline):
+
+```bash
+python scripts/postgres_backup.py \
+  --database-url "$DATABASE_URL_UNPOOLED" \
+  --allow-remote \
+  --output-dir "$BACKUP_WORK_DIR" \
+  --passphrase-file "$BACKUP_PASSPHRASE_FILE" \
+  --retention-days 30 \
+  --webhook-url "$BACKUP_HEARTBEAT_URL"
+```
+
+Scheduler options, either of which requires approval:
+
+- A dedicated Linux runner with a systemd timer or cron entry at 02:00 UTC. The
+  wrapper reads a root-owned `EnvironmentFile` (mode 0600), runs the command
+  above, uploads the artifact, verifies it, and only then records success.
+- A scheduled GitHub Actions workflow in a protected `production-backup`
+  environment with encrypted secrets, concurrency 1, artifact upload, and a
+  failure heartbeat. No workflow has been added.
+
+Upload and verification sketch (bucket names and keys are placeholders):
+
+```bash
+aws s3 cp "$artifact" "s3://passora-backups/postgres/daily/$(date -u +%Y/%m)/" \
+  --sse aws:kms --only-show-errors
+aws s3api head-object --bucket passora-backups \
+  --key "postgres/daily/$(date -u +%Y/%m)/$(basename "$artifact")"
+```
+
+Failure procedure: retry once after checking database reachability, disk space
+and client-tool versions. Two consecutive failures trigger an escalation and a
+freeze on new production data. Never disable the heartbeat or delete evidence to
+make a run appear successful.
+
+### Planned PostgreSQL 18 restore rehearsal
+
+The local drill already verifies the archive and integrity checks against
+PostgreSQL 17.12. Production runs PostgreSQL 18 on Neon, so a matching rehearsal
+is still required. The current `postgres_restore_drill.py` refuses non-loopback
+hosts by design; do not weaken that guard. Rehearse inside a disposable Neon
+branch with a reviewed procedure or an explicitly approved extension of the
+script.
+
+Proposed steps, each gated by separate approval where it touches production:
+
+1. Install PostgreSQL 18 client tools on the runner and verify
+   `pg_dump --version` and `pg_restore --version` report 18.x.
+2. With approval, create a disposable Neon branch from the production branch
+   using the Neon console or `neonctl` (not currently installed or configured).
+   The branch must never be promoted or attached to production compute.
+3. Take a read-only dump of production with the approved backup role and
+   encrypt it as usual.
+4. Validate the archive with `pg_restore --list`, decrypt to an encrypted
+   temporary volume, and restore into the disposable branch with
+   `pg_restore --exit-on-error --no-owner --no-privileges`.
+5. Verify the Alembic revision, public table count, user/event/booking counts,
+   inventory bounds (`0 <= available_seats <= total_capacity`), and that
+   allocated seats reconcile with confirmed bookings. Run read-only application
+   smoke checks against the branch only.
+6. Record the evidence in this document, delete the dump and passphrase from the
+   temporary volume, and drop the branch with approval.
+7. On failure, keep the branch for investigation but never route production
+   traffic to it. Report the failure rather than retrying destructively.
+
+Prerequisites not yet available: production dump approval, a Neon API key or
+CLI session, PostgreSQL 18 client tools, a disposable branch, and independent
+storage credentials.
+
 ### Point-in-time recovery
 
 1. Stop application writes.
