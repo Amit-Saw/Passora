@@ -56,6 +56,7 @@ class Event(Base):
     available_seats: Mapped[int] = mapped_column(Integer, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    image_object_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
     banner_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     image_alt: Mapped[str | None] = mapped_column(String(300), nullable=True)
     image_source: Mapped[str | None] = mapped_column(String(100), nullable=True)
@@ -71,3 +72,7 @@ class Event(Base):
         server_default=func.now(),
     )
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def has_uploaded_image(self) -> bool:
+        return self.image_object_key is not None

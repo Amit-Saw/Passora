@@ -1,6 +1,8 @@
 from datetime import datetime
-from uuid import UUID
+from logging import getLogger
+from uuid import UUID, uuid4
 
+from botocore.exceptions import BotoCoreError, ClientError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,7 @@ from app.modules.events.exceptions import (
     InvalidEventStart,
     InvalidPriceRange,
 )
+from app.modules.events.image_storage import EventImageStore
 from app.modules.events.models import Event
 from app.modules.events.repository import EventRepository
 from app.modules.events.schemas import (
@@ -25,6 +28,8 @@ from app.modules.events.schemas import (
     EventSearchParams,
     EventUpdateRequest,
 )
+
+logger = getLogger(__name__)
 
 
 def normalize_event_code(event_code: str) -> str:
@@ -155,6 +160,49 @@ class EventService:
         if event is None:
             raise EventNotFound(event_id)
         return event
+
+    def upload_image(
+        self,
+        event_id: UUID,
+        content: bytes,
+        content_type: str,
+        alt: str,
+        store: EventImageStore,
+    ) -> Event:
+        event = self._events.get_active_by_id_for_update(event_id)
+        if event is None:
+            raise EventNotFound(event_id)
+        key = f"events/{event_id}/{uuid4().hex}"
+        previous_key = event.image_object_key
+        store.upload(key, content, content_type)
+        event.image_object_key = key
+        event.image_alt = alt
+        event.image_url = None
+        event.banner_url = None
+        event.image_source = "Admin upload"
+        event.image_source_url = None
+        event.image_credit = None
+        try:
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            try:
+                store.delete(key)
+            except (BotoCoreError, ClientError):
+                logger.exception("Unable to remove unreferenced event image")
+            raise
+        if previous_key:
+            try:
+                store.delete(previous_key)
+            except (BotoCoreError, ClientError):
+                logger.exception("Unable to remove replaced event image")
+        return event
+
+    def get_image_url(self, event_id: UUID, store: EventImageStore) -> str:
+        event = self.get_event(event_id)
+        if not event.image_object_key:
+            raise EventNotFound(event_id)
+        return store.signed_url(event.image_object_key)
 
     def create(self, payload: EventCreateRequest, *, now: datetime | None = None) -> Event:
         validate_event_start(payload.starts_at, now or utc_now())
