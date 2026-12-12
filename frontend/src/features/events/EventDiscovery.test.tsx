@@ -312,4 +312,30 @@ describe("event discovery", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
+
+  it("loads an authenticated short-lived private event image URL", async () => {
+    const signedUrl = `https://br-example.storage.c-9.us-east-2.aws.neon.tech/uploads/events/${event.id}/image.png?X-Amz-Signature=abc`;
+    let authorized = false;
+    server.use(
+      http.get("http://localhost:8000/api/events", () =>
+        HttpResponse.json([
+          { ...event, has_uploaded_image: true, image_alt: "Stage lights" },
+        ]),
+      ),
+      http.get(
+        `http://localhost:8000/api/events/${event.id}/image-url`,
+        ({ request }) => {
+          authorized =
+            request.headers.get("Authorization") === "Bearer customer-token";
+          return HttpResponse.json({ url: signedUrl });
+        },
+      ),
+    );
+    await authenticate();
+
+    expect(
+      await screen.findByRole("img", { name: "Stage lights" }),
+    ).toHaveAttribute("src", signedUrl);
+    expect(authorized).toBe(true);
+  });
 });

@@ -12,6 +12,7 @@ import {
   type EventUpdateInput,
 } from "../events/events-api";
 import { EventForm, type EventFormValues } from "./EventForm";
+import { EventImageUpload } from "./EventImageUpload";
 
 export function EventEditorPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -87,6 +88,7 @@ export function EventEditorPage() {
             }}
             onCancel={() => navigate("/admin/events")}
           />
+          {eventId && <EventImageUpload eventId={eventId} />}
         </div>
       </div>
     </Container>

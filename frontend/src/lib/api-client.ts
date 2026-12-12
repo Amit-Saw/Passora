@@ -50,7 +50,7 @@ async function request<T>(
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
 
-  if (body !== undefined) {
+  if (body !== undefined && !(body instanceof ArrayBuffer)) {
     requestHeaders.set("Content-Type", "application/json");
   }
   if (accessToken) {
@@ -63,7 +63,12 @@ async function request<T>(
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers: requestHeaders,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : body instanceof ArrayBuffer
+            ? body
+            : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(
@@ -109,6 +114,13 @@ export const apiClient = {
   },
   put<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return request<T>(path, { ...options, method: "PUT", body });
+  },
+  putBinary<T>(
+    path: string,
+    body: ArrayBuffer,
+    headers: HeadersInit,
+  ): Promise<T> {
+    return request<T>(path, { method: "PUT", body, headers });
   },
   delete<T>(path: string, options?: RequestOptions): Promise<T> {
     return request<T>(path, { ...options, method: "DELETE" });
