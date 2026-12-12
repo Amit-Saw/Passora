@@ -16,15 +16,15 @@ infrastructure or authorizes a deploy. Evidence date: 2026-12-12.
       migrations and destructive actions, and Alembic identity checks.
 - [x] Private image storage: authenticated signed URLs, `image_object_key`
       never exposed, commit/cleanup ordering tested.
-- [x] 323 backend tests pass (unit, integration, concurrency); Ruff, formatting
-      and mypy pass.
+- [x] 326 backend tests pass (unit, integration, concurrency) including the
+      `/health` readiness contract; Ruff, formatting and mypy pass.
 - [x] 83 frontend tests pass; ESLint, TypeScript and the production build pass.
 - [x] 24 Playwright E2E checks pass across Chromium, Firefox and WebKit: E2E-01
       through E2E-05 plus axe accessibility scans. CI matrix is green.
 - [x] Two contrast defects found by axe were fixed (inactive booking tabs and
       the cancellation dialog ticket count).
-- [x] Main CI passes on the current branch head (backend, frontend and the three
-      E2E browser jobs).
+- [x] Main CI passes on published main (`3ed41af`, run `48983822603`), including
+      the three E2E browser jobs. Newer local commits await a CI run.
 - [x] Annotated tag `v1.0.0` (object `0565d110`) targets `86c6c42`; the verified
       bundle is 9,051,544 bytes with SHA-256 `459c197d…e2c32`. The tag is
       published; both remain unchanged.
@@ -117,8 +117,8 @@ Current state: production credentials intentionally not created.
       `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 - [ ] `APP_ENV=production` and all secrets configured in Render.
 - [ ] Migrations run as an approved one-off job, not on every instance start.
-- [ ] Health check path defined. **Gap:** no `/health` endpoint exists (P1); add
-      one or use an approved alternative before deploy.
+- [x] Health check path defined: `/health` reports application and database
+      readiness without exposing configuration or credentials.
 - [ ] HTTPS verified; CORS origin matches Vercel.
 - [ ] Auto-deploy from unreviewed branches disabled.
 

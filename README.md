@@ -926,6 +926,25 @@ Production deployment requires:
 - Verified application builds.
 - Production smoke testing.
 
+Deployment configuration is prepared but not applied:
+
+- `render.yaml` defines the backend web service, `/health` check and named
+  environment variables. Applying it provisions Render resources and requires
+  approval.
+- `frontend/vercel.json` defines the Vite build and SPA rewrite.
+- Run migrations once as an approved job: `uv run alembic upgrade head` with
+  `APP_ENV=production`; do not run them on every instance start.
+
+Required environment variable names:
+
+- Render: `APP_ENV`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`,
+  `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `CORS_ALLOWED_ORIGINS`,
+  `LOG_LEVEL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+  `AWS_ENDPOINT_URL_S3`, `AWS_REGION`.
+- Vercel: `VITE_API_BASE_URL`.
+- One-time administrator provisioning reads `PASSORA_ADMIN_PASSWORD`; do not
+  store it after use.
+
 See [Engineering Documentation](docs/ENGINEERING.md) for deployment and rollback procedures.
 
 ## 14. Engineering Decisions and Trade-offs
@@ -1250,8 +1269,8 @@ Performance, scalability, accessibility, and security claims must be supported b
 | Source archive | Not requested |
 | Deployment URLs | Not deployed |
 
-The annotated tag and bundle were created and verified locally on 2026-12-12.
-Publishing the tag, pushing post-release documentation, and deployment require
+The annotated tag was published on 2026-12-12; the bundle remains a verified
+local release artifact. Post-release documentation and deployment require
 separate authorization.
 
 ## 20. Author

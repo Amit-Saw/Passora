@@ -103,20 +103,21 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 11 — Final Release
-    Current task: REL-002 — Repository and Release Packaging
-    Task status: IN_PROGRESS — tag and bundle verified; publication, deployment and production backups require separate approval
-    Last completed task: UX-009 — Final UI Refinements
-    Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; encrypted backup/restore tooling prepared
+    Current task: QA-002 — Automated End-to-End Verification (manual accessibility review pending)
+    Task status: IN_PROGRESS
+    Last completed task: REL-002 — Repository and Release Packaging
+    Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; `/health` endpoint added; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
-    Test status: 323 backend, 83 frontend and 24 Playwright E2E checks across three browsers pass; main CI run 48982026324 passed on b90be0a
-    Deployment status: Not deployed; v1.0.0 tag and bundle created and verified locally, not published
-    Next action: Owner authorization to publish v1.0.0 and post-release documentation; decide demo-source files, dependency upgrades, Pexels publication and legacy attribution; approve deployment and production backup infrastructure separately
+    Test status: 326 backend, 83 frontend and 24 Playwright E2E checks across three browsers pass locally; main CI run 48983822603 passed on 3ed41af
+    Deployment status: Not deployed; v1.0.0 tag published, bundle verified locally; Render and Vercel configuration prepared but not applied
+    Next action: Human NVDA session; approve backup budget and Neon plan; provision production secrets and hosting; obtain final deployment authorization
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
-REL-002 may proceed under this approved dependency exception. QA-002 remains
-TODO; screen-reader testing has not been performed.
+REL-002 is complete under this approved dependency exception. QA-002 is
+IN_PROGRESS: the automated suite passes, and screen-reader testing has not been
+performed.
 
 Update this section after each approved task completion.
 
@@ -2052,6 +2053,13 @@ Acceptance:
 - Environment configuration remains secure.
 - CI reports actual test results.
 
+Status evaluation (2026-12-12): **TODO, not complete.** CI workflows now run
+backend, frontend and the three-browser Playwright matrix; lint, type-check,
+coverage and build jobs pass and report actual results. However, no backend or
+frontend Dockerfile exists and `compose.yaml` defines only the PostgreSQL
+services, so a full-stack local environment is not reproducible. Remaining
+work: Dockerfiles, full-stack Compose services and a verified local run.
+
 ### OPS-002 — Live Deployment
 
 Priority: P1
@@ -2080,6 +2088,10 @@ Do not deploy failing or unreviewed code.
 Do not provision paid resources without approval.
 
 If hosting availability or cost prevents deployment, document the limitation and preserve complete local reproducibility.
+
+Status (2026-12-12): **TODO.** `render.yaml` and `frontend/vercel.json` are
+prepared, but no Render or Vercel resources exist and no deployment occurred.
+Production backups, secrets and final authorization remain outstanding.
 
 ## 16. Phase 11 — Final Release
 
@@ -2168,11 +2180,13 @@ Release tag:
 
 Use the approved bundle filename and packaging commands from ENGINEERING.md.
 
-Status: PACKAGED (2026-12-12). UX-009 is approved and merged. The annotated
-tag `v1.0.0` points to `86c6c42`; the verified bundle is
-`passora-v1.0.0.bundle` (9,051,544 bytes). The tag and bundle are local only.
-Publishing, deployment and production backup infrastructure require separate
-approvals. The original checkout contains user-owned uncommitted documentation,
+Status: DONE (2026-12-12). UX-009 is approved and merged. The annotated tag
+`v1.0.0` (object `0565d11089bb5533369866ad87876e87eff0f560`) points to
+`86c6c42` and is published to origin; the verified bundle
+`passora-v1.0.0.bundle` (9,051,544 bytes) remains a local release artifact.
+Main CI passed on the release commit and on the documentation follow-ups.
+Deployment and production backup infrastructure remain separate approvals.
+The original checkout contains user-owned uncommitted documentation,
 configuration and demo-source files; none were staged, discarded or included.
 
 Earlier pre-packaging checks on merged `main` at `178db2f` recorded a clean
@@ -2282,7 +2296,8 @@ Release packaging completed (2026-12-12):
 - Annotated tag `v1.0.0`, message `Passora initial release`, object
   `0565d11089bb5533369866ad87876e87eff0f560`, points to commit
   `86c6c429bb4b2d9f295af74ae812644ef2e3f196`. It was created after CI run
-  `48975198834` passed on that commit.
+  `48975198834` passed on that commit and was published to origin on
+  2026-12-12; the remote tag object and target were verified.
 - Git bundle `passora-v1.0.0.bundle`, created with
   `git bundle create passora-v1.0.0.bundle --all`: 9,051,544 bytes, SHA-256
   `459c197da31f284801f53cecf3e3c58c4cf6f86c8e3334e37ab732abd13e2c32`.
@@ -2290,12 +2305,12 @@ Release packaging completed (2026-12-12):
   clone reported `main` and the annotated tag at `86c6c42`, an identical tree,
   a clean `git fsck --full`, 228 tracked files, 6 migrations, and the ops
   scripts and tests. No demo-source files or tracked `.env` files were included.
-- The tag and bundle remain local. No tag push, source archive, deployment,
-  production backup provisioning, or production infrastructure change occurred.
+- The tag is published; the bundle remains a verified local release artifact.
+  No source archive, deployment, production backup provisioning, or production
+  infrastructure change occurred.
 
 REL-002 release checklist (2026-12-12 follow-up; evidence spans `086cae8`
-through packaging; tag and bundle created and verified, publication pending
-owner approval):
+through packaging; tag published and bundle verified):
 
 - [x] Public `origin/main` accessible; clean integration worktree, tests,
   migrations and lockfiles present; separate UX-009 RED/GREEN commits retained.
@@ -2342,11 +2357,12 @@ owner approval):
 - [x] Create annotated tag `v1.0.0` at `86c6c42` and verify its target; create
   `passora-v1.0.0.bundle` with `--all`; verify the bundle and a fresh clone.
   Final `main` CI passed on `86c6c42` (run `48975198834`).
-- [ ] Owner: authorize publishing the tag and post-release documentation, plus
-  deployment and production backup infrastructure separately. The conversation
-  record requirement remains owner-deferred and not a release gate. QA-002
-  Playwright E2E and screen-reader testing remain outstanding and are not
-  represented as complete.
+- [x] Publish the tag and release documentation; remote tag object and target
+  verified. Main CI run `48983822603` passed on `3ed41af`.
+- [ ] Owner: authorize deployment and production backup infrastructure
+  separately. The conversation record requirement remains owner-deferred and
+  not a release gate. QA-002 manual accessibility review remains outstanding
+  and is not represented as complete.
 
 ## 17. Optional Backlog [P2]
 
@@ -2700,18 +2716,24 @@ Include only relevant document references in each actual task prompt.
 | OPS-001 | P1 | TODO |
 | OPS-002 | P1 | TODO |
 | REL-001 | P0 | REVIEW |
-| REL-002 | P0 | IN_PROGRESS |
+| REL-002 | P0 | DONE |
 
 ### Progress Summary
 
 | Category | Total | Completed |
 |---|---:|---:|
-| P0 tasks | 32 | 23 |
-| P1 tasks | 17 | 11 |
-| Planned implementation tasks | 49 | 34 |
+| P0 tasks | 32 | 31 |
+| P1 tasks | 17 | 10 |
+| Planned implementation tasks | 49 | 41 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
+
+Counts reconciled on 2026-12-12 against the status tables: REL-002 is DONE
+(published `v1.0.0`); REL-001 remains REVIEW with owner-deferred conversation
+preservation and no preserved records claimed; QA-002 is IN_PROGRESS pending
+manual accessibility review; OPS-001 and OPS-002 are not complete; and
+EXT-001–EXT-004 remain TODO with no implementation evidence.
 
 Update task counts when approved tasks are added, removed, or divided.
 

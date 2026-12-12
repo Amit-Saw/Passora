@@ -125,9 +125,9 @@ Release packaging evidence (2026-12-12): annotated tag `v1.0.0` object
 `passora-v1.0.0.bundle` is 9,051,544 bytes with SHA-256
 `459c197da31f284801f53cecf3e3c58c4cf6f86c8e3334e37ab732abd13e2c32`; bundle
 verification, 33 refs, a fresh clone and `git fsck --full` passed. Final CI run
-`48975198834` passed on `86c6c42`. The tag and bundle are local and
-unpublished. This post-release documentation update is committed locally but
-not pushed, so it has no remote CI run yet.
+`48975198834` passed on `86c6c42`. The tag is published; the bundle remains a
+local verified artifact. Post-release documentation has been pushed and CI has
+passed on the documentation follow-ups.
 
 QA-002 E2E integration (2026-12-12): the Playwright suite now runs in GitHub
 Actions as a Chromium/Firefox/WebKit matrix against a disposable PostgreSQL
