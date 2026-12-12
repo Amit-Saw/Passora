@@ -109,9 +109,9 @@ A task must not be marked DONE merely because implementation code exists.
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; `/health` endpoint added; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
-    Test status: Main CI run 48994678147 passed on 48d8010 (Node 20); Node 24 local verification: 83 frontend unit and 24 three-browser Playwright E2E checks passed; backend unchanged
+    Test status: Main CI run 49001961179 passed on e0dea6f with Node 24/npm 11 and Python 3.12.6: 83 frontend unit, 24 three-browser Playwright E2E and 340 backend tests
     Deployment status: Not deployed; v1.0.0 tag published, bundle verified locally; Render and Vercel configuration prepared but not applied
-    Next action: Owner reviews Node 24 preparation; confirm free-tier eligibility and publication rights before separately authorizing any demo service or deployment
+    Next action: Owner confirms free-tier eligibility and publication rights, then performs the documented manual Neon/Render/Vercel setup after separate authorization
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2122,10 +2122,12 @@ publication rights, isolated demo resource authorization and final deployment
 approval remain outstanding. Local Node 24.24.0/npm 11.21.3 verification:
 `npm ci --engine-strict`, ESLint, typecheck, 83 unit tests (94.05%
 statement coverage), Vite production build and 24 Playwright E2E checks
-(Chromium/Firefox/WebKit) passed. Formatting passed on a clean LF copy of
-the 94 tracked frontend files; the raw Windows check includes CRLF and
-generated Playwright reports. Node 24 GitHub CI has **not** run; no merge or
-deploy is claimed. Render Free spins down after 15 minutes (cold starts around one minute), has ephemeral
+(Chromium/Firefox/WebKit) passed. Formatting passes on Windows after
+configuring `endOfLine: auto` and ignoring generated Playwright reports; CI
+passed on Linux. GitHub CI passed on the feature branch (run `49001275100`)
+and after the true merge to main (run `49001961179`, merge `e0dea6f`).
+OPS-002 remains **IN_PROGRESS**: no service was provisioned and no deployment
+occurred. Render Free spins down after 15 minutes (cold starts around one minute), has ephemeral
 storage and no one-off jobs; Neon Free has a six-hour PITR window, 1 GB
 database storage, 5 GB object storage, 100 CU-hours and 5 GB public transfer
 per project/month.
