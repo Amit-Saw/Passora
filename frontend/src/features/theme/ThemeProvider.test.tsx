@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -107,7 +107,9 @@ describe("theme preference", () => {
 
     media.setSystemDark(true);
     expect(await screen.findByText("resolved: dark")).toBeInTheDocument();
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe("dark"),
+    );
   });
 
   it("offers light, dark and system choices with the current one checked", async () => {
