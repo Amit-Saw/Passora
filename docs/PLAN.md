@@ -106,12 +106,12 @@ A task must not be marked DONE merely because implementation code exists.
     Current task: REL-002 — Repository and Release Packaging
     Task status: IN_PROGRESS
     Last completed task: UX-009 — Final UI Refinements
-    Backend status: P0 approved and integrated into main
-    Frontend status: UI-001–UI-007 and UX-001–UX-009 verified
-    Database status: Demo migration applied; 60 matching local development events
-    Test status: Main CI passed on 178db2f; 81 frontend tests passing
+    Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6
+    Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
+    Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only
+    Test status: Main CI passed on 1b3b5a6; 316 backend and 83 frontend tests passing
     Deployment status: Not deployed
-    Next action: Continue REL-002 audit; request release approvals before tagging
+    Next action: Owner review of release checklist; approve an independent backup strategy before real data
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2178,6 +2178,39 @@ uncommitted in the original checkout and must not be staged here. Reconcile
 those documents with the owner before final release packaging. Bundle,
 fresh-clone verification on the final release reference and final release
 approval remain pending.
+
+Neon production safety integration (2026-12-12):
+
+- Merged `feature/neon-production-safety` into `main` as merge commit
+  `1b3b5a6b193b41d8d68977b9cebc0d304b2ddad7`, preserving six review commits:
+  safety guard tests; explicit production configuration and migration guards;
+  private image storage backend; administrator upload and signed-image
+  display; Neon private `uploads` bucket policy; recovery and API/database
+  documentation.
+- Merge CI passed: backend and frontend jobs, run
+  `48971454135`, head `1b3b5a6`.
+- Guards verified on the merge candidate: explicit `APP_ENV=production`
+  selects `.env.production`; non-production database URLs must be loopback;
+  remote migrations, cleanup and destructive operations require exact
+  per-operation approvals; test cleanup requires a disposable loopback test
+  database; Alembic refuses to use a direct URL with a different database
+  identity.
+- Signed image access requires authentication, returns 15-minute HTTPS URLs,
+  never exposes `image_object_key`, and returns 404 for missing images.
+  Replacement deletes the previous object only after commit; failed commits
+  remove the new object; failed post-commit cleanup logs an orphan.
+- Production read-only audit: revision `c1645f90d3e2`, nullable
+  `events.image_object_key`, no schema drift, zero users/events/bookings,
+  zero stored images, private `uploads` bucket, unsigned access `403`.
+- Remaining blockers: six-hour PITR only; empty unused public
+  `passora-images` bucket; owner reconciliation of original-checkout files;
+  release tag, bundle and deployment not authorized.
+- Backup proposal pending approval: daily encrypted `pg_dump --format=custom`
+  into independent private object storage outside the Neon production
+  project, 30-day retention, monthly restore rehearsal, and failure alerting;
+  alternatively a paid Neon plan with longer history plus weekly logical
+  dumps. Either option adds infrastructure or cost and requires approval.
+  Until then production must hold no real customer data.
 
 REL-002 release checklist (2026-12-12 follow-up; evidence is for `086cae8`
 before the documentation-only release-preparation commit):

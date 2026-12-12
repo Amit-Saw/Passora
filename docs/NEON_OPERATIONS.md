@@ -122,12 +122,21 @@ There is no long-term scheduled backup on the current free plan. Point-in-time
 recovery is therefore limited to the last six hours, and only while the project
 and branch remain available.
 
-Before production carries real customer, booking, or payment data, one of these
-must be approved and implemented:
+Before production carries real customer, booking, or payment data, an
+independent backup strategy must be approved and implemented. The recommended
+option is:
 
-- a Neon plan with a longer restore window, or
-- scheduled encrypted `pg_dump` backups stored outside Neon with tested restore
-  steps.
+- daily encrypted `pg_dump --format=custom` from `DATABASE_URL_UNPOOLED`,
+  written to private object storage outside the Neon production project;
+- 30-day retention with at least one copy in a separate failure domain;
+- monthly restore rehearsal into a disposable Neon branch, with the result
+  recorded;
+- failure alerting and an owner responsible for reviewing backup outcomes.
+
+A paid Neon plan with a longer restore window plus weekly logical dumps is an
+acceptable alternative. Either option adds infrastructure, credentials or cost
+and therefore requires approval. Do not treat Neon branch history as a
+substitute for an independent backup.
 
 Until then, production is suitable only for controlled smoke tests and an empty
 or disposable dataset.
