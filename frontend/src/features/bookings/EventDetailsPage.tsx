@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, MapPin, Minus, Plus } from "lucide-react";
+import { ArrowLeft, CalendarDays, MapPin, Minus, Plus } from "lucide-react";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
@@ -88,8 +88,13 @@ export function EventDetailsPage() {
   if (query.isPending) {
     return (
       <Container>
-        <div className="py-16" role="status">
-          Loading event details
+        <div
+          className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_23rem]"
+          role="status"
+        >
+          <span className="sr-only">Loading event details</span>
+          <div className="aspect-video animate-pulse rounded-2xl bg-skeleton" />
+          <div className="h-72 animate-pulse rounded-2xl bg-skeleton" />
         </div>
       </Container>
     );
@@ -99,10 +104,12 @@ export function EventDetailsPage() {
     return (
       <Container>
         <div className="py-16">
-          <h1 className="text-3xl font-semibold">Event unavailable</h1>
-          <p className="mt-3 text-muted-foreground">
-            This event could not be retrieved.
-          </p>
+          <div className="rounded-2xl border border-border bg-surface p-10 text-center">
+            <h1 className="text-3xl font-semibold">Event unavailable</h1>
+            <p className="mt-3 text-muted-foreground">
+              This event could not be retrieved.
+            </p>
+          </div>
         </div>
       </Container>
     );
@@ -110,10 +117,17 @@ export function EventDetailsPage() {
 
   return (
     <Container>
-      <div className="py-10 sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="py-8 sm:py-12">
+        <Link
+          to="/events"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft aria-hidden="true" size={16} />
+          Back to events
+        </Link>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-10">
           <div>
-            <div className="overflow-hidden rounded-2xl">
+            <div className="overflow-hidden rounded-2xl border border-border">
               <EventImage event={event} banner />
             </div>
             {event.image_source_url?.startsWith(
@@ -125,33 +139,35 @@ export function EventDetailsPage() {
                   href={event.image_source_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline"
+                  className="underline underline-offset-2 hover:text-primary"
                 >
                   {event.image_credit || event.image_source || "Photo source"}
                 </a>
               </p>
             ) : null}
-            <p className="mt-8 text-sm font-semibold uppercase tracking-wider text-primary">
-              {event.category}
-            </p>
-            {event.is_demo ? (
-              <p className="mt-2 text-sm font-semibold text-muted-foreground">
-                Demo event
-              </p>
-            ) : null}
-            <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">
+            <div className="mt-8 flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-primary-subtle px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                {event.category}
+              </span>
+              {event.is_demo ? (
+                <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-secondary-foreground">
+                  Demo event
+                </span>
+              ) : null}
+            </div>
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
               {event.name}
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
               Event code: {event.event_code}
             </p>
             {event.description ? (
-              <p className="mt-5 whitespace-pre-line text-muted-foreground">
+              <p className="mt-5 max-w-3xl whitespace-pre-line leading-relaxed text-muted-foreground">
                 {event.description}
               </p>
             ) : null}
             <dl className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <div className="rounded-2xl border border-border bg-surface p-5">
                 <dt className="flex items-center gap-2 text-sm font-medium">
                   <CalendarDays aria-hidden="true" size={18} />
                   Date and time
@@ -160,7 +176,7 @@ export function EventDetailsPage() {
                   {formatEventDate(event.starts_at)}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <div className="rounded-2xl border border-border bg-surface p-5">
                 <dt className="flex items-center gap-2 text-sm font-medium">
                   <MapPin aria-hidden="true" size={18} />
                   Venue
@@ -172,9 +188,9 @@ export function EventDetailsPage() {
             </dl>
           </div>
 
-          <aside className="h-fit rounded-2xl border border-border bg-surface p-6 shadow-sm">
+          <aside className="h-fit rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm lg:sticky lg:top-24">
             <p className="text-sm text-muted-foreground">Ticket price</p>
-            <p className="mt-1 text-2xl font-semibold">
+            <p className="mt-1 text-3xl font-semibold tracking-tight">
               {formatCurrency(event.ticket_price)}
             </p>
             <p className="mt-3 text-sm text-muted-foreground">
@@ -197,7 +213,7 @@ export function EventDetailsPage() {
               <div className="mt-2 flex items-center gap-3">
                 <button
                   type="button"
-                  className="inline-flex size-11 items-center justify-center rounded-lg border border-input-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex size-12 items-center justify-center rounded-xl border border-input-border bg-surface transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-foreground"
                   aria-label="Decrease tickets"
                   disabled={quantity <= 1}
                   onClick={() =>
@@ -211,6 +227,7 @@ export function EventDetailsPage() {
                   type="number"
                   min="1"
                   max={event.available_seats}
+                  className="w-20 text-center"
                   value={quantity}
                   onChange={(changeEvent) =>
                     setQuantity(Number(changeEvent.target.value))
@@ -219,7 +236,7 @@ export function EventDetailsPage() {
                 />
                 <button
                   type="button"
-                  className="inline-flex size-11 items-center justify-center rounded-lg border border-input-border hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex size-12 items-center justify-center rounded-xl border border-input-border bg-surface transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-foreground"
                   aria-label="Increase tickets"
                   disabled={quantity >= event.available_seats}
                   onClick={() =>
@@ -232,7 +249,10 @@ export function EventDetailsPage() {
                 </button>
               </div>
               {quantityError ? (
-                <p className="mt-2 text-sm text-danger" role="alert">
+                <p
+                  className="mt-2 text-sm font-medium text-danger"
+                  role="alert"
+                >
                   {quantityError}
                 </p>
               ) : null}
@@ -240,14 +260,14 @@ export function EventDetailsPage() {
 
             <div className="mt-6 border-t border-border pt-5">
               <p className="text-sm text-muted-foreground">Estimated total</p>
-              <p className="mt-1 text-xl font-semibold">
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
                 {formatCents(estimatedCents)}
               </p>
             </div>
 
             {operationError ? (
               <p
-                className="mt-5 rounded-lg bg-danger-subtle p-4 text-sm text-danger"
+                className="mt-5 rounded-xl bg-danger-subtle p-4 text-sm text-danger"
                 role="alert"
               >
                 {operationError}

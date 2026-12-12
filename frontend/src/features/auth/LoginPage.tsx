@@ -8,8 +8,8 @@ import { Button } from "../../components/ui/Button";
 import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
 import { PasswordInput } from "../../components/ui/PasswordInput";
-import { Container } from "../../components/ui/Container";
 import { ApiError } from "../../lib/api-client";
+import { AuthLayout } from "./AuthLayout";
 import { useAuth } from "./useAuth";
 import { getApiFieldErrors, login } from "./auth-api";
 
@@ -82,17 +82,24 @@ export function LoginPage() {
   });
 
   return (
-    <Container>
-      <div className="mx-auto max-w-md py-12 sm:py-20">
-        <h1 className="text-3xl font-semibold">Log in to Passora</h1>
-        <p className="mt-3 text-muted-foreground">
-          Continue to your events and bookings.
+    <AuthLayout
+      title="Log in to Passora"
+      description="Continue to your events and bookings."
+      footer={
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          New to Passora?{" "}
+          <Link className="font-semibold text-primary" to="/register">
+            Create an account
+          </Link>
         </p>
+      }
+    >
+      <div>
         {location.state &&
         typeof location.state === "object" &&
         "registrationSuccess" in location.state ? (
           <p
-            className="mt-6 rounded-lg bg-success-subtle p-4 text-sm text-success"
+            className="mt-6 rounded-xl bg-success-subtle p-4 text-sm text-success"
             role="status"
           >
             Account created. Log in to continue.
@@ -128,7 +135,7 @@ export function LoginPage() {
           </FormField>
           {errors.root ? (
             <p
-              className="rounded-lg bg-danger-subtle p-4 text-sm text-danger"
+              className="rounded-xl bg-danger-subtle p-4 text-sm text-danger"
               role="alert"
             >
               {errors.root.message}
@@ -142,13 +149,7 @@ export function LoginPage() {
             {mutation.isPending ? "Logging in…" : "Log in"}
           </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          New to Passora?{" "}
-          <Link className="font-semibold text-primary" to="/register">
-            Create an account
-          </Link>
-        </p>
       </div>
-    </Container>
+    </AuthLayout>
   );
 }

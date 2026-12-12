@@ -5,11 +5,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 
 import { Button } from "../../components/ui/Button";
-import { Container } from "../../components/ui/Container";
 import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { ApiError } from "../../lib/api-client";
+import { AuthLayout } from "./AuthLayout";
 import { getApiFieldErrors, register as registerAccount } from "./auth-api";
 
 const registerSchema = z
@@ -89,12 +89,19 @@ export function RegisterPage() {
   });
 
   return (
-    <Container>
-      <div className="mx-auto max-w-md py-12 sm:py-20">
-        <h1 className="text-3xl font-semibold">Create your account</h1>
-        <p className="mt-3 text-muted-foreground">
-          Register to discover events and reserve tickets.
+    <AuthLayout
+      title="Create your account"
+      description="Register to discover events and reserve tickets."
+      footer={
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link className="font-semibold text-primary" to="/login">
+            Log in
+          </Link>
         </p>
+      }
+    >
+      <div>
         <form
           className="mt-8 space-y-5"
           onSubmit={handleSubmit(({ name, email, password }) =>
@@ -150,7 +157,7 @@ export function RegisterPage() {
           </FormField>
           {errors.root ? (
             <p
-              className="rounded-lg bg-danger-subtle p-4 text-sm text-danger"
+              className="rounded-xl bg-danger-subtle p-4 text-sm text-danger"
               role="alert"
             >
               {errors.root.message}
@@ -164,13 +171,7 @@ export function RegisterPage() {
             {mutation.isPending ? "Creating account…" : "Create account"}
           </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link className="font-semibold text-primary" to="/login">
-            Log in
-          </Link>
-        </p>
       </div>
-    </Container>
+    </AuthLayout>
   );
 }

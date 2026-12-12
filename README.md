@@ -785,11 +785,11 @@ npm run build
 |---|---|---|
 | Backend statement coverage | At least 85% | 95% (branch-enabled run) |
 | Critical business services | Aim for 95% or higher | Bookings 98%, auth service 96%, events service 93% |
-| Frontend coverage | Aim for 75% or higher | 93.9% statements, 83.9% branches |
+| Frontend coverage | Aim for 75% or higher | 90.6% statements, 84.4% branches |
 | Backend unit tests | Pass | 285 tests pass in total (unit, integration, concurrency) |
 | API integration tests | Pass | Pass |
 | PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
-| Frontend interaction tests | Pass | 63 tests pass |
+| Frontend interaction tests | Pass | 76 tests pass |
 | End-to-end journeys | Pass when implemented | Deferred [P1] (QA-002); no Playwright suite yet |
 | Linting | Pass | Ruff and ESLint pass |
 | Type checking | Pass | Mypy and TypeScript pass |
@@ -815,6 +815,8 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
   PostgreSQL database; they are not production data.
 - Health endpoints, metrics, booking idempotency, rate limiting and public
   event endpoints are P1 and not implemented.
+- The P1 cinematic UI/UX redesign is implemented on `feature/ux-redesign` and
+  awaits human approval before merge.
 
 The complete testing strategy is available in [Testing Documentation](docs/TESTING.md).
 
@@ -822,7 +824,8 @@ The complete testing strategy is available in [Testing Documentation](docs/TESTI
 
 Captured from the running application on 2026-12-12 at 1440×900 (desktop) and
 375×812 (mobile emulation) from the local development database. These are
-actual application screenshots, not mockups.
+actual application screenshots, not mockups. The dark theme is the cinematic
+default; one light-theme capture demonstrates the supported dual theme.
 
 ### Customer Experience
 
@@ -841,6 +844,10 @@ _Registration._
 ![Event discovery](docs/screenshots/customer-event-discovery.png)
 
 _Event discovery with the demo catalogue._
+
+![Event discovery in light theme](docs/screenshots/customer-event-discovery-light.png)
+
+_Event discovery in light theme._
 
 ![Event details](docs/screenshots/customer-event-details.png)
 

@@ -133,10 +133,10 @@ export function EventDiscoveryPage() {
     <Container>
       <div className="py-10 sm:py-14">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
             Upcoming experiences
           </p>
-          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Explore events
           </h1>
           <p className="mt-3 text-muted-foreground">
@@ -183,10 +183,11 @@ export function EventDiscoveryPage() {
         <div className="mt-5 flex gap-2 overflow-x-auto pb-2">
           <button
             type="button"
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${
+            aria-pressed={!filters.category}
+            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
               !filters.category
-                ? "bg-primary text-white"
-                : "border border-border bg-surface text-foreground"
+                ? "border-primary/40 bg-primary-subtle text-primary"
+                : "border-border bg-surface text-foreground hover:bg-muted"
             }`}
             onClick={() => selectCategory()}
           >
@@ -196,10 +197,11 @@ export function EventDiscoveryPage() {
             <button
               key={category}
               type="button"
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${
+              aria-pressed={filters.category === category}
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
                 filters.category === category
-                  ? "bg-primary text-white"
-                  : "border border-border bg-surface text-foreground"
+                  ? "border-primary/40 bg-primary-subtle text-primary"
+                  : "border-border bg-surface text-foreground hover:bg-muted"
               }`}
               onClick={() => selectCategory(category)}
             >
@@ -210,7 +212,7 @@ export function EventDiscoveryPage() {
 
         {advancedOpen ? (
           <form
-            className="mt-6 rounded-xl border border-border bg-surface p-5"
+            className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
             onSubmit={applyAdvancedFilters}
           >
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -292,17 +294,17 @@ export function EventDiscoveryPage() {
               role="status"
             >
               <span className="sr-only">Loading events</span>
-              {[0, 1, 2].map((item) => (
+              {[0, 1, 2, 3, 4, 5].map((item) => (
                 <div
                   key={item}
-                  className="h-96 animate-pulse rounded-xl border border-border bg-muted"
+                  className="h-[26rem] animate-pulse rounded-2xl border border-border bg-skeleton"
                 />
               ))}
             </div>
           ) : null}
 
           {query.isError ? (
-            <div className="rounded-xl border border-danger bg-danger-subtle p-6">
+            <div className="rounded-2xl border border-danger bg-danger-subtle p-6">
               <h2 className="text-lg font-semibold">
                 Unable to retrieve events
               </h2>
@@ -323,7 +325,7 @@ export function EventDiscoveryPage() {
           ) : null}
 
           {query.isSuccess && query.data.length === 0 ? (
-            <div className="rounded-xl border border-border bg-surface p-8 text-center">
+            <div className="rounded-2xl border border-border bg-surface p-10 text-center">
               <h2 className="text-lg font-semibold">
                 {hasFilters(filters)
                   ? "No events match your filters"
@@ -353,7 +355,7 @@ export function EventDiscoveryPage() {
                 {query.data.length}{" "}
                 {query.data.length === 1 ? "event" : "events"}
               </p>
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {query.data.map((item) => (
                   <EventCard key={item.id} event={item} />
                 ))}

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
@@ -69,13 +70,15 @@ export function MyBookingsPage() {
   return (
     <Container>
       <div className="py-10 sm:py-14">
-        <h1 className="text-3xl font-semibold sm:text-4xl">My bookings</h1>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          My bookings
+        </h1>
         <p className="mt-3 text-muted-foreground">
-          Review your upcoming, past, and cancelled reservations.
+          Your upcoming experiences and reservation history.
         </p>
 
         <div
-          className="mt-8 flex gap-2 border-b border-border"
+          className="mt-8 flex w-fit gap-1 rounded-2xl border border-border bg-muted p-1.5"
           role="tablist"
           aria-label="Booking lifecycle"
         >
@@ -85,10 +88,10 @@ export function MyBookingsPage() {
               type="button"
               role="tab"
               aria-selected={activeTab === tab.value}
-              className={`min-h-11 px-4 text-sm font-semibold ${
+              className={`min-h-11 rounded-xl px-4 text-sm font-semibold transition-colors ${
                 activeTab === tab.value
-                  ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground"
+                  ? "bg-surface text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => setActiveTab(tab.value)}
             >
@@ -98,9 +101,14 @@ export function MyBookingsPage() {
         </div>
 
         <div className="mt-6">
-          {query.isPending ? <p role="status">Loading bookings</p> : null}
+          {query.isPending ? (
+            <div role="status">
+              <span className="sr-only">Loading bookings</span>
+              <div className="h-44 animate-pulse rounded-2xl bg-skeleton" />
+            </div>
+          ) : null}
           {query.isError ? (
-            <div className="rounded-xl border border-danger bg-danger-subtle p-6">
+            <div className="rounded-2xl border border-danger bg-danger-subtle p-6">
               <h2 className="font-semibold">Unable to retrieve bookings</h2>
               <Button
                 type="button"
@@ -113,13 +121,19 @@ export function MyBookingsPage() {
             </div>
           ) : null}
           {query.isSuccess && filteredBookings.length === 0 ? (
-            <div className="rounded-xl border border-border bg-surface p-8 text-center">
+            <div className="rounded-2xl border border-border bg-surface p-10 text-center">
               <h2 className="text-lg font-semibold">
                 No {activeTab.toLowerCase()} bookings
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 Your reservations in this lifecycle will appear here.
               </p>
+              <Link
+                to="/events"
+                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              >
+                Explore Events
+              </Link>
             </div>
           ) : null}
           {query.isSuccess && filteredBookings.length > 0 ? (
