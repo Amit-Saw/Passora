@@ -71,6 +71,10 @@ export function LandingPage() {
         <HeroAtmosphereCanvas />
         <div
           aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#090A10]/75 via-[#090A10]/35 to-transparent"
+        />
+        <div
+          aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.16),transparent_60%)]"
         />
         <Container className="relative">

@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HeroAtmosphereCanvas } from "./HeroAtmosphereCanvas";
@@ -38,5 +38,26 @@ describe("hero atmosphere canvas", () => {
     );
     expect(getContext).not.toHaveBeenCalled();
     expect(requestFrame).not.toHaveBeenCalled();
+  });
+
+  it("pauses while the document is hidden and resumes only when visible", () => {
+    installMatchMedia(false);
+    let hidden = true;
+    vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      setTransform: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const requestFrame = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockReturnValue(1);
+
+    const { unmount } = render(<HeroAtmosphereCanvas />);
+    expect(requestFrame).not.toHaveBeenCalled();
+    hidden = false;
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+    hidden = true;
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    unmount();
   });
 });
