@@ -130,3 +130,12 @@ def test_lock_timeout_is_retryable_and_does_not_change_inventory(
         ).scalar_one()
     assert row == (2, 2)
     assert bookings == 0
+
+
+def test_health_endpoint_reports_database_readiness(auth_client: TestClient) -> None:
+    response = auth_client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert "postgres" not in response.text.lower()
+    assert "password" not in response.text.lower()
