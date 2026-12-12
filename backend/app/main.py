@@ -35,6 +35,7 @@ from app.core.error_handlers import (
     operational_error_handler,
     validation_exception_handler,
 )
+from app.core.health import router as health_router
 from app.modules.auth.exceptions import (
     AuthenticationError,
     EmailAlreadyExists,
@@ -117,6 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(BookingNotFound, booking_not_found_handler)
     application.add_exception_handler(BookingOwnershipRequired, booking_ownership_required_handler)
     application.add_exception_handler(BookingAlreadyCancelled, booking_already_cancelled_handler)
+    application.include_router(health_router)
     application.include_router(api_router)
     return application
 
