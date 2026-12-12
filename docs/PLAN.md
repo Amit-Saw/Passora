@@ -102,18 +102,21 @@ A task must not be marked DONE merely because implementation code exists.
 
 ## 5. Current Execution State
 
-    Current phase: Phase 8 — Core Product Verification
-    Current task: REL-001 — Documentation and Final Verification
-    Task status: BLOCKED
-    Last completed task: QA-001 — P0 Product Audit
+    Current phase: Phase 11 — Final Release
+    Current task: REL-002 — Repository and Release Packaging
+    Task status: IN_PROGRESS
+    Last completed task: UX-009 — Final UI Refinements
     Backend status: P0 approved and integrated into main
-    Frontend status: P0 gate approved; UI-001–UI-007 implemented and verified
+    Frontend status: UI-001–UI-007 and UX-001–UX-009 verified
     Database status: Demo migration applied; 60 matching local development events
-    Test status: 285 backend tests passing; 63 frontend tests passing
+    Test status: Feature CI passed; 81 frontend tests passing
     Deployment status: Not deployed
-    Next action: Obtain original AI conversation records before resuming REL-001
+    Next action: Verify main CI and continue REL-002 release audit
 
-QA-002, REL-001, REL-002 and subsequent tasks remain TODO.
+Original AI conversation preservation is explicitly owner-deferred, not
+completed, and does not block development, release preparation or deployment.
+REL-002 may proceed under this approved dependency exception. QA-002 remains
+TODO; screen-reader testing has not been performed.
 
 Update this section after each approved task completion.
 
@@ -1992,6 +1995,26 @@ feature branch was merged into `main` by merge commit
 `8fa6ff1080db4451651ab54ce915e07d74328820`, preserving all 15 commits
 and TDD history. No deployment occurred.
 
+### UX-009 — Final UI Refinements [P1]
+
+Status: DONE (2026-12-12, human visual review approved). The permanent demo
+banner was replaced with a keyboard-accessible, dismissible first-visit notice
+with locally persisted dismissal and a header control to reopen it. The hero
+uses four independently phased Canvas 2D beams with reduced-motion and
+visibility safeguards. Eight README image links point to genuine browser
+captures of the running application. Backend contracts, demo badges, photo
+attribution and booking behaviour are unchanged.
+
+RED `20c0c7a`, GREEN `24b6f5b` and capture `ad0ded9` remain separate commits,
+preserved by merge commit `6257c2c5c5e23fef6131cd7c338ec99477ee9ee4`.
+Feature CI 48959416747 passed backend and frontend; 81 frontend tests, lint,
+typecheck and build passed locally. Browser review found no document overflow
+in 84 route/theme/width combinations from 320–1920px. A local coverage run
+reported one unexplained failure without captured details; a subsequent
+coverage run passed (94.12% statements, 84.74% branches), as did feature CI.
+Screen-reader testing has not been performed and Playwright E2E (QA-002)
+remains unimplemented. No production deployment occurred.
+
 ## 15. Phase 10 — Infrastructure and Deployment
 
 ### OPS-001 — Full-Stack Containers and CI
@@ -2074,12 +2097,12 @@ Acceptance:
 - Fresh-clone setup succeeds.
 - Human review is complete.
 
-Status: BLOCKED (2026-12-12) — only on the mandatory original AI conversation
-records. Approved preservation methods are original exports, accessible share
-links, or complete verbatim transcripts. None has been supplied for AI-001
-(ChatGPT) through AI-007 (OpenCode); `prompts/` contains only `INDEX.md`, which
-records the sessions and this limitation. No export mechanism is exposed by the
-current tooling. Nothing was fabricated.
+Status: REVIEW (2026-12-12). Original AI conversation preservation is
+deferred by explicit project-owner decision; the requirement and approved
+methods (exports, accessible share links, or complete verbatim transcripts)
+remain intact. No record is verified as preserved. Preservation is not a
+development, release-preparation or deployment gate; other acceptance
+conditions and human review still require verification.
 
 Independent release tasks completed on 2026-12-12:
 - README finalized with actual versions, setup commands, screenshots, test and
@@ -2098,9 +2121,8 @@ Independent release tasks completed on 2026-12-12:
 - Dependency audit: production frontend dependencies report 0 vulnerabilities;
   the full development tree reports 13 (11 moderate, 2 critical, in dev
   tooling) and is recorded as a limitation rather than silently ignored.
-- Conversation preservation remains the sole blocker; REL-001 cannot be marked
-  complete until the records are supplied or a preservation method is executed
-  and verified.
+- Conversation preservation remains incomplete and owner-deferred, not a
+  release gate. Do not represent missing records as preserved.
 
 ### REL-002 — Repository and Release Packaging
 
@@ -2133,6 +2155,12 @@ Proposed release tag:
     v1.0.0
 
 Use the approved bundle filename and packaging commands from ENGINEERING.md.
+
+Status: IN_PROGRESS. UX-009 is approved and merged; continue repository,
+attribution, secret, remote and artifact-readiness checks. Release tag, bundle
+filename, bundle creation and deployment still require separate approvals.
+The original checkout contains user-owned uncommitted documentation,
+configuration and demo-source files; do not stage, discard or overwrite them.
 
 ## 17. Optional Backlog [P2]
 
@@ -2471,6 +2499,7 @@ Include only relevant document references in each actual task prompt.
 | UX-006 | P1 | DONE |
 | UX-007 | P1 | DONE |
 | UX-008 | P1 | DONE |
+| UX-009 | P1 | DONE |
 
 ### Verification, Enhancements, and Release
 
@@ -2484,16 +2513,16 @@ Include only relevant document references in each actual task prompt.
 | QA-002 | P1 | TODO |
 | OPS-001 | P1 | TODO |
 | OPS-002 | P1 | TODO |
-| REL-001 | P0 | BLOCKED |
-| REL-002 | P0 | TODO |
+| REL-001 | P0 | REVIEW |
+| REL-002 | P0 | IN_PROGRESS |
 
 ### Progress Summary
 
 | Category | Total | Completed |
 |---|---:|---:|
 | P0 tasks | 32 | 23 |
-| P1 tasks | 16 | 10 |
-| Planned implementation tasks | 48 | 33 |
+| P1 tasks | 17 | 11 |
+| Planned implementation tasks | 49 | 34 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
