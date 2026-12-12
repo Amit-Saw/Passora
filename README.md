@@ -140,7 +140,7 @@ The current implementation status is maintained in docs/PLAN.md.
 | Vitest 3.2.7 | Frontend testing |
 | React Testing Library 16.3.0 | Component interaction testing |
 | MSW 2.15.0 | Controlled frontend API responses |
-| Playwright | Planned end-to-end testing [P1] |
+| Playwright | End-to-end browser testing |
 | Ruff 0.17.7 | Python linting and formatting |
 | Mypy 2.4.1 | Python static type checking |
 | ESLint 9.39.5 and Prettier 3.10.2 | Frontend code quality |
@@ -745,7 +745,7 @@ npm run test:coverage
 
 ### End-to-End Testing
 
-When Playwright integration is available:
+When a local PostgreSQL test container and Chromium are available:
 
 ```bash
 npx playwright install chromium
@@ -796,7 +796,7 @@ npm run build
 | API integration tests | Pass | Pass |
 | PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
 | Frontend interaction tests | Pass | 83 tests pass |
-| End-to-end journeys | Pass when implemented | Deferred [P1] (QA-002); no Playwright suite yet |
+| End-to-end journeys | Pass when implemented | 8 Playwright checks pass locally: E2E-01–E2E-05 plus three axe accessibility scans |
 | Linting | Pass | Ruff and ESLint pass |
 | Type checking | Pass | Mypy and TypeScript pass |
 | Production build | Pass | Vite production build passes |
@@ -810,7 +810,9 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 
 ### Known Limitations
 
-- Automated Playwright end-to-end tests (QA-002) are P1 and not implemented.
+- Automated Playwright E2E (QA-002) passes locally (8 checks) but is not yet wired
+  into CI; manual screen-reader verification is prepared but not executed
+  (`docs/SCREEN_READER_CHECKLIST.md`).
 - Responsive checks used emulated viewports; no physical-device or screen-reader
   testing has been performed. No formal WCAG compliance is claimed.
 - Original ChatGPT, Copilot and OpenCode conversation records are not yet preserved in

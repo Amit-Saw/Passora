@@ -103,6 +103,7 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, final release documentation, and v1.0.0 tag/bundle packaging | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-010 | OpenCode with SubQ Savant 1.4 Free | Release publication verification, Playwright E2E and automated accessibility suite, and production backup/rehearsal planning | REL-002; QA-002; OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
 complete verbatim transcript has been verified for AI-001–AI-009. Those three
