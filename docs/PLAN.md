@@ -109,9 +109,9 @@ A task must not be marked DONE merely because implementation code exists.
     Backend status: P0 approved and integrated into main
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified
     Database status: Demo migration applied; 60 matching local development events
-    Test status: Feature CI passed; 81 frontend tests passing
+    Test status: Main CI passed on 178db2f; 81 frontend tests passing
     Deployment status: Not deployed
-    Next action: Verify main CI and continue REL-002 release audit
+    Next action: Continue REL-002 audit; request release approvals before tagging
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2014,6 +2014,8 @@ reported one unexplained failure without captured details; a subsequent
 coverage run passed (94.12% statements, 84.74% branches), as did feature CI.
 Screen-reader testing has not been performed and Playwright E2E (QA-002)
 remains unimplemented. No production deployment occurred.
+Main CI run 48960178935 passed backend and frontend after the merge and
+the UX-009 completion record.
 
 ## 15. Phase 10 — Infrastructure and Deployment
 
@@ -2161,6 +2163,21 @@ attribution, secret, remote and artifact-readiness checks. Release tag, bundle
 filename, bundle creation and deployment still require separate approvals.
 The original checkout contains user-owned uncommitted documentation,
 configuration and demo-source files; do not stage, discard or overwrite them.
+Read-only checks on merged `main` at `178db2f`: clean detached integration
+worktree; remote main accessible at that commit; 214 tracked files including
+46 backend test files, 15 frontend test files, 5 versioned migrations and both
+lockfiles; no tracked generated or credential filenames; no `v1.0.0` tag.
+A narrow tracked-text scan found six database URLs, classified as README
+placeholders or test fixtures; this does not replace a full history/secret
+review. Historical metadata still has 1 ChatGPT and 5 OpenCode trailers with
+the disallowed `AI@users.noreply.github.com` address, plus 48 Copilot GitHub
+account trailers not verified under the current attribution policy. Preserve
+history and request human review. Committed README and `prompts/INDEX.md`
+still contain outdated REL-001-blocked wording; their corrected versions are
+uncommitted in the original checkout and must not be staged here. Reconcile
+those documents with the owner before final release packaging. Bundle,
+fresh-clone verification on the final release reference and final release
+approval remain pending.
 
 ## 17. Optional Backlog [P2]
 
