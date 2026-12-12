@@ -299,34 +299,18 @@ make a run appear successful.
 The local drill already verifies the archive and integrity checks against
 PostgreSQL 17.12. Production runs PostgreSQL 18 on Neon, so a matching rehearsal
 is still required. The current `postgres_restore_drill.py` refuses non-loopback
-hosts by design; do not weaken that guard. Rehearse inside a disposable Neon
-branch with a reviewed procedure or an explicitly approved extension of the
-script.
+hosts by design; do not weaken that guard.
 
-Proposed steps, each gated by separate approval where it touches production:
+The first rehearsal must use **non-production resources only**: a disposable
+Neon project on the Free plan, PostgreSQL 18 client tools, and a local
+development archive. The step-by-step procedure, verification queries, evidence
+record and guardrails are in `docs/NEON_RESTORE_REHEARSAL.md`. No Neon project
+has been created or modified.
 
-1. Install PostgreSQL 18 client tools on the runner and verify
-   `pg_dump --version` and `pg_restore --version` report 18.x.
-2. With approval, create a disposable Neon branch from the production branch
-   using the Neon console or `neonctl` (not currently installed or configured).
-   The branch must never be promoted or attached to production compute.
-3. Take a read-only dump of production with the approved backup role and
-   encrypt it as usual.
-4. Validate the archive with `pg_restore --list`, decrypt to an encrypted
-   temporary volume, and restore into the disposable branch with
-   `pg_restore --exit-on-error --no-owner --no-privileges`.
-5. Verify the Alembic revision, public table count, user/event/booking counts,
-   inventory bounds (`0 <= available_seats <= total_capacity`), and that
-   allocated seats reconcile with confirmed bookings. Run read-only application
-   smoke checks against the branch only.
-6. Record the evidence in this document, delete the dump and passphrase from the
-   temporary volume, and drop the branch with approval.
-7. On failure, keep the branch for investigation but never route production
-   traffic to it. Report the failure rather than retrying destructively.
-
-Prerequisites not yet available: production dump approval, a Neon API key or
-CLI session, PostgreSQL 18 client tools, a disposable branch, and independent
-storage credentials.
+A rehearsal that dumps or branches from production is a separate, later gate
+requiring explicit approval, a read-only production role, and an isolated
+branch that is never promoted or attached to production compute. Do not take a
+production dump merely to validate the tooling.
 
 ### Point-in-time recovery
 

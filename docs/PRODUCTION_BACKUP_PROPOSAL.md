@@ -139,3 +139,80 @@ before real customer data is enabled.
 - No PostgreSQL 18 restore rehearsal has been performed; the current drill used
   local PostgreSQL 17.12.
 - Costs exclude taxes, egress beyond B2's free allowance, and any paid support.
+
+## 9. Review of Option A
+
+Verdict: **approvable for early production only with the conditions below.**
+It is cheap and materially better than PITR alone, but it is not yet a
+complete recovery capability.
+
+### Cost
+
+- $21.86/month at 5 GB is dominated by Neon compute ($19.35, 88%). The estimate
+  assumes a 0.25 CU endpoint running 730 hours; scale-to-zero lowers it but adds
+  cold-start latency. Neon is usage-based, so a traffic spike or a disabled
+  scale-to-zero policy can raise the bill without warning. Configure a billing
+  alert before enabling real data.
+- Storage sensitivity (Neon storage plus B2 archives): 5 GB ≈ $21.86; 50 GB
+  ≈ $41.46; 250 GB ≈ $128.56. The 50/250 GB figures add Neon storage
+  ($17.50/$87.50) and B2 ($4.21/$21.31) to the same compute and history lines.
+- GitHub Actions scheduled minutes are free only while the repository is
+  public. A private repository changes that line item. Healthchecks Hobbyist
+  is email-only; SMS or phone escalation needs the $20 Business plan.
+
+### Encryption
+
+- AES-256-CBC with PBKDF2 (210,000 iterations) protects confidentiality if the
+  passphrase is strong, but CBC is not authenticated and the SHA-256 sidecar is
+  unkeyed. An attacker with write access to the bucket could replace both the
+  archive and its sidecar. Object lock, versioning and least-privilege keys are
+  therefore integrity controls, not optional extras.
+- The passphrase has a single owner. Its loss makes every archive
+  unrecoverable. Before real data, store a sealed copy in a second
+  owner-controlled secret location or use two-person access.
+- A future tooling change should move to authenticated encryption (for example
+  `age` or AES-GCM). Server-side encryption at B2 is additional protection, not
+  a substitute for client-side encryption.
+
+### Retention
+
+- 30 daily plus 12 monthly archives satisfies a 24-hour RPO and a one-year
+  audit horizon. Lifecycle rules at 35 and 400 days leave margin over the
+  script's deletion logic.
+- Versioning plus object lock can silently accumulate non-current versions and
+  cost. Set a noncurrent-version expiry and a bounded object-lock duration.
+- Passphrase rotation requires decrypting and re-encrypting every retained
+  archive. Plan it as a controlled operation with a two-person verification.
+
+### Restore reliability
+
+- The 7-day Neon PITR window on Launch covers accidental writes better than
+  daily dumps; the dumps cover provider-level loss. Keep both.
+- A 4-hour RTO is untested at realistic size. Restoring 250 GB over a WAN may
+  exceed it. Measure duration in the first PostgreSQL 18 rehearsal.
+- The current drill verifies structure, revision, row counts and inventory, but
+  not that the application works against the restored database. Add a
+  quarterly read-only application smoke check.
+- Test a randomly chosen archive, not only the newest one, to catch corruption
+  in older retained copies.
+- One B2 region and one Neon region leave a regional-loss risk. Document it as
+  accepted or add a second off-project copy.
+
+### Operational risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Production secrets in a public-repo Actions workflow | Protected GitHub environment with required reviewers, no secrets to pull requests, least-privilege storage key |
+| Runner compromise | Read-only database role, narrow bucket prefix, passphrase only on the runner, consider a dedicated host |
+| Single owner / bus factor | Add a second responder before real customer data |
+| Missed heartbeat or alert fatigue | Test the alert path during setup; review monthly |
+| PostgreSQL client/server version mismatch | Assert `pg_dump --version` matches production before every run |
+| Silent backup failure | Dead-man's-switch heartbeat, non-zero exit alerts, monthly drill |
+| Billing spike | Neon and B2 budget alerts |
+| Bucket deletion or object-lock friction | Lifecycle rules, versioned bucket, documented recovery of accidentally deleted objects |
+| Passphrase loss | Sealed second copy or two-person access |
+| Clock/timezone errors | Schedule and log in UTC |
+
+Residual risks requiring explicit owner acceptance: single-region storage,
+single-owner key custody, email-only alerting on the free tier, and an
+unmeasured RTO until the first Neon rehearsal.
