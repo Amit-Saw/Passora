@@ -2093,6 +2093,21 @@ Status (2026-12-12): **TODO.** `render.yaml` and `frontend/vercel.json` are
 prepared, but no Render or Vercel resources exist and no deployment occurred.
 Production backups, secrets and final authorization remain outstanding.
 
+Backup-safety implementation (2026-12-12): **DONE (code only).** Off-site
+encrypted upload/readback verification, failure signaling, post-verification
+success heartbeat, and 30-daily/12-monthly retention are implemented and
+tested. The PostgreSQL 18 non-production rehearsal procedure validates the
+decrypted archive and uses a separate `postgres` maintenance connection for
+cleanup. Feature-branch GitHub CI run `48994176873` passed: 340 backend tests
+with OpenSSL exercised, frontend, and Chromium/Firefox/WebKit E2E.
+
+**Operational gates remain pending:** verify real B2 upload/download,
+versioning, object lock, lifecycle and alerts with approved infrastructure;
+perform and record the PostgreSQL 18 restore rehearsal on a disposable
+non-production Neon project. No production backup provisioned or verified;
+OPS-001 and OPS-002 remain TODO. Do not enable real data or deploy without
+their other approvals and acceptance gates.
+
 ## 16. Phase 11 — Final Release
 
 ### REL-001 — Documentation and Final Verification

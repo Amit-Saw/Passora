@@ -148,7 +148,11 @@ application code:
 
 - `scripts/postgres_backup.py` runs `pg_dump --format=custom`, validates the
   archive with `pg_restore --list`, encrypts it, writes a SHA-256 sidecar and
-  metadata, applies retention, and optionally posts a success heartbeat.
+  metadata, and can upload/read back all three objects from an independent
+  S3-compatible bucket. Off-site mode keeps 30 daily and 12 first-of-month
+  archives; only after verified upload and retention does it post success.
+  Failure posts a separate alert (and a missed success triggers the dead-man's
+  switch). Local-only drill mode does not send a success heartbeat.
 - `scripts/postgres_restore_drill.py` verifies the sidecar, decrypts into a
   temporary directory, restores with `pg_restore --exit-on-error`, checks the
   Alembic revision, table count, row counts and inventory bounds, and can drop
@@ -177,10 +181,13 @@ Daily backup example:
 python scripts/postgres_backup.py \
   --database-url "$DATABASE_URL_UNPOOLED" \
   --allow-remote \
-  --output-dir /var/backups/passora \
-  --passphrase-file /etc/passora/backup.passphrase \
+  --output-dir "$BACKUP_WORK_DIR" \
+  --passphrase-file "$BACKUP_PASSPHRASE_FILE" \
   --retention-days 30 \
-  --webhook-url "$BACKUP_HEARTBEAT_URL"
+  --s3-bucket "$BACKUP_BUCKET" \
+  --s3-endpoint-url "$BACKUP_S3_ENDPOINT" \
+  --webhook-url "$BACKUP_HEARTBEAT_URL" \
+  --failure-webhook-url "$BACKUP_FAILURE_URL"
 ```
 
 Use a dedicated read-only PostgreSQL role with `CONNECT` and `SELECT`
@@ -189,9 +196,13 @@ encrypted archive, sidecar and metadata outside the Neon project, with at least
 one copy in a separate failure domain. Keep the passphrase outside both the
 repository and the backup storage; losing it makes the archives unrecoverable.
 
-Run the backup daily from a scheduler. Alert on a non-zero exit and on any
-success heartbeat older than 26 hours. Retention defaults to 30 days and removes
-only files matching the generated backup naming pattern. Rotation of the
+Run the backup daily from a scheduler with PostgreSQL 18 tools, OpenSSL and the
+AWS CLI installed. Provide least-privilege `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY` only to the runner, not to the Render application.
+Alert on a non-zero exit and on any success heartbeat older than 26 hours.
+Off-site pruning affects only generated keys beneath the configured prefix;
+bucket versioning/object lock still require separately configured lifecycle
+expiry for non-current versions. Rotation of the
 passphrase requires decrypting and re-encrypting retained archives through an
 approved procedure.
 
@@ -268,7 +279,10 @@ python scripts/postgres_backup.py \
   --output-dir "$BACKUP_WORK_DIR" \
   --passphrase-file "$BACKUP_PASSPHRASE_FILE" \
   --retention-days 30 \
-  --webhook-url "$BACKUP_HEARTBEAT_URL"
+  --s3-bucket "$BACKUP_BUCKET" \
+  --s3-endpoint-url "$BACKUP_S3_ENDPOINT" \
+  --webhook-url "$BACKUP_HEARTBEAT_URL" \
+  --failure-webhook-url "$BACKUP_FAILURE_URL"
 ```
 
 Scheduler options, either of which requires approval:
@@ -277,17 +291,15 @@ Scheduler options, either of which requires approval:
   wrapper reads a root-owned `EnvironmentFile` (mode 0600), runs the command
   above, uploads the artifact, verifies it, and only then records success.
 - A scheduled GitHub Actions workflow in a protected `production-backup`
-  environment with encrypted secrets, concurrency 1, artifact upload, and a
-  failure heartbeat. No workflow has been added.
+  environment with encrypted secrets, concurrency 1, and a failure heartbeat.
+  No workflow has been added. Scheduled workflows with required reviewers need
+  an approved, reliable execution path before real data is enabled.
 
-Upload and verification sketch (bucket names and keys are placeholders):
-
-```bash
-aws s3 cp "$artifact" "s3://passora-backups/postgres/daily/$(date -u +%Y/%m)/" \
-  --sse aws:kms --only-show-errors
-aws s3api head-object --bucket passora-backups \
-  --key "postgres/daily/$(date -u +%Y/%m)/$(basename "$artifact")"
-```
+The script uploads each encrypted artifact, checksum and metadata, downloads
+them again, and compares content hashes before it signals success. B2 bucket
+server-side encryption, versioning, object-lock retention and lifecycle rules
+are configured separately by the owner; do not use the AWS-specific `aws:kms`
+upload flag for a B2 endpoint.
 
 Failure procedure: retry once after checking database reachability, disk space
 and client-tool versions. Two consecutive failures trigger an escalation and a

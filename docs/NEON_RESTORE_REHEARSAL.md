@@ -69,13 +69,17 @@ Record the archive name and its SHA-256 sidecar value.
 1. In the Neon console, create a separate non-production project on the Free
    plan, or use an existing project containing only disposable data.
 2. Confirm its PostgreSQL version is 18.
-3. Copy its **direct** connection string into `DRILL_DATABASE_URL` in the local
-   shell. Use `sslmode=require`.
-4. Create the drill database:
+3. Copy its **direct** connection string for the maintenance database (`postgres`)
+   into `DRILL_MAINTENANCE_URL` in a protected local shell. Use `sslmode=require`;
+   verify the exact host against the disposable project in the console. Do not
+   print or paste a credential into logs or Git.
+4. Create a *new* drill database from the maintenance connection; do not drop
+   or reuse an existing database:
 
 ```bash
-psql "$DRILL_DATABASE_URL" -c 'CREATE DATABASE passora_restore_drill_20261212;'
-export DRILL_DATABASE_URL="<same connection string with database passora_restore_drill_20261212>"
+psql "$DRILL_MAINTENANCE_URL" -v ON_ERROR_STOP=1 \
+  -c 'CREATE DATABASE passora_restore_drill_20261212;'
+# Set DRILL_DATABASE_URL to the same disposable host with this new database name.
 ```
 
 ### Step 4 - Prove the target is not production
@@ -97,16 +101,18 @@ Abort on any mismatch.
 ### Step 5 - Validate and decrypt the archive
 
 ```bash
-pg_restore --list "$BACKUP_FILE" > "$DRILL_WORK_DIR/archive.list"
+(cd "$(dirname "$BACKUP_FILE")" && sha256sum -c "$(basename "$BACKUP_FILE" .enc).sha256")
 
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 210000 -salt \
   -in "$BACKUP_FILE" \
   -out "$DRILL_WORK_DIR/dump" \
   -pass file:"$BACKUP_PASSPHRASE_FILE"
+test -s "$DRILL_WORK_DIR/dump"
+pg_restore --list "$DRILL_WORK_DIR/dump" > "$DRILL_WORK_DIR/archive.list"
 ```
 
 Confirm the decrypted file is non-empty and that the archive list contains the
-expected Passora tables.
+expected Passora tables. Never run `pg_restore --list` against the encrypted file.
 
 ### Step 6 - Restore
 
@@ -162,10 +168,13 @@ the restored database requires a separate approval.
 
 Record the evidence, then:
 
-1. Drop the drill database:
+1. Drop the drill database **using the maintenance connection** (never connect
+   to the database being dropped). Confirm the disposable host and database
+   name again immediately before doing so:
 
 ```bash
-psql "$DRILL_DATABASE_URL" -c 'DROP DATABASE passora_restore_drill_20261212;'
+psql "$DRILL_MAINTENANCE_URL" -v ON_ERROR_STOP=1 \
+  -c 'DROP DATABASE passora_restore_drill_20261212 WITH (FORCE);'
 ```
 
 2. Delete the disposable Neon project in the console (approved resource

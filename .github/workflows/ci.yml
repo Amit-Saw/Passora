@@ -103,13 +103,16 @@ jobs:
         run: uv run alembic upgrade head
 
       - name: Run Ruff lint
-        run: uv run ruff check .
+        run: uv run ruff check . ../scripts
 
       - name: Check Ruff formatting
-        run: uv run ruff format --check .
+        run: uv run ruff format --check . ../scripts
 
       - name: Run mypy
         run: uv run mypy app tests
+
+      - name: Require OpenSSL for backup encryption test
+        run: openssl version
 
       - name: Run tests with coverage
         run: uv run pytest --cov=app --cov-report=term-missing --cov-report=xml

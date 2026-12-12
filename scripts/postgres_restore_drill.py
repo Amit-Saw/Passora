@@ -81,7 +81,10 @@ def verify_checksum(backup: Path) -> str:
     sidecar = backup.with_suffix(".sha256")
     if not sidecar.is_file():
         raise DrillError(f"checksum sidecar not found: {sidecar.name}")
-    expected = sidecar.read_text(encoding="utf-8").split()[0]
+    tokens = sidecar.read_text(encoding="utf-8").split()
+    if not tokens or not re.fullmatch(r"[0-9a-f]{64}", tokens[0]):
+        raise DrillError("encrypted backup checksum sidecar is invalid")
+    expected = tokens[0]
     actual = sha256_file(backup)
     if expected != actual:
         raise DrillError("encrypted backup checksum does not match its sidecar")
@@ -128,7 +131,7 @@ def pg_environment(target: dict[str, str | int]) -> dict[str, str]:
 
 
 def admin_command(
-    target: dict[str, str | int], sql: str, docker_container: str | None
+    target: dict[str, str | int], sql: str, docker_container: str | None, psql: str = "psql"
 ) -> list[str]:
     if docker_container:
         return [
@@ -146,7 +149,7 @@ def admin_command(
             sql,
         ]
     return [
-        "psql",
+        psql,
         "--host",
         str(target["host"]),
         "--port",
@@ -210,9 +213,57 @@ def recreate_database(target: dict[str, str | int], docker_container: str | None
         admin_command(
             target, f'DROP DATABASE IF EXISTS "{database}" WITH (FORCE);', docker_container
         ),
+        env=pg_environment(target),
         capture=True,
     )
-    run(admin_command(target, f'CREATE DATABASE "{database}";', docker_container), capture=True)
+    run(
+        admin_command(target, f'CREATE DATABASE "{database}";', docker_container),
+        env=pg_environment(target),
+        capture=True,
+    )
+
+
+def drop_database(
+    target: dict[str, str | int], docker_container: str | None, psql: str = "psql"
+) -> None:
+    run(
+        admin_command(
+            target,
+            f'DROP DATABASE IF EXISTS "{target["database"]}" WITH (FORCE);',
+            docker_container,
+            psql,
+        ),
+        env=pg_environment(target),
+        capture=True,
+    )
+
+
+def validate_archive(
+    backup: Path, passphrase: Path, dump_path: Path, openssl: str, pg_restore: str
+) -> str:
+    checksum = verify_checksum(backup)
+    validate_passphrase_file(passphrase)
+    run(
+        [
+            openssl,
+            "enc",
+            "-d",
+            f"-{CIPHER}",
+            "-pbkdf2",
+            "-iter",
+            str(PBKDF2_ITERATIONS),
+            "-in",
+            str(backup),
+            "-out",
+            str(dump_path),
+            "-pass",
+            f"file:{passphrase}",
+        ]
+    )
+    if not dump_path.is_file() or dump_path.stat().st_size == 0:
+        raise DrillError("decrypted archive is empty")
+    run([pg_restore, "--list", str(dump_path)], capture=True)
+    return checksum
 
 
 def restore(
@@ -322,47 +373,22 @@ def main(argv: list[str] | None = None) -> int:
     backup = Path(args.backup_file).expanduser().resolve()
     if not backup.is_file():
         raise DrillError(f"backup file not found: {backup}")
-    validate_passphrase_file(Path(args.passphrase_file).expanduser().resolve())
+    passphrase = Path(args.passphrase_file).expanduser().resolve()
     target = parse_database_url(args.drill_database_url)
     if (
         args.docker_container
         and not args.docker_container.replace("-", "").replace("_", "").isalnum()
     ):
         raise DrillError("docker container name contains unsupported characters")
-    checksum = verify_checksum(backup)
-
     with tempfile.TemporaryDirectory(prefix="passora-restore-drill-") as temp_dir:
         dump_path = Path(temp_dir) / "restore.dump"
-        run(
-            [
-                args.openssl,
-                "enc",
-                "-d",
-                f"-{CIPHER}",
-                "-pbkdf2",
-                "-iter",
-                str(PBKDF2_ITERATIONS),
-                "-in",
-                str(backup),
-                "-out",
-                str(dump_path),
-                "-pass",
-                f"file:{args.passphrase_file}",
-            ]
-        )
+        checksum = validate_archive(backup, passphrase, dump_path, args.openssl, args.pg_restore)
         if args.recreate:
             recreate_database(target, args.docker_container)
         restore(target, dump_path, args.docker_container, args.pg_restore)
         checks = collect_checks(target, args.docker_container, args.psql)
         if args.drop_after:
-            run(
-                admin_command(
-                    target,
-                    f'DROP DATABASE IF EXISTS "{target["database"]}" WITH (FORCE);',
-                    args.docker_container,
-                ),
-                capture=True,
-            )
+            drop_database(target, args.docker_container, args.psql)
         checks["database_dropped"] = bool(args.drop_after)
 
     summary = {

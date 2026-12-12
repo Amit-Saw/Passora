@@ -71,13 +71,18 @@ Launch plan is the minimum recommendation.
 - Bucket: private S3-compatible bucket at B2 (or equivalent), versioning on,
   object lock where available, server-side encryption enabled in addition to
   client-side encryption.
+- The script can upload the encrypted archive, SHA-256 sidecar and metadata,
+  read back all three, compare hashes, retain 30 daily and 12 monthly copies,
+  and signal success only after verification. Supply separate success and
+  failure alert URLs; a scheduler and real bucket are still **not provisioned**.
 - Layout: `postgres/daily/YYYY/MM/` for 30 daily archives and
   `postgres/monthly/YYYY/` for 12 first-of-month archives.
 - Each archive keeps the encrypted dump, its SHA-256 sidecar and metadata
   together. A lifecycle rule deletes daily objects after 35 days and monthly
   objects after 400 days, leaving margin over the script's own retention.
-- Credentials: write/delete limited to the backup prefix; no bucket
-  administration, no Neon credentials, no passphrase access.
+- Credentials: read/list/write/delete limited to the backup prefix (the runner
+  downloads each uploaded object to verify it); no bucket administration,
+  no Neon credentials, no passphrase access.
 - The backup runner holds the database read-only role, the passphrase and the
   storage key in a secret manager or root-owned environment file (mode 0600).
   The passphrase is stored separately from the bucket.

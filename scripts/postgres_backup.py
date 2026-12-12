@@ -19,10 +19,12 @@ flag keeps accidental target selection visible.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,6 +36,11 @@ from urllib.parse import unquote, urlsplit
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 BACKUP_NAME = re.compile(r"^passora-\d{8}T\d{6}Z\.dump\.enc$")
+BUCKET_NAME = re.compile(r"^[a-z0-9][a-z0-9.-]{2,62}$")
+ARCHIVE_KEY = re.compile(
+    r"^(daily/\d{4}/\d{2}|monthly/\d{4})/"
+    r"(passora-(\d{8})T\d{6}Z\.dump\.enc)(|\.sha256|\.meta\.json)$"
+)
 CIPHER = "aes-256-cbc"
 PBKDF2_ITERATIONS = 210_000
 MIN_PASSPHRASE_BYTES = 32
@@ -247,6 +254,128 @@ def post_monitor(url: str | None, payload: dict[str, object]) -> None:
         raise BackupError(f"monitoring webhook failed: {type(exc).__name__}") from exc
 
 
+def storage_command(endpoint: str, *args: str) -> list[str]:
+    return ["aws", *args, "--endpoint-url", endpoint]
+
+
+def run_storage(command: list[str], *, capture: bool = False) -> str:
+    try:
+        result = subprocess.run(command, check=True, capture_output=True, text=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        # CLI output can contain signed URLs or account details; do not print it.
+        raise BackupError(f"off-site storage command failed ({command[1]})") from exc
+    return result.stdout if capture else ""
+
+
+def triplet(archive: Path) -> tuple[Path, Path, Path]:
+    return archive, archive.with_suffix(".sha256"), archive.with_suffix(".meta.json")
+
+
+def upload_verified_triplet(archive: Path, bucket: str, prefix: str, endpoint: str) -> None:
+    """Download every uploaded object and compare bytes, not untrusted ETags."""
+    files = triplet(archive)
+    with tempfile.TemporaryDirectory(prefix="passora-offsite-check-") as directory:
+        for path in files:
+            key = f"s3://{bucket}/{prefix}/{path.name}"
+            run_storage(storage_command(endpoint, "s3", "cp", str(path), key, "--only-show-errors"))
+        for path in files:
+            key = f"s3://{bucket}/{prefix}/{path.name}"
+            downloaded = Path(directory) / path.name
+            run_storage(
+                storage_command(endpoint, "s3", "cp", key, str(downloaded), "--only-show-errors")
+            )
+            if not downloaded.is_file():
+                raise BackupError("off-site download missing after upload")
+            if sha256_file(path) != sha256_file(downloaded):
+                raise BackupError("off-site download checksum mismatch")
+
+
+def list_storage_keys(bucket: str, prefix: str, endpoint: str) -> list[str]:
+    result = run_storage(
+        storage_command(
+            endpoint,
+            "s3api",
+            "list-objects-v2",
+            "--bucket",
+            bucket,
+            "--prefix",
+            f"{prefix}/",
+            "--output",
+            "json",
+        ),
+        capture=True,
+    )
+    return [item["Key"] for item in json.loads(result).get("Contents", [])]
+
+
+def delete_storage_key(bucket: str, key: str, endpoint: str) -> None:
+    run_storage(
+        storage_command(endpoint, "s3api", "delete-object", "--bucket", bucket, "--key", key)
+    )
+
+
+def obsolete_archive_keys(keys: list[str], prefix: str, now: datetime) -> set[str]:
+    """Prune only recognized triplets, keeping the newest per day/month."""
+    groups: dict[str, dict[str, list[str]]] = {"daily": {}, "monthly": {}}
+    for key in keys:
+        if not key.startswith(f"{prefix}/"):
+            continue
+        match = ARCHIVE_KEY.fullmatch(key[len(prefix) + 1 :])
+        if not match:
+            continue
+        folder, archive, date_text, _ = match.groups()
+        try:
+            date = datetime.strptime(date_text, "%Y%m%d").replace(tzinfo=UTC)
+        except ValueError:
+            continue
+        cadence = "daily" if folder.startswith("daily/") else "monthly"
+        expected = date.strftime("daily/%Y/%m" if cadence == "daily" else "monthly/%Y")
+        if date > now or folder != expected:
+            continue
+        groups[cadence].setdefault(f"{folder}/{archive}", []).append(key)
+
+    obsolete: set[str] = set()
+    for cadence, archives in groups.items():
+        periods: dict[str, list[str]] = {}
+        for archive in archives:
+            stamp = archive.rsplit("passora-", 1)[1][:8]
+            period = stamp if cadence == "daily" else stamp[:6]
+            periods.setdefault(period, []).append(archive)
+        keep_periods = set(sorted(periods, reverse=True)[: 30 if cadence == "daily" else 12])
+        kept = {max(periods[period]) for period in keep_periods}
+        for archive, triplet_keys in archives.items():
+            stamp = archive.rsplit("passora-", 1)[1][:8]
+            period = stamp if cadence == "daily" else stamp[:6]
+            if period not in keep_periods or archive not in kept:
+                obsolete.update(triplet_keys)
+    return obsolete
+
+
+def prune_storage(bucket: str, prefix: str, endpoint: str, now: datetime) -> None:
+    keys = list_storage_keys(bucket, prefix, endpoint)
+    for key in sorted(obsolete_archive_keys(keys, prefix, now)):
+        delete_storage_key(bucket, key, endpoint)
+
+
+def prune_local(output_dir: Path, prefix: str, now: datetime) -> None:
+    paths: dict[str, Path] = {}
+    for folder in ("daily", "monthly"):
+        for path in (output_dir / folder).rglob("passora-*"):
+            if path.is_file():
+                paths[f"{prefix}/{path.relative_to(output_dir).as_posix()}"] = path
+    for key in obsolete_archive_keys(list(paths), prefix, now):
+        paths[key].unlink()
+
+
+def validate_offsite(bucket: str | None, endpoint: str | None, prefix: str) -> None:
+    if not bucket or not BUCKET_NAME.fullmatch(bucket):
+        raise BackupError("a valid off-site bucket is required")
+    if not endpoint or not endpoint.startswith("https://"):
+        raise BackupError("off-site storage requires an HTTPS endpoint")
+    if not prefix or any(part in {"", ".", ".."} for part in prefix.split("/")):
+        raise BackupError("off-site prefix is invalid")
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database-url", required=True)
@@ -259,6 +388,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--pg-restore", default="pg_restore")
     parser.add_argument("--openssl", default="openssl")
     parser.add_argument(
+        "--s3-bucket", help="Private off-project bucket; requires AWS CLI credentials"
+    )
+    parser.add_argument("--s3-endpoint-url", help="HTTPS S3-compatible endpoint")
+    parser.add_argument("--s3-prefix", default="postgres")
+    parser.add_argument("--failure-webhook-url", help="Separate failure-alert endpoint")
+    parser.add_argument(
         "--docker-container",
         help="Run PostgreSQL client commands inside this local Docker container.",
     )
@@ -267,12 +402,35 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    try:
+        return perform_backup(args)
+    except Exception as exc:
+        with contextlib.suppress(BackupError):
+            post_monitor(args.failure_webhook_url, {"status": "failure"})
+        # Preserve the original failure; the dead-man's switch must also fire.
+        if isinstance(exc, BackupError):
+            raise
+        raise BackupError("backup pipeline failed; inspect protected runner logs") from exc
+
+
+def perform_backup(args: argparse.Namespace) -> int:
     started = time.monotonic()
     target = parse_database_url(args.database_url)
     if not is_local_host(str(target["host"])) and not args.allow_remote:
         raise BackupError("remote database target refused; pass --allow-remote after review")
     if args.docker_container and not is_local_host(str(target["host"])):
         raise BackupError("--docker-container is only supported for loopback targets")
+    offsite = args.s3_bucket is not None
+    if offsite:
+        validate_offsite(args.s3_bucket, args.s3_endpoint_url, args.s3_prefix)
+        if args.retention_days != 30:
+            raise BackupError("off-site retention is fixed at 30 daily and 12 monthly")
+    if not is_local_host(str(target["host"])) and not offsite:
+        raise BackupError("remote database backups require off-site storage")
+    if args.webhook_url and not offsite:
+        raise BackupError("success heartbeat requires verified off-site storage")
+    if offsite and (not args.webhook_url or not args.failure_webhook_url):
+        raise BackupError("off-site backups require success and failure alert URLs")
     passphrase_file = Path(args.passphrase_file).expanduser().resolve()
     validate_passphrase_file(passphrase_file)
     output_dir = Path(args.output_dir).expanduser().resolve()
@@ -284,6 +442,10 @@ def main(argv: list[str] | None = None) -> int:
         raise BackupError("docker container name contains unsupported characters")
 
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    now = datetime.now(UTC)
+    if offsite:
+        output_dir = output_dir / "daily" / now.strftime("%Y/%m")
+        output_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     encrypted = output_dir / f"passora-{timestamp}.dump.enc"
     checksum_path = encrypted.with_suffix(".sha256")
     metadata_path = encrypted.with_suffix(".meta.json")
@@ -332,7 +494,21 @@ def main(argv: list[str] | None = None) -> int:
     metadata_path.write_text(
         json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    removed = cleanup_retention(output_dir, args.retention_days)
+    removed: list[str] = []
+    if offsite:
+        daily_key = f"{args.s3_prefix}/daily/{now:%Y/%m}"
+        upload_verified_triplet(encrypted, args.s3_bucket, daily_key, args.s3_endpoint_url)
+        if now.day == 1:
+            monthly_key = f"{args.s3_prefix}/monthly/{now:%Y}"
+            upload_verified_triplet(encrypted, args.s3_bucket, monthly_key, args.s3_endpoint_url)
+            monthly_dir = Path(args.output_dir).expanduser().resolve() / "monthly" / str(now.year)
+            monthly_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+            for path in triplet(encrypted):
+                shutil.copy2(path, monthly_dir / path.name)
+        prune_storage(args.s3_bucket, args.s3_prefix, args.s3_endpoint_url, now)
+        prune_local(Path(args.output_dir).expanduser().resolve(), args.s3_prefix, now)
+    else:
+        removed = cleanup_retention(output_dir, args.retention_days)
     duration = round(time.monotonic() - started, 2)
     summary = {
         "status": "success",
