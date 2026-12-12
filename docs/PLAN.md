@@ -109,7 +109,7 @@ A task must not be marked DONE merely because implementation code exists.
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
-    Test status: 323 backend and 83 frontend tests pass locally; main CI passed on 1800bc6 before the latest release-documentation and ops-script changes
+    Test status: 323 backend and 83 frontend tests; main CI passed on d4a10df (run 48975012541)
     Deployment status: Not deployed
     Next action: Owner review of release checklist; decide demo-source files, dependency upgrades, Pexels publication and legacy attribution; approve or reject the v1.0.0 tag and bundle
 
@@ -2242,8 +2242,8 @@ Original-checkout reconciliation and backup readiness (2026-12-12 follow-up):
   `npm audit --omit=dev` is clean. `npm audit fix --force` would install Vitest
   4.1.12, `@vitest/coverage-v8` 5.1.2 and `typescript-eslint` 8.75.0; these are
   major upgrades requiring approval and regression testing.
-- Attribution audit: 236 commits across all refs are authored by Amit-Saw; 178
-  OpenCode trailers use `noreply@opencode.ai`; six legacy trailers (one
+- At the 2026-12-12 audit point, 236 commits across all refs were authored by
+  Amit-Saw; 178 OpenCode trailers used `noreply@opencode.ai`; six legacy trailers (one
   ChatGPT, five OpenCode) use the prohibited
   `AI@users.noreply.github.com` address; 48 Copilot account trailers remain
   unverified. History is preserved and disclosed; no rewrite.
@@ -2260,13 +2260,16 @@ Original-checkout reconciliation and backup readiness (2026-12-12 follow-up):
   users, 4 bookings, and 0 invalid inventory rows; the database was dropped. No
   production connection or data was used.
 - Verification: 323 backend tests, 83 frontend tests, 94.07% frontend statement
-  coverage and 84.90% branch coverage; Ruff, formatting and mypy pass. These
-  commits need a final `main` CI run after an authorized push.
+  coverage and 84.90% branch coverage; Ruff, formatting and mypy pass. Main CI
+  passed on `d4a10df`, run `48975012541`; the final documentation-only commit
+  must pass its own CI run before the release reference is approved.
 
 Release proposal awaiting approval (2026-12-12):
 
 - Annotated tag: `v1.0.0`, message `Passora initial release`, created only
-  against the final approved `main` commit after its CI run passes.
+  against the final approved `main` commit after its CI run passes. Commit
+  `d4a10df` passed CI run `48975012541`; the tag target must be the later
+  documentation-only commit that also passes CI.
 - Git bundle: `passora-v1.0.0.bundle`, created with
   `git bundle create passora-v1.0.0.bundle --all`, verified with
   `git bundle verify` and `git bundle list-heads`, then cloned into a temporary
@@ -2280,10 +2283,11 @@ remain subject to owner approval):
 
 - [x] Public `origin/main` accessible; clean integration worktree, tests,
   migrations and lockfiles present; separate UX-009 RED/GREEN commits retained.
-- [x] Review reachable history without rewriting it: 236 commits across all
-  refs are authored by Amit-Saw; 178 OpenCode trailers use the verified
-  provider address; six older prohibited ChatGPT/OpenCode trailers and 48
-  unverified Copilot account trailers remain disclosed.
+- [x] Review reachable history without rewriting it. At the 2026-12-12 audit
+  point, 236 commits across all refs were authored by Amit-Saw; 178 OpenCode
+  trailers used the verified provider address; six older prohibited
+  ChatGPT/OpenCode trailers and 48 unverified Copilot account trailers remain
+  disclosed.
 - [x] Scan 577 small text blobs in 1,822 reachable objects for private-key
   blocks, common provider/AWS tokens and PostgreSQL credential URLs. No
   unclassified matches or historical tracked `.env` paths; nine URL-bearing

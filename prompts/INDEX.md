@@ -111,9 +111,9 @@ conversation preservation is DEFERRED, not complete, and must not block
 development, release preparation, or deployment. Nothing was fabricated to
 fill the gap. Other release gates and human approvals remain in force.
 
-Legacy attribution audit (2026-12-12): all 236 commits across all refs retain
-Amit-Saw as author. 178 OpenCode trailers use the verified
-`noreply@opencode.ai` address. Six older trailers (one ChatGPT, five OpenCode)
+Legacy attribution audit (2026-12-12): at the audit point, all 236 commits
+across all refs retained Amit-Saw as author. 178 OpenCode trailers used the
+verified `noreply@opencode.ai` address. Six older trailers (one ChatGPT, five OpenCode)
 use the prohibited `AI@users.noreply.github.com` address; 48 Copilot
 GitHub-account trailers have not been verified against the current
 provider-controlled identity policy. Do not rewrite published history; owner
