@@ -311,16 +311,22 @@ passora/
 │   ├── FRONTEND.md
 │   ├── TESTING.md
 │   ├── PLAN.md
-│   └── ENGINEERING.md
+│   ├── ENGINEERING.md
+│   └── NEON_OPERATIONS.md
 │
 ├── prompts/
 │   └── INDEX.md
+│
+├── scripts/
+│   ├── postgres_backup.py
+│   └── postgres_restore_drill.py
 │
 ├── .github/
 │   └── workflows/
 ├── .env.example
 ├── .gitignore
 ├── compose.yaml
+├── neon.ts
 ├── AGENTS.md
 └── README.md
 ```
@@ -785,18 +791,19 @@ npm run build
 |---|---|---|
 | Backend statement coverage | At least 85% | 95% (branch-enabled run) |
 | Critical business services | Aim for 95% or higher | Bookings 98%, auth service 96%, events service 93% |
-| Frontend coverage | Aim for 75% or higher | 94.12% statements, 84.74% branches |
-| Backend unit tests | Pass | 285 tests pass in total (unit, integration, concurrency) |
+| Frontend coverage | Aim for 75% or higher | 94.07% statements, 84.90% branches |
+| Backend unit tests | Pass | 323 tests pass in total (unit, integration, concurrency) |
 | API integration tests | Pass | Pass |
 | PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
-| Frontend interaction tests | Pass | 81 tests pass |
+| Frontend interaction tests | Pass | 83 tests pass |
 | End-to-end journeys | Pass when implemented | Deferred [P1] (QA-002); no Playwright suite yet |
 | Linting | Pass | Ruff and ESLint pass |
 | Type checking | Pass | Mypy and TypeScript pass |
 | Production build | Pass | Vite production build passes |
-| Database migration verification | Pass | Fresh database upgraded through 5 revisions to `8a4e61c0d2b7`; Alembic reports no model drift |
+| Database migration verification | Pass | Fresh database upgraded through six revisions to `c1645f90d3e2`; Alembic reports no model drift |
 | Inventory consistency | Zero inconsistent events | Integrity audit tests pass |
-| Fresh-clone verification | Pass with setup caveat | Clone of `086cae8` installed from lockfiles, migrated fresh isolated databases, provisioned an administrator, passed tests, built and served successfully on 2026-12-12; existing local PostgreSQL containers and development credentials were reused |
+| Encrypted backup and restore drill | Pass on disposable local data | 21,536-byte encrypted dump restored into a disposable database; revision, 4 tables, 61 events, 3 users, 4 bookings and zero invalid inventory rows verified; drill database dropped |
+| Fresh-clone verification | Pass with setup caveat | Clone of `086cae8` installed from lockfiles, migrated fresh isolated databases, provisioned an administrator, passed tests, built and served successfully on 2026-12-12; existing local PostgreSQL containers and development credentials were reused. Final-candidate re-validation remains part of release approval |
 
 Results recorded 2026-12-12. Backend coverage is measured with `--cov-branch`;
 frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
@@ -809,8 +816,9 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 - Original ChatGPT, Copilot and OpenCode conversation records are not yet preserved in
   `prompts/`; preservation is explicitly owner-deferred, not complete, and
   does not block development, release preparation, or deployment.
-- Pexels image rights and delivery terms still require human review before
-  public release of the demo catalogue.
+- Pexels licence terms were reviewed on 2026-12-12 and all 86 image URLs in
+  the canonical demo seed returned image data. Photo suitability and final
+  publication approval remain a human release decision.
 - Local development and QA data (demo events, review accounts, one archived
   event, one cancelled booking, one confirmed booking) remain in the local
   PostgreSQL database; they are not production data.
@@ -821,13 +829,20 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 - One local coverage run reported an unexplained test failure without captured
   details; a rerun and main CI passed. Screen-reader testing and Playwright E2E
   remain outstanding.
-- The committed root `.env.example` shows `VITE_API_BASE_URL` with a trailing
-  `/api`, while frontend API paths already include `/api`; use the default
-  frontend base URL or `frontend/.env.example` until the owner reconciles the
-  uncommitted correction. The root `.env` is not loaded by Vite.
-- `npm audit` reports 13 development-dependency advisories (11 moderate,
-  2 critical); `npm audit --omit=dev` reports none. Dependency updates require
-  review and are not included in this release-preparation change.
+- The root `.env.example` uses `http://localhost:8000`; frontend API paths
+  already append `/api`.
+- `npm audit` reports 13 development-only advisories (11 moderate, 2 critical);
+  `npm audit --omit=dev` reports none. Removing them requires major upgrades to
+  Vitest 4.1.12, `@vitest/coverage-v8` 5.1.2 and `typescript-eslint` 8.75.0,
+  which need separate approval and regression testing.
+- Encrypted logical backup and restore-drill tooling exists in `scripts/` and
+  passed a disposable local drill on 2026-12-12. A restore rehearsal against a
+  disposable Neon PostgreSQL 18 branch is still required. Production has no
+  scheduled independent backup, off-project storage, or failure alerting, so it
+  must not hold real customer data until that infrastructure is approved.
+- Published history retains six legacy `AI@users.noreply.github.com` trailers
+  and 48 Copilot account trailers that do not meet the current attribution
+  policy. The history is preserved and disclosed rather than rewritten.
 
 The complete testing strategy is available in [Testing Documentation](docs/TESTING.md).
 
@@ -1024,11 +1039,11 @@ Actual Git history will reflect executed development activities rather than pred
 | Tool | Usage | Current status |
 |---|---|---|
 | ChatGPT | Requirements analysis, architecture planning, documentation, and engineering discussions | Used during planning (AI-001) |
-| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, UI/UX redesign, and release readiness | Used across several sessions (AI-002, AI-003, AI-006–AI-008) |
+| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, UI/UX redesign, release readiness, and encrypted backup tooling | Used across several sessions (AI-002, AI-003, AI-006–AI-009) |
 | Copilot SDK in VS Code | UI-001 frontend foundation and UI-002 authentication interface | Used (AI-004, AI-005) |
 
 OpenCode sessions used different models (OpenAI GPT-6 Astra, OpenAI GPT-6
-Sol, and SubQ Savant 1.4 Free); the model for each
+Sol, SubQ Savant 1.4 Free, and DeepSeek V4.1 Flash Free); the model for each
 session is recorded in [prompts/INDEX.md](prompts/INDEX.md).
 
 Original conversation records have not yet been verified as preserved. The
@@ -1061,17 +1076,18 @@ remote accessibility, tool versions, and package metadata. It prepared safe
 baseline configuration drafts, then initialized Git and corrected documentation
 after explicit approval. Later OpenCode sessions implemented and verified the P0
 backend, inventory concurrency protections, the fictional demo catalogue, the
-frontend gate, the P0 audit and release verification, with the human developer
-approving each task. A Copilot SDK session in VS Code contributed the UI-001
-foundation and UI-002 authentication interface. Automated application testing is
-established: 285 backend and 81 frontend tests pass.
+frontend gate, the P0 audit, release verification, and encrypted backup/restore
+tooling, with the human developer approving each task. A Copilot SDK session in
+VS Code contributed the UI-001 foundation and UI-002 authentication interface.
+Automated application testing is established: 323 backend and 83 frontend tests
+pass.
 
 ### Planned Implementation Workflow
 
 OpenCode is the current primary development agent. This release-preparation
-continuation uses OpenAI GPT-6 Sol (openai/gpt-6-sol); earlier sessions used
-other models as recorded in prompts/INDEX.md. Record the actual tool and model
-for each session.
+continuation uses DeepSeek V4.1 Flash Free
+(opencode/deepseek-v4.1-flash-free); earlier sessions used other models as
+recorded in prompts/INDEX.md. Record the actual tool and model for each session.
 
 The planned workflow is:
 
@@ -1174,9 +1190,10 @@ Implementation confirmed the value of verification over assumption: CI exposed a
 
 - The P0 backend, frontend, and demo catalogue are implemented; selected P1
   enhancements are deferred.
-- Five versioned Alembic migrations exist; head is `8a4e61c0d2b7`.
-- 285 backend and 81 frontend tests pass.
-- Measured coverage: backend 95%, frontend 94.12% statements (local rerun).
+- Six versioned Alembic migrations exist; head is `c1645f90d3e2`.
+- 323 backend and 83 frontend tests pass.
+- Measured coverage: backend 95%, frontend 94.07% statements and 84.90%
+  branches.
 - Application screenshots are captured in `docs/screenshots/`.
 - Live infrastructure has not been provisioned.
 - Backend and frontend setup are verified from a fresh clone.
@@ -1219,13 +1236,13 @@ Performance, scalability, accessibility, and security claims must be supported b
 
 | Item | Current value |
 |---|---|
-| Release version | Pending |
-| Final commit SHA | Pending |
+| Release version | `v1.0.0` (proposed; human approval pending) |
+| Final commit SHA | Pending (no tag created) |
 | Repository URL | https://github.com/Amit-Saw/Passora |
-| Git bundle | Pending |
+| Git bundle | `passora-v1.0.0.bundle` (proposed; not created) |
 | Bundle verification | Pending |
-| Source archive | Pending |
-| Deployment URLs | Not available |
+| Source archive | Not requested |
+| Deployment URLs | Not deployed |
 
 Release information will be updated only after the corresponding artifacts and references have been verified.
 

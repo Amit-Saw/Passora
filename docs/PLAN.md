@@ -106,12 +106,12 @@ A task must not be marked DONE merely because implementation code exists.
     Current task: REL-002 — Repository and Release Packaging
     Task status: IN_PROGRESS
     Last completed task: UX-009 — Final UI Refinements
-    Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6
+    Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
-    Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only
-    Test status: Main CI passed on 1800bc6; 316 backend and 83 frontend tests passing
+    Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
+    Test status: 323 backend and 83 frontend tests pass locally; main CI passed on 1800bc6 before the latest release-documentation and ops-script changes
     Deployment status: Not deployed
-    Next action: Owner review of release checklist; approve an independent backup strategy before real data
+    Next action: Owner review of release checklist; decide demo-source files, dependency upgrades, Pexels publication and legacy attribution; approve or reject the v1.0.0 tag and bundle
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2215,14 +2215,75 @@ Neon production safety integration (2026-12-12):
   dumps. Either option adds infrastructure or cost and requires approval.
   Until then production must hold no real customer data.
 
-REL-002 release checklist (2026-12-12 follow-up; evidence is for `086cae8`
-before the documentation-only release-preparation commit):
+Original-checkout reconciliation and backup readiness (2026-12-12 follow-up):
+
+- A safety backup was created outside the repository with `git-status.txt`,
+  `tracked-changes.patch`, and copies of every modified and untracked file. The
+  original checkout remains on `feature/final-ui-refinements`; no file was
+  staged, discarded, or overwritten.
+- Every tracked modification except `.env.example` duplicates work already
+  merged into `main` (production guards, private image storage, and release
+  documentation). Only the verified `.env.example` correction was applied:
+  `VITE_API_BASE_URL=http://localhost:8000`, because frontend API paths already
+  append `/api`.
+- User-owned `docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` and
+  `docs/passora-demo-events.json` remain outside the release commit. The JSON is
+  an earlier 60-event revision (84 image URLs, 42 source pages) superseded by
+  `backend/seed/demo-events.json` (60 events, 86 image URLs, 43 source pages,
+  four corrected images). Owner decision remains open on whether to retain the
+  prompt and earlier source copy.
+- Pexels licence terms permit free use without attribution; they prohibit
+  selling unmodified copies and implying endorsement. All 86 canonical image
+  URLs returned image bytes on 2026-12-12. Of 43 source pages, 21 returned
+  `200` and 22 returned `403` bot-protection responses; browser spot-checks of
+  blocked pages succeeded. Suitability and publication approval remain human
+  review.
+- `npm audit` reports 13 development-only advisories (11 moderate, 2 critical);
+  `npm audit --omit=dev` is clean. `npm audit fix --force` would install Vitest
+  4.1.12, `@vitest/coverage-v8` 5.1.2 and `typescript-eslint` 8.75.0; these are
+  major upgrades requiring approval and regression testing.
+- Attribution audit: 236 commits across all refs are authored by Amit-Saw; 178
+  OpenCode trailers use `noreply@opencode.ai`; six legacy trailers (one
+  ChatGPT, five OpenCode) use the prohibited
+  `AI@users.noreply.github.com` address; 48 Copilot account trailers remain
+  unverified. History is preserved and disclosed; no rewrite.
+- Added `scripts/postgres_backup.py` and `scripts/postgres_restore_drill.py`
+  with seven unit tests. Backup uses `pg_dump --format=custom`, `pg_restore
+  --list` validation, AES-256-CBC with PBKDF2 210,000 iterations, a SHA-256
+  sidecar, metadata, 30-day retention, and an optional success webhook. The
+  drill is loopback-only, requires a `passora_restore_drill_` database name,
+  verifies the checksum, restores with `--exit-on-error`, checks migration,
+  table, row and inventory integrity, and can drop the disposable database.
+- Drill on 2026-12-12: local `passora` database produced a 21,536-byte
+  encrypted dump, restored into disposable `passora_restore_drill_20261212c` on
+  port 5433, reporting revision `c1645f90d3e2`, 4 public tables, 61 events, 3
+  users, 4 bookings, and 0 invalid inventory rows; the database was dropped. No
+  production connection or data was used.
+- Verification: 323 backend tests, 83 frontend tests, 94.07% frontend statement
+  coverage and 84.90% branch coverage; Ruff, formatting and mypy pass. These
+  commits need a final `main` CI run after an authorized push.
+
+Release proposal awaiting approval (2026-12-12):
+
+- Annotated tag: `v1.0.0`, message `Passora initial release`, created only
+  against the final approved `main` commit after its CI run passes.
+- Git bundle: `passora-v1.0.0.bundle`, created with
+  `git bundle create passora-v1.0.0.bundle --all`, verified with
+  `git bundle verify` and `git bundle list-heads`, then cloned into a temporary
+  directory for a final reference check.
+- No tag, bundle, source archive, deployment, or production backup
+  infrastructure has been created or provisioned.
+
+REL-002 release checklist (2026-12-12 follow-up; evidence spans `086cae8`
+through the reconciliation and backup follow-up; the tag and bundle candidate
+remain subject to owner approval):
 
 - [x] Public `origin/main` accessible; clean integration worktree, tests,
   migrations and lockfiles present; separate UX-009 RED/GREEN commits retained.
-- [x] Review reachable history without rewriting it: 219 `main` commits
-  authored by Amit-Saw; six older prohibited ChatGPT/OpenCode trailers occur
-  across all refs, and 48 Copilot trailers need provider-identity review.
+- [x] Review reachable history without rewriting it: 236 commits across all
+  refs are authored by Amit-Saw; 178 OpenCode trailers use the verified
+  provider address; six older prohibited ChatGPT/OpenCode trailers and 48
+  unverified Copilot account trailers remain disclosed.
 - [x] Scan 577 small text blobs in 1,822 reachable objects for private-key
   blocks, common provider/AWS tokens and PostgreSQL credential URLs. No
   unclassified matches or historical tracked `.env` paths; nine URL-bearing
@@ -2235,30 +2296,36 @@ before the documentation-only release-preparation commit):
   smoke checks and administrator provisioning passed. Existing local Docker
   containers and development credentials supplied the databases; no
   production connection or infrastructure was used. Clone remained clean.
-  Root `.env.example` has a misleading frontend API base URL: the frontend
-  does not load root `.env` and appends `/api` to its own base URL.
+  The root `.env.example` correction described below was applied after this
+  clone.
 - [x] Reconcile the committed README and `prompts/INDEX.md` with approved
   owner-deferred conversation status, merged UI, current test results and
   known accessibility/E2E/coverage limitations in this clean worktree.
 - [x] Verify main CI after the documentation update; passed on `1800bc6`
   (run `48972126573`) after fixing the system-theme test race.
-- [ ] Owner: reconcile the uncommitted correction in `.env.example` before
-  relying on its setup example; review unrelated original-checkout edits
-  in `README.md`, `docs/PLAN.md` and `prompts/INDEX.md`, and decide whether
-  `docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` and
-  `docs/passora-demo-events.json` belong in the release. Do not stage these
-  files from the original checkout implicitly.
-- [ ] Owner: review the legacy AI attribution limitation and Pexels image
-  rights. `npm audit` reports 13 development-only advisories (11 moderate,
-  2 critical) in the locked frontend dependency graph; production-only
-  audit finds none. Decide on dependency remediation separately in
-  `frontend/package.json` and `frontend/package-lock.json`.
+- [x] Preserve the original checkout in an external safety backup and apply
+  only the verified `.env.example` correction in this clean worktree; no
+  user-owned file was staged or discarded.
+- [ ] Owner: decide whether `docs/PASSORA_DEMO_INTEGRATION_PROMPT.md` and the
+  earlier `docs/passora-demo-events.json` belong in the release; the canonical
+  seed already contains the corrected 86-image dataset.
+- [x] Audit Pexels licence and delivery (86/86 image URLs returned data) and
+  npm advisories (13 development-only; production audit clean; major upgrades
+  required for remediation).
+- [ ] Owner: approve public demo-image publication, dependency remediation, and
+  treatment of the six legacy and 48 unverified Copilot trailers. Published
+  history must not be rewritten.
+- [x] Encrypted backup/restore tooling and a disposable local drill verified
+  archive integrity, migration revision, tables, rows and inventory. Production
+  schedule, independent storage and failure alerting are not provisioned and
+  require separate approval.
 - [ ] Owner: review the candidate and authorize any release tag, bundle
-  creation/verification using `passora-v1.0.0.bundle`, or deployment
-  separately. Re-validate the final release reference after owner changes.
-  The conversation record requirement remains owner-deferred and not a
-  release gate. QA-002 Playwright E2E and screen-reader testing remain
-  outstanding and are not represented as complete.
+  creation/verification using `passora-v1.0.0.bundle`, deployment, or
+  production backup infrastructure separately. Re-validate the final release
+  reference and run final `main` CI after authorized pushes. The conversation
+  record requirement remains owner-deferred and not a release gate. QA-002
+  Playwright E2E and screen-reader testing remain outstanding and are not
+  represented as complete.
 
 ## 17. Optional Backlog [P2]
 

@@ -141,6 +141,101 @@ substitute for an independent backup.
 Until then, production is suitable only for controlled smoke tests and an empty
 or disposable dataset.
 
+### Independent logical backup tooling
+
+Two repository scripts implement the proposed procedure without importing
+application code:
+
+- `scripts/postgres_backup.py` runs `pg_dump --format=custom`, validates the
+  archive with `pg_restore --list`, encrypts it, writes a SHA-256 sidecar and
+  metadata, applies retention, and optionally posts a success heartbeat.
+- `scripts/postgres_restore_drill.py` verifies the sidecar, decrypts into a
+  temporary directory, restores with `pg_restore --exit-on-error`, checks the
+  Alembic revision, table count, row counts and inventory bounds, and can drop
+  the disposable database afterwards.
+
+The backup script refuses remote targets unless `--allow-remote` is supplied.
+The drill script refuses non-loopback hosts and any database name that does not
+start with `passora_restore_drill_`, so it cannot target production by
+accident. It is intentionally local-only; a rehearsal inside a disposable Neon
+branch requires a separate reviewed procedure.
+
+Requirements:
+
+- Python 3.12 or newer.
+- PostgreSQL client tools at least the production server major version
+  (PostgreSQL 18 for the current Neon project). The drill used client 17.12
+  against a local PostgreSQL 17 server; client 17 must not be used against the
+  PostgreSQL 18 production branch.
+- OpenSSL 3.x.
+- A passphrase file containing at least 32 bytes, stored in a secret manager or
+  protected location separate from the backup storage.
+
+Daily backup example:
+
+```bash
+python scripts/postgres_backup.py \
+  --database-url "$DATABASE_URL_UNPOOLED" \
+  --allow-remote \
+  --output-dir /var/backups/passora \
+  --passphrase-file /etc/passora/backup.passphrase \
+  --retention-days 30 \
+  --webhook-url "$BACKUP_HEARTBEAT_URL"
+```
+
+Use a dedicated read-only PostgreSQL role with `CONNECT` and `SELECT`
+privileges. `--no-owner --no-privileges` keeps the archive portable. Store the
+encrypted archive, sidecar and metadata outside the Neon project, with at least
+one copy in a separate failure domain. Keep the passphrase outside both the
+repository and the backup storage; losing it makes the archives unrecoverable.
+
+Run the backup daily from a scheduler. Alert on a non-zero exit and on any
+success heartbeat older than 26 hours. Retention defaults to 30 days and removes
+only files matching the generated backup naming pattern. Rotation of the
+passphrase requires decrypting and re-encrypting retained archives through an
+approved procedure.
+
+Restore drill example:
+
+```bash
+python scripts/postgres_restore_drill.py \
+  --backup-file /var/backups/passora/passora-YYYYMMDDTHHMMSSZ.dump.enc \
+  --passphrase-file /etc/passora/backup.passphrase \
+  --drill-database-url "postgresql://passora_test@localhost:5433/passora_restore_drill_YYYYMMDD" \
+  --docker-container passora-postgres-test-1 \
+  --recreate --drop-after
+```
+
+Record the output with the backup metadata. Perform the drill monthly and after
+any change to the backup tooling. Never run the drill against production.
+
+Drill evidence from 2026-12-12:
+
+| Item | Result |
+|---|---|
+| Source | Local development PostgreSQL 17.12, database `passora` |
+| Encryption | AES-256-CBC, PBKDF2 210,000 iterations, SHA-256 sidecar |
+| Artifact | `passora-20261212T123439Z.dump.enc`, 21,536 bytes |
+| Restore target | Disposable `passora_restore_drill_20261212c` on local port 5433 |
+| Migration revision | `c1645f90d3e2` |
+| Public tables | 4 |
+| Events / users / bookings | 61 / 3 / 4 |
+| Invalid inventory rows | 0 |
+| Cleanup | Drill database dropped |
+| Production access | None |
+| Result | Success |
+
+This drill used local PostgreSQL 17.12, not the PostgreSQL 18 Neon branch. A
+rehearsal against a disposable Neon branch with matching client tools is
+required before relying on the procedure for production recovery.
+
+The encryption passphrase and SHA-256 sidecar protect confidentiality and detect
+corruption, but the sidecar is not a cryptographic MAC. Access controls must
+protect the archive, sidecar and metadata together. The plaintext dump exists
+briefly in the operating-system temporary directory before encryption; secure
+deletion cannot be guaranteed on every filesystem, so use an encrypted temporary
+volume when that residual risk matters.
+
 ### Point-in-time recovery
 
 1. Stop application writes.
@@ -219,7 +314,10 @@ requests. No production rows or objects were changed.
 ## 8. Findings requiring approval
 
 1. **Long-term backups are absent.** Only six-hour point-in-time recovery is
-   available. Production must not hold real data until this is resolved.
+   available. Encrypted backup and restore-drill tooling is prepared and passed
+   a disposable local drill, but no production schedule, off-project storage or
+   failure alerting is provisioned. Production must not hold real data until
+   this is resolved and approved.
 2. **Unused public bucket.** The project contains an empty `passora-images`
    bucket with `public_read` access. The application does not reference it.
    Deletion is a destructive storage operation and requires separate approval.

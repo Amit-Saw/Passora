@@ -102,20 +102,22 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-006 | OpenCode with OpenAI GPT-6 Sol | Fictional demo catalogue metadata, seed, UI and verification | DEMO-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, and final release documentation | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
-complete verbatim transcript has been verified for AI-001–AI-008. Those three
+complete verbatim transcript has been verified for AI-001–AI-009. Those three
 remain the approved preservation methods. By explicit project-owner decision,
 conversation preservation is DEFERRED, not complete, and must not block
 development, release preparation, or deployment. Nothing was fabricated to
 fill the gap. Other release gates and human approvals remain in force.
 
-Legacy attribution audit (2026-12-12): all 219 commits reachable from `main`
-retain Amit-Saw as author. Across all reachable refs, six older trailers
-(one ChatGPT, five OpenCode) use the prohibited
-`AI@users.noreply.github.com` address; 48 Copilot GitHub-account trailers
-have not been verified against the current provider-controlled identity
-policy. Do not rewrite published history; owner review remains open.
+Legacy attribution audit (2026-12-12): all 236 commits across all refs retain
+Amit-Saw as author. 178 OpenCode trailers use the verified
+`noreply@opencode.ai` address. Six older trailers (one ChatGPT, five OpenCode)
+use the prohibited `AI@users.noreply.github.com` address; 48 Copilot
+GitHub-account trailers have not been verified against the current
+provider-controlled identity policy. Do not rewrite published history; owner
+review remains open and the limitation is disclosed in README.md.
 
 ### AI-006 — Fictional Demo Catalogue
 
@@ -604,10 +606,10 @@ see the release audit note in Section 5.
 
 | Metric | Current value |
 |---|---|
-| Registered AI sessions | 8 |
+| Registered AI sessions | 9 |
 | Preserved sessions | 0 |
 | Verified sessions | 0 |
-| Pending preservation (including active sessions) | 8 (owner-deferred) |
+| Pending preservation (including active sessions) | 9 (owner-deferred) |
 | Recorded implementation commits | Not fully inventoried |
 
 Update these values as actual sessions are recorded.
