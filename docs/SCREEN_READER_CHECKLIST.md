@@ -123,6 +123,17 @@ Do not claim WCAG conformance from this checklist alone.
 - [ ] Not-found and forbidden pages announce the status and heading.
 - [ ] Loading placeholders announce status without flooding the reader.
 
+## Session record
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-12 |
+| Status | **Not conducted - blocked on a human screen-reader operator** |
+| Reason | An AI agent cannot listen to or interpret screen-reader speech, so no honest manual findings can be produced without a person. |
+| Automated coverage completed instead | axe scans of public, customer, dialog and admin pages pass in Chromium, Firefox and WebKit. |
+| Findings reported | None from a manual session; the two contrast defects below came from the automated scans and were fixed. |
+| Next step | A human runs this checklist with NVDA or VoiceOver and records findings. |
+
 ## Known findings from the automated pass
 
 Two contrast failures were found by axe during QA-002 and corrected in
@@ -133,7 +144,7 @@ cancellation dialog. Re-run the automated suite after any visual token change.
 
 | Field | Value |
 |---|---|
-| Reviewer | Pending |
+| Reviewer | Pending (no session conducted) |
 | Date | Pending |
 | Screen reader / browser | Pending |
 | Flows passed / failed | Pending |

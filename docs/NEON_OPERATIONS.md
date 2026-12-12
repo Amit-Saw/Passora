@@ -241,7 +241,8 @@ volume when that residual risk matters.
 Status on 2026-12-12: **plan only**. No schedule, storage bucket, alert monitor,
 backup role, or Neon rehearsal branch has been created. Every item below needs
 owner approval, credentials, and cost review before provisioning. Production must
-not hold real customer data until this is in place.
+not hold real customer data until this is in place. Itemized monthly costs and
+options are in `docs/PRODUCTION_BACKUP_PROPOSAL.md`.
 
 Target design:
 

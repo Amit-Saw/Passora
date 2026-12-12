@@ -855,9 +855,10 @@ Implementation (2026-12-12): `frontend/playwright.config.ts` starts the real
 backend and Vite frontend against a disposable `passora_e2e` PostgreSQL database
 prepared by `backend/tests/e2e/prepare_database.py`. `frontend/e2e/` implements
 E2E-01 through E2E-05 plus axe accessibility scans of public, customer, dialog and
-administrator pages. Latest local result: 8 checks passed with Chromium. CI
-execution, cross-browser coverage and a manual screen-reader session
-(`docs/SCREEN_READER_CHECKLIST.md`) remain outstanding.
+administrator pages. 24 checks (8 per browser) pass locally across Chromium,
+Firefox and WebKit, and the GitHub Actions E2E matrix passed in run
+`48982026324`. A manual screen-reader session
+(`docs/SCREEN_READER_CHECKLIST.md`) remains outstanding.
 
 ## 15. Manual Verification
 

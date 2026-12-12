@@ -796,7 +796,7 @@ npm run build
 | API integration tests | Pass | Pass |
 | PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
 | Frontend interaction tests | Pass | 83 tests pass |
-| End-to-end journeys | Pass when implemented | 8 Playwright checks pass locally: E2E-01–E2E-05 plus three axe accessibility scans |
+| End-to-end journeys | Pass when implemented | 24 Playwright checks pass across Chromium, Firefox and WebKit: E2E-01–E2E-05 plus three axe accessibility scans per browser; CI run `48982026324` passed |
 | Linting | Pass | Ruff and ESLint pass |
 | Type checking | Pass | Mypy and TypeScript pass |
 | Production build | Pass | Vite production build passes |
@@ -810,9 +810,9 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 
 ### Known Limitations
 
-- Automated Playwright E2E (QA-002) passes locally (8 checks) but is not yet wired
-  into CI; manual screen-reader verification is prepared but not executed
-  (`docs/SCREEN_READER_CHECKLIST.md`).
+- Automated Playwright E2E (QA-002) passes locally and in CI across Chromium,
+  Firefox and WebKit; manual screen-reader verification is prepared but not
+  executed (`docs/SCREEN_READER_CHECKLIST.md`).
 - Responsive checks used emulated viewports; no physical-device or screen-reader
   testing has been performed. No formal WCAG compliance is claimed.
 - Original ChatGPT, Copilot and OpenCode conversation records are not yet preserved in

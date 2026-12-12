@@ -129,6 +129,12 @@ verification, 33 refs, a fresh clone and `git fsck --full` passed. Final CI run
 unpublished. This post-release documentation update is committed locally but
 not pushed, so it has no remote CI run yet.
 
+QA-002 E2E integration (2026-12-12): the Playwright suite now runs in GitHub
+Actions as a Chromium/Firefox/WebKit matrix against a disposable PostgreSQL
+service. Main CI run `48982026324` passed every job on `b90be0a`. The manual
+screen-reader session is documented as not conducted because it requires a human
+operator.
+
 ### AI-006 — Fictional Demo Catalogue
 
 Tool: OpenCode. Model: OpenAI GPT-6 Sol (openai/gpt-6-sol).

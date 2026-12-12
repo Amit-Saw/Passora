@@ -109,7 +109,7 @@ A task must not be marked DONE merely because implementation code exists.
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Neon production at c1645f90d3e2, empty; private uploads bucket; six-hour PITR only; backup drill passed on disposable local data
-    Test status: 323 backend, 83 frontend and 8 Playwright E2E checks pass locally; final main CI passed on 86c6c42 (run 48975198834)
+    Test status: 323 backend, 83 frontend and 24 Playwright E2E checks across three browsers pass; main CI run 48982026324 passed on b90be0a
     Deployment status: Not deployed; v1.0.0 tag and bundle created and verified locally, not published
     Next action: Owner authorization to publish v1.0.0 and post-release documentation; decide demo-source files, dependency upgrades, Pexels publication and legacy attribution; approve deployment and production backup infrastructure separately
 
@@ -1952,14 +1952,15 @@ Acceptance:
 
 Prioritize QA-002 ahead of cosmetic enhancements when time is limited.
 
-Status (2026-12-12): IN PROGRESS. A Chromium Playwright suite in `frontend/e2e/`
+Status (2026-12-12): IN PROGRESS. A Playwright suite in `frontend/e2e/`
 now runs E2E-01 through E2E-05 against the real backend, frontend and a disposable
 `passora_e2e` PostgreSQL database, plus axe scans of public, customer, dialog and
-administrator pages. Eight checks pass locally. The scans found two genuine
-contrast defects on the bookings page, which were corrected. Manual
-screen-reader verification is prepared in `docs/SCREEN_READER_CHECKLIST.md` but
-has not been executed; CI execution, cross-browser coverage and human review
-remain outstanding.
+administrator pages. Chromium, Firefox and WebKit projects pass locally (24
+checks), and the GitHub Actions E2E matrix passed in run `48982026324`. The scans
+found two genuine contrast defects on the bookings page, which were corrected.
+Manual screen-reader verification is prepared in
+`docs/SCREEN_READER_CHECKLIST.md` but has not been executed; human review of the
+manual checklist remains outstanding.
 
 ## 14A. UI/UX Redesign Workstreams [P1]
 
@@ -2217,14 +2218,15 @@ Neon production safety integration (2026-12-12):
 - Remaining blockers at merge: six-hour PITR only; empty unused public
   `passora-images` bucket; owner reconciliation of original-checkout files;
   release tag, bundle and deployment not yet authorized.
-- Backup proposal prepared in detail (see `docs/NEON_OPERATIONS.md`): daily
-  encrypted `pg_dump --format=custom` into independent private object storage
-  outside the Neon production project, 30-day retention, monthly restore
-  rehearsal, and failure alerting; alternatively a paid Neon plan with longer
-  history plus weekly logical dumps. Scheduling, storage, alerting and the
-  PostgreSQL 18 Neon rehearsal are planned but not provisioned, and require
-  owner approval, credentials and cost review. Until then production must hold
-  no real customer data.
+- Backup proposal prepared in detail (see `docs/NEON_OPERATIONS.md` and the
+  itemized costs in `docs/PRODUCTION_BACKUP_PROPOSAL.md`): daily encrypted
+  `pg_dump --format=custom` into independent private object storage outside the
+  Neon production project, 30-day retention, monthly restore rehearsal, and
+  failure alerting; alternatively a paid Neon plan with longer history plus
+  weekly logical dumps. Scheduling, storage, alerting and the PostgreSQL 18
+  Neon rehearsal are planned but not provisioned, and require owner approval,
+  credentials and cost review. Until then production must hold no real
+  customer data.
 
 Original-checkout reconciliation and backup readiness (2026-12-12 follow-up):
 
