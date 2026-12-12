@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/useAuth";
 import { ThemeToggle } from "../../features/theme/ThemeToggle";
 import { Container } from "../ui/Container";
+import { DemoNotice } from "./DemoNotice";
 
 const focusableSelector =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
@@ -122,6 +123,7 @@ export function Header() {
 
           <div className="flex items-center gap-1 md:order-3">
             <ThemeToggle />
+            <DemoNotice />
             <button
               ref={menuButtonRef}
               type="button"

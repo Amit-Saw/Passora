@@ -2,6 +2,37 @@ import type { Particle } from "./canvas-particles";
 
 export type PointerOffset = { x: number; y: number };
 
+const beams = [
+  {
+    source: 0.17,
+    phase: 0.2,
+    period: 17000,
+    reach: 0.075,
+    color: "196, 181, 253",
+  },
+  {
+    source: 0.39,
+    phase: 2.1,
+    period: 21000,
+    reach: 0.085,
+    color: "125, 211, 252",
+  },
+  {
+    source: 0.63,
+    phase: 4.3,
+    period: 19000,
+    reach: 0.07,
+    color: "216, 180, 254",
+  },
+  {
+    source: 0.84,
+    phase: 1.5,
+    period: 23000,
+    reach: 0.08,
+    color: "165, 180, 252",
+  },
+] as const;
+
 export function renderAtmosphere(
   context: CanvasRenderingContext2D,
   width: number,
@@ -42,25 +73,63 @@ export function renderAtmosphere(
   );
   glow(width * 0.6, height * 0.95, width * 0.55, "rgba(167, 139, 250, 0.1)");
 
-  const spotlight = context.createLinearGradient(
-    width * 0.55,
-    0,
-    width * 0.75,
-    height,
-  );
-  spotlight.addColorStop(0, "rgba(196, 181, 253, 0.1)");
-  spotlight.addColorStop(1, "rgba(196, 181, 253, 0)");
-  context.fillStyle = spotlight;
-  context.beginPath();
-  context.moveTo(width * 0.52, 0);
-  context.lineTo(width * 0.64, 0);
-  context.lineTo(width * 0.88, height);
-  context.lineTo(width * 0.4, height);
-  context.closePath();
-  context.fill();
+  const lighting = beams.map((beam) => {
+    const sourceX = width * beam.source;
+    const centerX =
+      sourceX +
+      Math.sin((time / beam.period) * Math.PI * 2 + beam.phase) *
+        width *
+        beam.reach;
+    const spread = width * 0.24;
+    const edge = width * 0.02;
+    const falloff = context.createLinearGradient(
+      centerX - spread,
+      0,
+      centerX + spread,
+      0,
+    );
+    falloff.addColorStop(0, `rgba(${beam.color}, 0)`);
+    falloff.addColorStop(0.5, `rgba(${beam.color}, 0.105)`);
+    falloff.addColorStop(1, `rgba(${beam.color}, 0)`);
+    context.fillStyle = falloff;
+    context.beginPath();
+    context.moveTo(sourceX - edge, 0);
+    context.lineTo(sourceX + edge, 0);
+    context.lineTo(centerX + spread, height);
+    context.lineTo(centerX - spread, height);
+    context.closePath();
+    context.fill();
+
+    const pool = context.createRadialGradient(
+      centerX,
+      height * 0.92,
+      0,
+      centerX,
+      height * 0.92,
+      spread,
+    );
+    pool.addColorStop(0, `rgba(${beam.color}, 0.075)`);
+    pool.addColorStop(1, `rgba(${beam.color}, 0)`);
+    context.fillStyle = pool;
+    context.fillRect(
+      centerX - spread,
+      height * 0.55,
+      spread * 2,
+      height * 0.45,
+    );
+    return { sourceX, centerX, spread };
+  });
 
   for (const particle of particles) {
     const twinkle = 0.6 + Math.sin(time / 900 + particle.phase) * 0.4;
+    let illumination = 0;
+    for (const { sourceX, centerX, spread } of lighting) {
+      const beamX = sourceX + (centerX - sourceX) * (particle.y / height);
+      illumination = Math.max(
+        illumination,
+        (1 - Math.abs(particle.x - beamX) / spread) * 0.12,
+      );
+    }
     context.beginPath();
     context.arc(
       particle.x + pointer.x * 6,
@@ -69,7 +138,7 @@ export function renderAtmosphere(
       0,
       Math.PI * 2,
     );
-    context.fillStyle = `rgba(226, 232, 240, ${(particle.alpha * twinkle).toFixed(3)})`;
+    context.fillStyle = `rgba(226, 232, 240, ${Math.min(0.75, particle.alpha * twinkle + illumination).toFixed(3)})`;
     context.fill();
   }
 }

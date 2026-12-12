@@ -13,10 +13,6 @@ export function AppLayout() {
         Skip to content
       </a>
       <Header />
-      <p className="border-b border-border bg-primary-subtle px-4 py-2 text-center text-xs text-secondary-foreground">
-        In the demo catalogue, events, venues, and tickets are fictional; photos
-        are illustrative.
-      </p>
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>

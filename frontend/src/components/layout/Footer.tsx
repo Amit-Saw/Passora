@@ -50,11 +50,11 @@ export function Footer() {
           </nav>
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Demo catalogue
+              Photo credits
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Demo content is fictional; photographs are illustrative. Image
-              attribution is shown on each event page.
+              Image attribution is shown on each event page. Use the information
+              button in the header to revisit the demo notice.
             </p>
           </div>
         </div>

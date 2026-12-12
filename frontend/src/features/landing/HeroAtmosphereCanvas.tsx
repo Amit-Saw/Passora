@@ -64,7 +64,7 @@ export function HeroAtmosphereCanvas({
     }
 
     function start() {
-      if (running) {
+      if (running || document.hidden) {
         return;
       }
       running = true;
