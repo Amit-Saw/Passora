@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 11 — Final Release
-    Current task: OPS-002 — Free-Tier Portfolio/Demo Deployment
-    Task status: DONE (owner-approved 2026-12-13)
-    Last completed task: OPS-002 — Free-Tier Portfolio/Demo Deployment
+    Current task: EXT-001–EXT-004 and OPS-001 enhancement batch
+    Task status: DONE (local verification 2026-12-13; branch CI pending publication)
+    Last completed task: OPS-001 — Full-Stack Containers and CI
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; `/health` endpoint added; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Production project remains empty; isolated demo project at c1645f90d3e2 with 60 fictional events, a private uploads bucket and six-hour PITR only
-    Test status: Main CI run 49072710500 passed on 0d2bfaf with Node 24/npm 11 and Python 3.12.6: 83 frontend unit, 24 three-browser Playwright E2E and 340 backend tests; earlier demo-branch run 49069688590 passed
-    Deployment status: Demo live at https://passora-seven.vercel.app; Render health https://passora-api.onrender.com/health; deployed commit 0d2bfaf on Render dep-dcf2vgc0916s739neiag and Vercel D9kr3MDrU; v1.0.0 tag and bundle unchanged
-    Next action: Owner selects the next approved task; QA-002 and deferred enhancements remain unchanged
+    Test status: Local verification 2026-12-13 on feature/ext-completion: 379 backend tests passed, 1 skipped (OpenSSL absent on Windows), and 87 frontend tests passed; the latest published main CI run 49075981945 passed on 94a1609 before this batch
+    Deployment status: Demo live at https://passora-seven.vercel.app; Render health https://passora-api.onrender.com/health; deployed commit 0d2bfaf on Render dep-dcf2vgc0916s739neiag (manual deploy); Vercel production passora-hm98hwnko-rcoem.vercel.app is docs-only at 94a1609; v1.0.0 tag and bundle unchanged
+    Next action: Owner review and publication of feature/ext-completion; QA-002 NVDA session, REL-001 records and licensing remain owner-only
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -1857,6 +1857,14 @@ Acceptance:
 - Cross-event key conflicts roll back correctly.
 - Existing bookings are returned without reactivation.
 
+Status (2026-12-13): DONE. Migration `7d41c9a2b6f3` adds a per-user idempotency
+key with event + ticket-count request identity. Matching replays return the
+existing booking without inventory changes or reactivation, mismatches return
+`IDEMPOTENCY_CONFLICT`, failed attempts leave the key available, and concurrent
+losers roll back before resolving the winner. ID-01–ID-11 pass in
+`tests/integration/test_booking_idempotency.py`; the frontend reuses one key per
+booking intent.
+
 ### EXT-002 — Public Event Discovery
 
 Priority: P1
@@ -1878,6 +1886,12 @@ Acceptance:
 - Guests can discover eligible events.
 - Mandatory protected endpoints remain protected.
 - Booking still requires authentication.
+
+Status (2026-12-13): DONE. Anonymous `/api/public/events`, `/search` and
+`/{id}` reuse the discovery service; protected endpoints remain authenticated,
+guest browsing is enabled in the SPA, and booking intent redirects guests to
+login. EX-01–EX-04 pass in `tests/integration/test_public_discovery.py`;
+guest frontend tests pass.
 
 ### EXT-003 — Pagination, Metrics, and Visual Refinement
 
@@ -1905,6 +1919,13 @@ Acceptance:
 
 This task may be divided into smaller approved subtasks.
 
+Status (2026-12-13): DONE. Optional `page`/`page_size` (1–100) preserves array
+bodies and adds `X-Total-Count`, `X-Page`, `X-Page-Size` and `X-Total-Pages` to
+protected, public and admin listings; `/api/admin/metrics` aggregates persisted
+events, bookings and inventory, and the admin page renders the overview.
+EX-05–EX-08, OP-01 and OP-02 pass; the design-gallery imagery and responsive
+refinements remain those verified in UX-004/UX-008/UX-009.
+
 ### EXT-004 — Operational and Security Enhancements
 
 Priority: P1
@@ -1928,6 +1949,13 @@ Acceptance:
 - Authentication abuse controls behave as configured.
 - Logs do not expose credentials.
 - Demo seeding is repeatable.
+
+Status (2026-12-13): DONE. `/api/health/live` and `/api/health/ready` follow
+the documented contract, structured JSON access logs include validated request
+identifiers without credentials, bounded in-memory rate limiting covers
+registration and login (single-process limitation documented in `.env.example`),
+and demo seeding remains repeatable. OP-03–OP-09 pass; OP-09 is covered by the
+existing seed idempotency test.
 
 ### QA-002 — Automated End-to-End Verification
 
@@ -2072,12 +2100,18 @@ Acceptance:
 - Environment configuration remains secure.
 - CI reports actual test results.
 
-Status evaluation (2026-12-12): **TODO, not complete.** CI workflows now run
-backend, frontend and the three-browser Playwright matrix; lint, type-check,
-coverage and build jobs pass and report actual results. However, no backend or
-frontend Dockerfile exists and `compose.yaml` defines only the PostgreSQL
-services, so a full-stack local environment is not reproducible. Remaining
-work: Dockerfiles, full-stack Compose services and a verified local run.
+Status (2026-12-13): **DONE.** `backend/Dockerfile` builds a non-root Python
+3.12.6 image from locked production dependencies with a `/health` healthcheck;
+`frontend/Dockerfile` is a multi-stage Node 24 build served by nginx with SPA
+fallback; `compose.yaml` adds opt-in `full-stack` backend and frontend services
+alongside the existing databases. Verified with `docker compose config`,
+`build` and an isolated `-p passora-ops001-check` stack: migrations reached
+`7d41c9a2b6f3`, all services became healthy, `/health`, `/api/health/live` and
+`/api/health/ready` returned 200, the frontend root and `/events` deep link
+returned 200, registration/login and public/authenticated discovery worked,
+and a browser render reported no page errors. The disposable stack was removed
+and the local database containers restored. CI workflows already run backend,
+frontend and the three-browser matrix.
 
 ### OPS-002 — Free-Tier Portfolio/Demo Deployment
 
@@ -2864,12 +2898,12 @@ Include only relevant document references in each actual task prompt.
 | Task | Priority | Status |
 |---|---|---|
 | QA-001 | P0 | DONE |
-| EXT-001 | P1 | TODO |
-| EXT-002 | P1 | TODO |
-| EXT-003 | P1 | TODO |
-| EXT-004 | P1 | TODO |
+| EXT-001 | P1 | DONE |
+| EXT-002 | P1 | DONE |
+| EXT-003 | P1 | DONE |
+| EXT-004 | P1 | DONE |
 | QA-002 | P1 | IN PROGRESS |
-| OPS-001 | P1 | TODO |
+| OPS-001 | P1 | DONE |
 | OPS-002 | P1 | DONE |
 | REL-001 | P0 | REVIEW |
 | REL-002 | P0 | DONE |
@@ -2879,8 +2913,8 @@ Include only relevant document references in each actual task prompt.
 | Category | Total | Completed |
 |---|---:|---:|
 | P0 tasks | 32 | 31 |
-| P1 tasks | 17 | 11 |
-| Planned implementation tasks | 49 | 42 |
+| P1 tasks | 17 | 16 |
+| Planned implementation tasks | 49 | 47 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
@@ -2888,12 +2922,12 @@ P2 backlog items are excluded from the primary completion percentage.
 Counts reconciled on 2026-12-13 against the status tables: REL-002 is DONE
 (published `v1.0.0`); REL-001 remains REVIEW with owner-deferred conversation
 preservation and no preserved records claimed; QA-002 is IN_PROGRESS pending
-manual accessibility review; OPS-001 remains TODO and OPS-002 is DONE for the
-owner-approved ₹0 demo scope; EXT-001–EXT-004 remain TODO with no
-implementation evidence.
+manual accessibility review; OPS-002, EXT-001–EXT-004 and OPS-001 are DONE
+(EXT/OPS verified locally on feature/ext-completion; branch CI pending
+publication), and REL-001 remains REVIEW.
 
-The ₹0 demo re-scope and approved OPS-001 exception leave OPS-001 TODO while
-completing OPS-002 for the isolated demo. Backup-safety code and the demo
+The ₹0 demo re-scope completed OPS-002 for the isolated demo, and OPS-001's
+container configuration is now implemented and verified locally. Backup-safety code and the demo
 deployment are complete; paid backup/PITR and Neon PostgreSQL 18 rehearsal
 remain explicitly DEFERRED operational enhancements, not completed OPS-002
 acceptance criteria.
