@@ -44,10 +44,10 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
-async function request<T>(
+async function requestWithMetadata<T>(
   path: string,
   { body, headers, handleUnauthorized = true, ...options }: RequestOptions = {},
-): Promise<T> {
+): Promise<{ data: T; headers: Headers }> {
   const requestHeaders = new Headers(headers);
 
   if (body !== undefined && !(body instanceof ArrayBuffer)) {
@@ -79,7 +79,7 @@ async function request<T>(
   }
 
   if (response.status === 204) {
-    return undefined as T;
+    return { data: undefined as T, headers: response.headers };
   }
 
   const payload = (await response
@@ -99,12 +99,25 @@ async function request<T>(
     );
   }
 
-  return payload as T;
+  return { data: payload as T, headers: response.headers };
+}
+
+async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  return (await requestWithMetadata<T>(path, options)).data;
 }
 
 export const apiClient = {
   get<T>(path: string, options?: RequestOptions): Promise<T> {
     return request<T>(path, { ...options, method: "GET" });
+  },
+  getWithMetadata<T>(
+    path: string,
+    options?: RequestOptions,
+  ): Promise<{ data: T; headers: Headers }> {
+    return requestWithMetadata<T>(path, { ...options, method: "GET" });
   },
   post<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return request<T>(path, { ...options, method: "POST", body });

@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 
 import { Container } from "../components/ui/Container";
 import { HeroAtmosphereCanvas } from "../features/landing/HeroAtmosphereCanvas";
+import { useTheme } from "../features/theme/useTheme";
 
 const categories = [
   {
@@ -65,42 +66,73 @@ const steps = [
 ];
 
 export function LandingPage() {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-border bg-[#090A10] text-[#F4F4F5]">
-        <HeroAtmosphereCanvas />
+      <section
+        className={`relative isolate overflow-hidden border-b border-border ${
+          isDark ? "bg-[#090A10] text-[#F4F4F5]" : "bg-[#FAF9FF] text-slate-900"
+        }`}
+      >
+        <HeroAtmosphereCanvas theme={resolvedTheme} />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#090A10]/75 via-[#090A10]/35 to-transparent"
+          className={`absolute inset-0 ${
+            isDark
+              ? "bg-gradient-to-r from-[#090A10]/75 via-[#090A10]/35 to-transparent"
+              : "bg-gradient-to-r from-[#FAF9FF]/80 via-[#FAF9FF]/40 to-transparent"
+          }`}
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.16),transparent_60%)]"
+          className={`absolute inset-0 ${
+            isDark
+              ? "bg-[radial-gradient(ellipse_at_top,rgba(167,139,250,0.16),transparent_60%)]"
+              : "bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.14),transparent_60%)]"
+          }`}
         />
         <Container className="relative">
           <div className="grid gap-14 py-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:py-28">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4B5FD]">
+              <p
+                className={`text-xs font-semibold uppercase tracking-[0.28em] ${
+                  isDark ? "text-[#C4B5FD]" : "text-violet-700"
+                }`}
+              >
                 Discover what&apos;s next
               </p>
               <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
                 Your next great experience starts here.
               </h1>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#B3B6C4] sm:text-lg">
+              <p
+                className={`mt-6 max-w-2xl text-base leading-relaxed sm:text-lg ${
+                  isDark ? "text-[#B3B6C4]" : "text-slate-600"
+                }`}
+              >
                 Explore unforgettable concerts, inspiring conferences, thrilling
                 sports, and captivating performances - all in one place.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/events"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-6 text-sm font-semibold text-[#140A2B] transition-colors hover:bg-[#C4B5FD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090A10]"
+                  className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                    isDark
+                      ? "bg-[#A78BFA] text-[#140A2B] hover:bg-[#C4B5FD] focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-[#090A10]"
+                      : "bg-violet-700 text-white hover:bg-violet-800 focus-visible:ring-violet-700 focus-visible:ring-offset-[#FAF9FF]"
+                  }`}
                 >
                   Explore Events
                   <ArrowRight aria-hidden="true" size={18} />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+                  className={`inline-flex min-h-12 items-center justify-center rounded-xl border px-6 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+                    isDark
+                      ? "border-white/20 text-white hover:bg-white/10 focus-visible:ring-[#C4B5FD]"
+                      : "border-slate-300 text-slate-900 hover:bg-slate-100 focus-visible:ring-violet-700"
+                  }`}
                 >
                   How It Works
                 </a>
@@ -111,9 +143,23 @@ export function LandingPage() {
               aria-hidden="true"
               className="relative mx-auto hidden w-full max-w-sm lg:block"
             >
-              <div className="absolute -inset-6 rounded-[2rem] bg-[#A78BFA]/10 blur-2xl" />
-              <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-7 shadow-2xl backdrop-blur">
-                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-white/60">
+              <div
+                className={`absolute -inset-6 rounded-[2rem] blur-2xl ${
+                  isDark ? "bg-[#A78BFA]/10" : "bg-violet-400/20"
+                }`}
+              />
+              <div
+                className={`relative overflow-hidden rounded-3xl border p-7 shadow-2xl backdrop-blur ${
+                  isDark
+                    ? "border-white/10 bg-white/5"
+                    : "border-violet-200 bg-white/75 shadow-violet-200/40"
+                }`}
+              >
+                <div
+                  className={`flex items-center justify-between text-[11px] uppercase tracking-[0.2em] ${
+                    isDark ? "text-white/60" : "text-violet-700/80"
+                  }`}
+                >
                   <span>Passora presents</span>
                   <TicketCheck size={18} />
                 </div>
@@ -124,19 +170,25 @@ export function LandingPage() {
                   <br />
                   moments.
                 </p>
-                <div className="mt-10 flex flex-wrap gap-2 text-[11px] font-medium uppercase tracking-wider text-white/70">
-                  <span className="rounded-full border border-white/15 px-3 py-1">
-                    Concerts
-                  </span>
-                  <span className="rounded-full border border-white/15 px-3 py-1">
-                    Conferences
-                  </span>
-                  <span className="rounded-full border border-white/15 px-3 py-1">
-                    Sports
-                  </span>
-                  <span className="rounded-full border border-white/15 px-3 py-1">
-                    Theatre
-                  </span>
+                <div
+                  className={`mt-10 flex flex-wrap gap-2 text-[11px] font-medium uppercase tracking-wider ${
+                    isDark ? "text-white/70" : "text-violet-800/80"
+                  }`}
+                >
+                  {["Concerts", "Conferences", "Sports", "Theatre"].map(
+                    (label) => (
+                      <span
+                        key={label}
+                        className={`rounded-full border px-3 py-1 ${
+                          isDark
+                            ? "border-white/15"
+                            : "border-violet-200 bg-white/60"
+                        }`}
+                      >
+                        {label}
+                      </span>
+                    ),
+                  )}
                 </div>
               </div>
             </div>

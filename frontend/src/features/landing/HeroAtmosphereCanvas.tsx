@@ -6,10 +6,12 @@ import { useReducedMotion } from "./useReducedMotion";
 
 type HeroAtmosphereCanvasProps = {
   className?: string;
+  theme?: "light" | "dark";
 };
 
 export function HeroAtmosphereCanvas({
   className = "",
+  theme = "dark",
 }: HeroAtmosphereCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
@@ -59,7 +61,7 @@ export function HeroAtmosphereCanvas({
       const delta = Math.min(now - last, 50) / 16.67;
       last = now;
       stepParticles(particles, width, height, delta);
-      renderAtmosphere(ctx, width, height, particles, now, pointer);
+      renderAtmosphere(ctx, width, height, particles, now, pointer, theme);
       frame = window.requestAnimationFrame(draw);
     }
 
@@ -109,7 +111,7 @@ export function HeroAtmosphereCanvas({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("pointermove", handlePointerMove);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, theme]);
 
   return (
     <canvas
