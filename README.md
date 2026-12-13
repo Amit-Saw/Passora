@@ -84,16 +84,12 @@ The backend acts as the authoritative source for authentication, authorization, 
 
 ### Planned Enhancements
 
-- Public event discovery.
 - Booking request idempotency.
 - Administrative overview metrics.
 - Server-side pagination.
 - Authentication rate limiting.
-- Operational health endpoints.
-- Automated CI/CD.
-- Live application deployment.
 
-All features listed above are planned until verified against the implementation.
+Remaining features listed above are planned until verified against the implementation. Public event discovery, `/health` readiness, GitHub Actions CI and the live demo deployment are now implemented and verified.
 
 The current implementation status is maintained in docs/PLAN.md.
 
@@ -795,7 +791,7 @@ npm run build
 | API integration tests | Pass | Pass |
 | PostgreSQL concurrency tests | Pass | 19 tests pass (`pytest -m concurrency`) |
 | Frontend interaction tests | Pass | 83 tests pass |
-| End-to-end journeys | Pass when implemented | 24 Playwright checks pass across Chromium, Firefox and WebKit: E2E-01–E2E-05 plus three axe accessibility scans per browser; CI run `48982026324` passed |
+| End-to-end journeys | Pass when implemented | 24 Playwright checks pass across Chromium, Firefox and WebKit: E2E-01–E2E-05 plus three axe accessibility scans per browser; CI run `49072710500` passed |
 | Linting | Pass | Ruff and ESLint pass |
 | Type checking | Pass | Mypy and TypeScript pass |
 | Production build | Pass | Vite production build passes |
@@ -900,10 +896,10 @@ The deployed demo architecture is:
 
 | Component | Target provider | Status |
 |---|---|---|
-| Frontend | Vercel Hobby | Live at https://passora-seven.vercel.app ; verified application deployment `EQHaabRQ1BAHxHFLuW6ZWBv3DNqP`, source `6c00e3e` |
-| Backend | Render Free | Live demo service; verified application deployment `dep-dcf2ql29lscs73fik8v0`, source `6c00e3e` |
+| Frontend | Vercel Hobby | Live at https://passora-seven.vercel.app ; production deployment `D9kr3MDrU`, source `0d2bfaf` |
+| Backend | Render Free | Live demo service; deployment `dep-dcf2vgc0916s739neiag`, source `0d2bfaf` |
 | Database | Neon PostgreSQL | Isolated `passora-demo` project, PostgreSQL 18.7; six migrations at `c1645f90d3e2`; 60 fictional events |
-| CI/CD | GitHub Actions | Main run [49071815742](https://github.com/Amit-Saw/Passora/actions/runs/49071815742) passed on `6c00e3e`, including all five jobs |
+| CI/CD | GitHub Actions | Main run [49072710500](https://github.com/Amit-Saw/Passora/actions/runs/49072710500) passed on `0d2bfaf`, including all five jobs |
 
 ### Application Links
 
@@ -955,15 +951,15 @@ deployed frontend was verified in Chromium for registration/login, catalogue,
 search, event details, booking/cancellation, demo notice and three theme
 settings; the administrator login and management page were additionally
 verified in headless Chromium, including event creation, inventory adjustment,
-editing, image upload and archival. After the final merge, `/health` returned
-HTTP 200, exact-origin CORS preflight succeeded, and a Chromium smoke check on
-`6c00e3e` passed landing, administrator login, the 60-event catalogue and
-production card-image loading with no page errors. A later documentation-only
-`main` commit can trigger new hosting deployments without changing runtime
-behaviour. CORS allows only the exact frontend origin; the SPA rewrite serves
-direct deep links. Firefox and WebKit live landing and registration-route
-smoke checks passed at a mobile viewport; the full customer/admin workflow was
-not repeated in those browsers. CI's local E2E matrix passed.
+editing, image upload and archival. On the final deployed commit `0d2bfaf`,
+`/health` returned HTTP 200, exact-origin CORS preflight succeeded, and a
+Chromium smoke check passed landing, administrator login, the 60-event
+catalogue and production card-image loading with no page errors. CORS allows
+only the exact frontend origin; the SPA rewrite serves direct deep links.
+Firefox and WebKit live landing and registration-route smoke checks passed at
+a mobile viewport; the full customer/admin workflow was not repeated in those
+browsers. CI's local E2E matrix passed. Fresh live captures are stored in
+`docs/screenshots/assessment-2026-12-13/`.
 Render Free cold starts and Neon Free's limited recovery window
 preclude a commercial availability or disaster-recovery guarantee.
 
@@ -1082,12 +1078,13 @@ Actual Git history will reflect executed development activities rather than pred
 | Tool | Usage | Current status |
 |---|---|---|
 | ChatGPT | Requirements analysis, architecture planning, documentation, and engineering discussions | Used during planning (AI-001) |
-| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, UI/UX redesign, release readiness, and encrypted backup tooling | Used across several sessions (AI-002, AI-003, AI-006–AI-009) |
+| OpenCode | Repository baseline, inventory and concurrency work, demo catalogue, frontend gate, P0 audit, UI/UX redesign, release readiness, encrypted backup tooling, and the isolated demo deployment | Used across several sessions (AI-002, AI-003, AI-006–AI-015) |
 | Copilot SDK in VS Code | UI-001 frontend foundation and UI-002 authentication interface | Used (AI-004, AI-005) |
 
 OpenCode sessions used different models (OpenAI GPT-6 Astra, OpenAI GPT-6
-Sol, SubQ Savant 1.4 Free, and DeepSeek V4.1 Flash Free); the model for each
-session is recorded in [prompts/INDEX.md](prompts/INDEX.md).
+Sol, SubQ Savant 1.4 Free, and DeepSeek V4.1 Flash Free); the current session
+uses SubQ Savant 1.4 Free, and the model for each session is recorded in
+[prompts/INDEX.md](prompts/INDEX.md).
 
 Original conversation records have not yet been verified as preserved. The
 approved methods remain original exports, accessible share links, or complete
@@ -1122,14 +1119,14 @@ backend, inventory concurrency protections, the fictional demo catalogue, the
 frontend gate, the P0 audit, release verification, and encrypted backup/restore
 tooling, with the human developer approving each task. A Copilot SDK session in
 VS Code contributed the UI-001 foundation and UI-002 authentication interface.
-Automated application testing is established: 323 backend and 83 frontend tests
-pass.
+Automated application testing is established: 340 backend and 83 frontend tests
+pass in CI.
 
 ### Planned Implementation Workflow
 
-OpenCode is the current primary development agent. This release-preparation
-continuation uses DeepSeek V4.1 Flash Free
-(opencode/deepseek-v4.1-flash-free); earlier sessions used other models as
+OpenCode is the current primary development agent. This assessment
+continuation uses SubQ Savant 1.4 Free
+(opencode/subq-savant-1.4-free); earlier sessions used other models as
 recorded in prompts/INDEX.md. Record the actual tool and model for each session.
 
 The planned workflow is:
@@ -1291,7 +1288,7 @@ Performance, scalability, accessibility, and security claims must be supported b
 | Bundle verification | Passed: complete history, 33 refs, tag and `main` at `86c6c42`; fresh clone tree matches, 228 tracked files, 6 migrations, clean `git fsck --full` |
 | Source archive | Not requested |
 | Deployment URLs | Frontend: https://passora-seven.vercel.app ; demo API: https://passora-api.onrender.com |
-| Verified application deployment | `6c00e3e` on both hosting services; Render `dep-dcf2ql29lscs73fik8v0`, Vercel `EQHaabRQ1BAHxHFLuW6ZWBv3DNqP`; documentation-only follow-ups may redeploy a newer `main` SHA |
+| Verified application deployment | `0d2bfaf` on both hosting services; Render `dep-dcf2vgc0916s739neiag`, Vercel `D9kr3MDrU` |
 
 The annotated tag was published on 2026-12-12; the bundle remains a verified
 local release artifact. The post-release demo deployment was verified from
