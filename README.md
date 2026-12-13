@@ -1087,11 +1087,11 @@ Sol, SubQ Savant 1.4 Free, and DeepSeek V4.1 Flash Free); the current session
 uses SubQ Savant 1.4 Free, and the model for each session is recorded in
 [prompts/INDEX.md](prompts/INDEX.md).
 
-Original conversation records have not yet been verified as preserved. The
-approved methods remain original exports, accessible share links, or complete
-verbatim transcripts. Preservation is deferred by explicit project-owner
-decision and does not block development, release preparation, or deployment.
-The requirement and missing-record status remain visible. Nothing was
+Conversation preservation was accepted by the owner on 2026-12-13 with
+documented exceptions: the OpenCode session export is preserved, the ChatGPT
+conversation is referenced by its shared link without a locally archived
+transcript, and the historical Copilot sessions (AI-004, AI-005) are
+unavailable. Missing records are not represented as preserved. Nothing was
 fabricated to fill the gap.
 
 ### How AI Has Been Used So Far

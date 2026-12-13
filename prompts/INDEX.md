@@ -637,7 +637,7 @@ see the release audit note in Section 5.
 |---|---|
 | Registered AI sessions | 15 |
 | Preserved sessions | 1 OpenCode session (covers AI-002?AI-015); 0 ChatGPT/Copilot |
-| Verified sessions | 0 (human review pending) |
+| Verified sessions | 0 (owner accepted the documented exceptions 2026-12-13) |
 | Pending preservation (including active sessions) | AI-001 ChatGPT; AI-004/AI-005 Copilot; owner review of the OpenCode transcript |
 | Recorded implementation commits | Not fully inventoried |
 
