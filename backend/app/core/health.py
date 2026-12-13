@@ -29,3 +29,26 @@ def health(request: Request, response: Response) -> dict[str, str]:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"status": "unavailable"}
     return {"status": "ok"}
+
+
+api_health_router = APIRouter(prefix="/api/health", tags=["operations"])
+
+
+@api_health_router.get("/live", summary="Application liveness")
+def liveness() -> dict[str, str]:
+    """Report that the process can respond, independently of dependencies."""
+    return {"status": "ok"}
+
+
+@api_health_router.get("/ready", summary="Application readiness")
+def readiness(request: Request, response: Response) -> dict[str, object]:
+    """Verify database connectivity without exposing configuration details."""
+    if not database_is_ready(request.app.state.engine):
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {
+            "error": {
+                "code": "SERVICE_NOT_READY",
+                "message": "The service is temporarily unavailable.",
+            }
+        }
+    return {"status": "ready"}

@@ -60,10 +60,15 @@ async def http_exception_handler(request: Request, exc: Exception) -> JSONRespon
     """Normalize framework route/method failures without exposing internal details."""
     if not isinstance(exc, StarletteHTTPException):
         raise exc
-    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+    code = {
+        404: "NOT_FOUND",
+        405: "METHOD_NOT_ALLOWED",
+        429: "RATE_LIMIT_EXCEEDED",
+    }.get(exc.status_code, "HTTP_ERROR")
     message = {
         404: "The requested resource is not available.",
         405: "The requested method is not allowed.",
+        429: "Too many requests. Please try again later.",
     }.get(exc.status_code, "The request could not be completed.")
     return JSONResponse(
         status_code=exc.status_code,

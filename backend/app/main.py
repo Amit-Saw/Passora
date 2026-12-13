@@ -35,7 +35,10 @@ from app.core.error_handlers import (
     operational_error_handler,
     validation_exception_handler,
 )
+from app.core.health import api_health_router
 from app.core.health import router as health_router
+from app.core.observability import RequestContextMiddleware, configure_logging
+from app.core.rate_limit import FixedWindowRateLimiter
 from app.modules.auth.exceptions import (
     AuthenticationError,
     EmailAlreadyExists,
@@ -74,11 +77,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
     engine = create_engine_from_settings(resolved_settings)
     session_factory = create_session_factory(engine)
+    if resolved_settings.structured_logging:
+        configure_logging(resolved_settings.log_level)
 
     application = FastAPI(title="Passora API", version="0.1.0", lifespan=lifespan)
     application.state.settings = resolved_settings
     application.state.engine = engine
     application.state.session_factory = session_factory
+    application.state.auth_rate_limiter = FixedWindowRateLimiter(
+        max_keys=resolved_settings.rate_limit_max_keys
+    )
 
     application.add_middleware(
         CORSMiddleware,
@@ -86,6 +94,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Image-Alt"],
+        expose_headers=["X-Request-ID", "X-Total-Count", "X-Page", "X-Page-Size", "X-Total-Pages"],
+    )
+    # Added after CORS so it is the outermost middleware and every response,
+    # including CORS errors, carries a request identifier.
+    application.add_middleware(
+        RequestContextMiddleware,
+        enabled=resolved_settings.request_id_enabled,
     )
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
@@ -119,6 +134,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(BookingOwnershipRequired, booking_ownership_required_handler)
     application.add_exception_handler(BookingAlreadyCancelled, booking_already_cancelled_handler)
     application.include_router(health_router)
+    application.include_router(api_health_router)
     application.include_router(api_router)
     return application
 

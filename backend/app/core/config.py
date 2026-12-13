@@ -47,6 +47,17 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     cors_allowed_origins: list[str] = []
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    structured_logging: bool = True
+    request_id_enabled: bool = True
+    rate_limit_enabled: bool = True
+    rate_limit_max_keys: int = 10_000
+    rate_limit_register_requests: int = 5
+    rate_limit_register_window_seconds: int = 900
+    rate_limit_login_requests: int = 10
+    rate_limit_login_window_seconds: int = 300
+    rate_limit_login_identity_requests: int = 5
+    rate_limit_login_identity_window_seconds: int = 300
+    trust_forwarded_client_ip: bool = False
 
     def __init__(self, **values: Any) -> None:
         explicit_app_env = "app_env" in values
@@ -87,6 +98,21 @@ class Settings(BaseSettings):
     def require_positive_token_lifetime(cls, value: int) -> int:
         if value <= 0:
             raise ValueError("ACCESS_TOKEN_EXPIRE_MINUTES must be positive")
+        return value
+
+    @field_validator(
+        "rate_limit_max_keys",
+        "rate_limit_register_requests",
+        "rate_limit_register_window_seconds",
+        "rate_limit_login_requests",
+        "rate_limit_login_window_seconds",
+        "rate_limit_login_identity_requests",
+        "rate_limit_login_identity_window_seconds",
+    )
+    @classmethod
+    def require_positive_rate_limits(cls, value: int) -> int:
+        if value <= 0:
+            raise ValueError("rate limit settings must be positive")
         return value
 
     @model_validator(mode="after")
