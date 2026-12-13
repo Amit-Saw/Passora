@@ -144,9 +144,7 @@ def list_events_for_admin(
     return items
 
 
-@admin_router.get(
-    "/metrics", response_model=AdminMetrics, responses=error_responses(401, 403)
-)
+@admin_router.get("/metrics", response_model=AdminMetrics, responses=error_responses(401, 403))
 def get_admin_metrics(
     session: Annotated[Session, Depends(get_db_session)],
     _: Annotated[Principal, Depends(require_admin)],

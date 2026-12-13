@@ -1,6 +1,5 @@
-from uuid import UUID
-
 from decimal import Decimal
+from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -55,9 +54,7 @@ class BookingRepository:
 
     def sum_total_by_status(self, status: str) -> Decimal:
         value = self._session.scalar(
-            select(func.coalesce(func.sum(Booking.total_price), 0)).where(
-                Booking.status == status
-            )
+            select(func.coalesce(func.sum(Booking.total_price), 0)).where(Booking.status == status)
         )
         return Decimal(value or 0)
 

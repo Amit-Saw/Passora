@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.modules.events.models import Event
@@ -104,7 +104,7 @@ class EventRepository:
             or 0
         )
 
-    def _search_query(self, filters: EventSearchParams, now: datetime):
+    def _search_query(self, filters: EventSearchParams, now: datetime) -> Select[Event]:
         query = select(Event).where(Event.deleted_at.is_(None), Event.starts_at > now)
         if filters.name:
             query = query.where(
@@ -134,9 +134,7 @@ class EventRepository:
         offset: int | None = None,
         limit: int | None = None,
     ) -> list[Event]:
-        query = self._search_query(filters, now).order_by(
-            Event.starts_at.asc(), Event.id.asc()
-        )
+        query = self._search_query(filters, now).order_by(Event.starts_at.asc(), Event.id.asc())
         if offset is not None:
             query = query.offset(offset)
         if limit is not None:
@@ -149,7 +147,9 @@ class EventRepository:
         )
         return int(self._session.scalar(query) or 0)
 
-    def list_all_active(self, *, offset: int | None = None, limit: int | None = None) -> list[Event]:
+    def list_all_active(
+        self, *, offset: int | None = None, limit: int | None = None
+    ) -> list[Event]:
         query = (
             select(Event)
             .where(Event.deleted_at.is_(None))

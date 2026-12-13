@@ -7,8 +7,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
-from app.core.pagination import Page
 from app.core.db_errors import is_unique_constraint
+from app.core.pagination import Page
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
     CapacityIncreaseNotAllowed,
@@ -79,7 +79,9 @@ class EventService:
     def list_for_admin(self) -> list[Event]:
         return self._events.list_all_active()
 
-    def list_upcoming_page(self, page: Page, *, now: datetime | None = None) -> tuple[list[Event], int]:
+    def list_upcoming_page(
+        self, page: Page, *, now: datetime | None = None
+    ) -> tuple[list[Event], int]:
         current = now or utc_now()
         return (
             self._events.list_upcoming(current, offset=page.offset, limit=page.size),
@@ -92,9 +94,7 @@ class EventService:
         validate_search_ranges(filters)
         current = now or utc_now()
         return (
-            self._events.search(
-                filters, current, offset=page.offset, limit=page.size
-            ),
+            self._events.search(filters, current, offset=page.offset, limit=page.size),
             self._events.count_search(filters, current),
         )
 
