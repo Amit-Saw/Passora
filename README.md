@@ -806,10 +806,11 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
 ### Known Limitations
 
 - Automated Playwright E2E (QA-002) passes locally and in CI across Chromium,
-  Firefox and WebKit; manual screen-reader verification is prepared but not
-  executed (`docs/SCREEN_READER_CHECKLIST.md`).
-- Responsive checks used emulated viewports; no physical-device or screen-reader
-  testing has been performed. No formal WCAG compliance is claimed.
+  Firefox and WebKit, including axe scans, keyboard/focus checks and browser
+  verification. Manual NVDA testing was not conducted and was removed from the
+  assessment scope by owner approval on 2026-12-13.
+- Responsive checks used emulated viewports; no physical-device testing has
+  been performed. No formal WCAG compliance is claimed.
 - Original ChatGPT, Copilot and OpenCode conversation records are not yet preserved in
   `prompts/`; preservation is explicitly owner-deferred, not complete, and
   does not block development, release preparation, or deployment.
@@ -820,12 +821,12 @@ frontend coverage uses the Vitest V8 provider. CI runs the same suites on Linux.
   event, one cancelled booking, one confirmed booking) remain in the local
   PostgreSQL database; they are not production data.
 - Health endpoints, metrics, booking idempotency, rate limiting and public
-  event endpoints are P1 and not implemented.
+  event endpoints are implemented in the P1 enhancement batch (EXT-001–EXT-004).
 - The P1 cinematic UI/UX redesign and final UI refinements (UX-009) were
   approved and merged into `main`.
 - One local coverage run reported an unexplained test failure without captured
-  details; a rerun and main CI passed. Screen-reader testing and Playwright E2E
-  remain outstanding.
+  details; a rerun and main CI passed. Manual NVDA testing was not conducted;
+  Playwright E2E is implemented and passing.
 - The root `.env.example` uses `http://localhost:8000`; frontend API paths
   already append `/api`.
 - `npm audit` reports 13 development-only advisories (11 moderate, 2 critical);
@@ -1086,11 +1087,11 @@ Sol, SubQ Savant 1.4 Free, and DeepSeek V4.1 Flash Free); the current session
 uses SubQ Savant 1.4 Free, and the model for each session is recorded in
 [prompts/INDEX.md](prompts/INDEX.md).
 
-Original conversation records have not yet been verified as preserved. The
-approved methods remain original exports, accessible share links, or complete
-verbatim transcripts. Preservation is deferred by explicit project-owner
-decision and does not block development, release preparation, or deployment.
-The requirement and missing-record status remain visible. Nothing was
+Conversation preservation was accepted by the owner on 2026-12-13 with
+documented exceptions: the OpenCode session export is preserved, the ChatGPT
+conversation is referenced by its shared link without a locally archived
+transcript, and the historical Copilot sessions (AI-004, AI-005) are
+unavailable. Missing records are not represented as preserved. Nothing was
 fabricated to fill the gap.
 
 ### How AI Has Been Used So Far

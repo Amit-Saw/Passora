@@ -857,8 +857,10 @@ prepared by `backend/tests/e2e/prepare_database.py`. `frontend/e2e/` implements
 E2E-01 through E2E-05 plus axe accessibility scans of public, customer, dialog and
 administrator pages. 24 checks (8 per browser) pass locally across Chromium,
 Firefox and WebKit, and the GitHub Actions E2E matrix passed in run
-`48982026324`. A manual screen-reader session
-(`docs/SCREEN_READER_CHECKLIST.md`) remains outstanding.
+`48982026324`. Manual NVDA screen-reader testing was not conducted and was
+removed from the assessment scope by owner approval on 2026-12-13; automated
+axe scans, keyboard navigation, focus management and browser behaviour are the
+recorded accessibility evidence.
 
 ## 15. Manual Verification
 

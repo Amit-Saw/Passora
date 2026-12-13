@@ -143,9 +143,10 @@ passed on the documentation follow-ups.
 
 QA-002 E2E integration (2026-12-12): the Playwright suite now runs in GitHub
 Actions as a Chromium/Firefox/WebKit matrix against a disposable PostgreSQL
-service. Main CI run `48982026324` passed every job on `b90be0a`. The manual
-screen-reader session is documented as not conducted because it requires a human
-operator.
+service. Main CI run `48982026324` passed every job on `b90be0a`. Manual NVDA
+screen-reader testing was not conducted; the project owner removed it from the
+assessment scope on 2026-12-13 in favour of automated axe scans, keyboard/focus
+verification and browser checks.
 
 ### AI-006 — Fictional Demo Catalogue
 
@@ -636,7 +637,7 @@ see the release audit note in Section 5.
 |---|---|
 | Registered AI sessions | 15 |
 | Preserved sessions | 1 OpenCode session (covers AI-002?AI-015); 0 ChatGPT/Copilot |
-| Verified sessions | 0 (human review pending) |
+| Verified sessions | 0 (owner accepted the documented exceptions 2026-12-13) |
 | Pending preservation (including active sessions) | AI-001 ChatGPT; AI-004/AI-005 Copilot; owner review of the OpenCode transcript |
 | Recorded implementation commits | Not fully inventoried |
 
