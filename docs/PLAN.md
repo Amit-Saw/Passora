@@ -1963,6 +1963,25 @@ Manual screen-reader verification is prepared in
 `docs/SCREEN_READER_CHECKLIST.md` but has not been executed; human review of the
 manual checklist remains outstanding.
 
+Update (2026-12-13): automated and directly observable accessibility checks were
+repeated against the deployed demo (`0d2bfaf`), and the three-browser E2E matrix
+passed again in main CI `49072710500`. Axe WCAG 2 A/AA scans reported zero
+violations on landing, login, registration, discovery, event details, my
+bookings, the cancel-booking dialog, admin event management, admin event edit
+and mobile discovery. Keyboard observation confirmed a working skip link
+(`#main-content`), landmarks, one H1 with ordered H2/H3 sections, visible focus
+indicators, and a cancel dialog that moves focus inside, traps Tab, closes on
+Escape and restores focus to its trigger. One moderate finding remains:
+registration inputs do not expose `aria-invalid`/`aria-describedby`; their
+error text is `role="alert"` and is announced when it appears, but is not
+re-associated with the field on return. NVDA was not executed: no
+screen-reader environment or human operator is available to this agent.
+`docs/NVDA_SESSION_GUIDE.md` remains the execution checklist (login, discovery,
+booking, cancellation, administrator workflows, session/error states), with
+findings to be recorded in `docs/SCREEN_READER_CHECKLIST.md`. QA-002 remains
+IN_PROGRESS pending that human session and review; automated scans are not a
+substitute for it.
+
 ## 14A. UI/UX Redesign Workstreams [P1]
 
 Source: `docs/PASSORA_UI_UX_DESIGN_GALLERY.md` (authoritative specification,
