@@ -108,6 +108,7 @@ Start a new session when moving to a substantially different workstream or when 
 | AI-012 | OpenCode with SubQ Savant 1.4 Free | ₹0 demo re-scope, Node 24 frontend/CI baseline, free-host configuration and local verification | OPS-002 preparation | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-013 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Isolated demo credential rotation, guarded remote seed RED/GREEN, Render and Neon configuration, live API QA, Vercel MFA blocker | OPS-002 deployment | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 | AI-014 | OpenCode with DeepSeek V4.1 Flash Free | Final live demo browser/API verification, QA cleanup, PR integration and Render/Vercel commit reconciliation | OPS-002 deployment | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-015 | OpenCode with SubQ Savant 1.4 Free | Final assessment verification: local backend/frontend checks, live smoke tests with disposable accounts and cleanup, axe scans, keyboard/dialog observation, screenshots, documentation reconciliation and submission audit | OPS-002 completion; QA-002; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
 complete verbatim transcript has been verified for AI-001–AI-009. Those three
