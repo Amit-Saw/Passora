@@ -11,7 +11,7 @@ from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.modules.events.demo_seed import DemoCatalogue, seed_demo_events
+from app.modules.events.demo_seed import DemoCatalogue, seed_demo_events, validate_seed_environment
 from app.modules.events.models import Event
 from app.modules.events.schemas import EventCreateRequest
 
@@ -139,7 +139,42 @@ def test_seed_rejects_test_and_production_settings(
                     }
                 ),
                 CATALOGUE,
+                )
+
+
+def test_explicit_demo_deployment_seed_only_accepts_isolated_neon_target(
+    development_seed_settings: Settings,
+) -> None:
+    demo = development_seed_settings.model_copy(
+        update={
+            "app_env": "production",
+            "database_url": (
+                "postgresql+psycopg://passora_demo_owner:unused@"
+                "ep-round-field-beye8pkh.c-9.us-east-2.aws.neon.tech:5432/"
+                "passora_demo?sslmode=require&channel_binding=require"
+            ),
+        }
+    )
+    with pytest.raises(ValueError):
+        validate_seed_environment(demo)
+    validate_seed_environment(demo, allow_demo_deployment=True)
+    for target in (
+        demo.database_url.replace("passora_demo_owner", "postgres"),
+        demo.database_url.replace("/passora_demo?", "/production?"),
+        demo.database_url.replace("ep-round-field-beye8pkh", "ep-other"),
+        demo.database_url.replace("sslmode=require", "sslmode=disable"),
+        demo.database_url.replace("channel_binding=require", "channel_binding=disable"),
+        demo.database_url + "&hostaddr=127.0.0.1",
+    ):
+        with pytest.raises(ValueError):
+            validate_seed_environment(
+                demo.model_copy(update={"database_url": target}),
+                allow_demo_deployment=True,
             )
+    with pytest.raises(ValueError):
+        validate_seed_environment(
+            demo.model_copy(update={"app_env": "development"}), allow_demo_deployment=True
+        )
 
 
 def test_seed_does_not_change_confirmed_bookings_or_allocated_seats(
