@@ -10,6 +10,9 @@ import { queryClient } from "../../lib/query-client";
 
 const server = setupServer(
   http.get("http://localhost:8000/api/events", () => HttpResponse.json([])),
+  http.get("http://localhost:8000/api/public/events", () =>
+    HttpResponse.json([]),
+  ),
   http.get("http://localhost:8000/api/admin/events", () =>
     HttpResponse.json([]),
   ),
@@ -381,7 +384,9 @@ describe("authentication interface", () => {
       screen.getByRole("button", { name: /log out/i }),
     );
 
-    expect(window.location.pathname).toBe("/login");
+    // Logout returns to the public landing page; discovery no longer requires
+    // authentication, so the protected-route redirect does not apply.
+    expect(window.location.pathname).toBe("/");
     expect(queryClient.getQueryData(["private-cache"])).toBeUndefined();
 
     resolveRequest?.({ secret: "stale" });

@@ -292,4 +292,24 @@ describe("event details and reservation", () => {
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/events/${event.id}`);
   });
+
+  it("lets guests view public details and redirects booking intent to login", async () => {
+    server.use(
+      http.get(`http://localhost:8000/api/public/events/${event.id}`, () =>
+        HttpResponse.json(event),
+      ),
+    );
+    window.history.pushState({}, "", `/events/${event.id}`);
+    render(<App />);
+
+    await screen.findByRole("heading", { name: event.name });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /reserve tickets/i }));
+
+    await waitFor(() => expect(window.location.pathname).toBe("/login"));
+    expect(window.location.search).toContain(
+      `from=${encodeURIComponent(`/events/${event.id}`)}`,
+    );
+  });
 });

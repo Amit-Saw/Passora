@@ -8,7 +8,11 @@ import { App } from "../../app/App";
 import { setAccessToken } from "../../lib/api-client";
 import { queryClient } from "../../lib/query-client";
 
-const server = setupServer();
+const server = setupServer(
+  http.get("http://localhost:8000/api/public/events", () =>
+    HttpResponse.json([]),
+  ),
+);
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
@@ -337,5 +341,18 @@ describe("event discovery", () => {
       await screen.findByRole("img", { name: "Stage lights" }),
     ).toHaveAttribute("src", signedUrl);
     expect(authorized).toBe(true);
+  });
+
+  it("lets guests browse public discovery without authentication", async () => {
+    server.use(
+      http.get("http://localhost:8000/api/public/events", () =>
+        HttpResponse.json([event]),
+      ),
+    );
+    window.history.pushState({}, "", "/events");
+    render(<App />);
+
+    expect(await screen.findByText(event.name)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /log in/i })).toBeInTheDocument();
   });
 });
