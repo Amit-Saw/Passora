@@ -8,6 +8,12 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.core.dependencies import get_db_session
+from app.core.pagination import (
+    Page,
+    page_from_values,
+    pagination_params,
+    set_pagination_headers,
+)
 from app.core.schemas import error_responses
 from app.modules.auth.dependencies import (
     Principal,
@@ -15,9 +21,11 @@ from app.modules.auth.dependencies import (
     require_admin,
 )
 from app.modules.events.image_storage import EventImageStore, NeonEventImageStore
+from app.modules.events.metrics import AdminMetricsService
 from app.modules.events.models import Event
 from app.modules.events.schemas import (
     AddSeatsRequest,
+    AdminMetrics,
     EventCreateRequest,
     EventResponse,
     EventSearchParams,
@@ -60,20 +68,34 @@ def image_content_type(content: bytes, claimed_type: str | None) -> str:
     return claimed_type or ""
 
 
-@router.get("", response_model=list[EventResponse], responses=error_responses(401))
+@router.get("", response_model=list[EventResponse], responses=error_responses(401, 422))
 def list_upcoming_events(
+    response: Response,
     session: Annotated[Session, Depends(get_db_session)],
     _: Annotated[Principal, Depends(get_current_principal)],
+    page: Annotated[Page | None, Depends(pagination_params)],
 ) -> list[Event]:
-    return EventService(session).list_upcoming()
+    service = EventService(session)
+    if page is None:
+        return service.list_upcoming()
+    items, total = service.list_upcoming_page(page)
+    set_pagination_headers(response, page, total)
+    return items
 
 
-@public_router.get("/events", response_model=list[EventResponse])
+@public_router.get("/events", response_model=list[EventResponse], responses=error_responses(422))
 def list_public_events(
+    response: Response,
     session: Annotated[Session, Depends(get_db_session)],
+    page: Annotated[Page | None, Depends(pagination_params)],
 ) -> list[Event]:
     """Anonymous read-only discovery; booking remains authenticated."""
-    return EventService(session).list_upcoming()
+    service = EventService(session)
+    if page is None:
+        return service.list_upcoming()
+    items, total = service.list_upcoming_page(page)
+    set_pagination_headers(response, page, total)
+    return items
 
 
 @public_router.get(
@@ -81,9 +103,16 @@ def list_public_events(
 )
 def search_public_events(
     filters: Annotated[EventSearchParams, Query()],
+    response: Response,
     session: Annotated[Session, Depends(get_db_session)],
 ) -> list[Event]:
-    return EventService(session).search(filters)
+    service = EventService(session)
+    page = page_from_values(filters.page, filters.page_size)
+    if page is None:
+        return service.search(filters)
+    items, total = service.search_page(filters, page)
+    set_pagination_headers(response, page, total)
+    return items
 
 
 @public_router.get(
@@ -97,22 +126,48 @@ def get_public_event(
 
 
 @admin_router.get(
-    "/events", response_model=list[EventResponse], responses=error_responses(401, 403)
+    "/events",
+    response_model=list[EventResponse],
+    responses=error_responses(401, 403, 422),
 )
 def list_events_for_admin(
+    response: Response,
     session: Annotated[Session, Depends(get_db_session)],
     _: Annotated[Principal, Depends(require_admin)],
+    page: Annotated[Page | None, Depends(pagination_params)],
 ) -> list[Event]:
-    return EventService(session).list_for_admin()
+    service = EventService(session)
+    if page is None:
+        return service.list_for_admin()
+    items, total = service.list_for_admin_page(page)
+    set_pagination_headers(response, page, total)
+    return items
+
+
+@admin_router.get(
+    "/metrics", response_model=AdminMetrics, responses=error_responses(401, 403)
+)
+def get_admin_metrics(
+    session: Annotated[Session, Depends(get_db_session)],
+    _: Annotated[Principal, Depends(require_admin)],
+) -> AdminMetrics:
+    return AdminMetricsService(session).compute()
 
 
 @router.get("/search", response_model=list[EventResponse], responses=error_responses(401, 422))
 def search_events(
     filters: Annotated[EventSearchParams, Query()],
+    response: Response,
     session: Annotated[Session, Depends(get_db_session)],
     _: Annotated[Principal, Depends(get_current_principal)],
 ) -> list[Event]:
-    return EventService(session).search(filters)
+    service = EventService(session)
+    page = page_from_values(filters.page, filters.page_size)
+    if page is None:
+        return service.search(filters)
+    items, total = service.search_page(filters, page)
+    set_pagination_headers(response, page, total)
+    return items
 
 
 @router.get("/{event_id}", response_model=EventResponse, responses=error_responses(401, 404, 422))

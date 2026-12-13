@@ -13,6 +13,7 @@ import { formatCurrency, formatEventDate } from "../../lib/formatters";
 import {
   addSeats,
   archiveEvent,
+  getAdminMetrics,
   listAdminEvents,
   type EventRecord,
 } from "../events/events-api";
@@ -28,6 +29,10 @@ export function AdminEventsPage() {
   const query = useQuery({
     queryKey: ["admin-events"],
     queryFn: listAdminEvents,
+  });
+  const metrics = useQuery({
+    queryKey: ["admin-metrics"],
+    queryFn: getAdminMetrics,
   });
 
   const addSeatsMutation = useMutation({
@@ -110,6 +115,39 @@ export function AdminEventsPage() {
             Create Event
           </Link>
         </div>
+
+        {metrics.isSuccess ? (
+          <dl
+            aria-label="Administrative overview"
+            className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4"
+          >
+            {(
+              [
+                ["Active events", metrics.data.active_events],
+                ["Upcoming events", metrics.data.upcoming_events],
+                ["Sold-out events", metrics.data.sold_out_events],
+                ["Available seats", metrics.data.upcoming_available_seats],
+                ["Confirmed bookings", metrics.data.confirmed_bookings],
+                ["Cancelled bookings", metrics.data.cancelled_bookings],
+                ["Tickets booked", metrics.data.confirmed_tickets],
+                [
+                  "Booking value",
+                  formatCurrency(metrics.data.confirmed_booking_value),
+                ],
+              ] as Array<[string, string | number]>
+            ).map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-border bg-surface p-4"
+              >
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {label}
+                </dt>
+                <dd className="mt-1 text-xl font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
         {query.isPending ? (
           <p className="mt-8" role="status">

@@ -140,6 +140,24 @@ export type EventUpdateInput = Omit<EventCreateInput, "available_seats"> & {
   total_capacity: number;
 };
 
+export const adminMetricsSchema = z.object({
+  active_events: z.number(),
+  upcoming_events: z.number(),
+  sold_out_events: z.number(),
+  confirmed_bookings: z.number(),
+  cancelled_bookings: z.number(),
+  confirmed_tickets: z.number(),
+  upcoming_available_seats: z.number(),
+  confirmed_booking_value: z.string(),
+});
+
+export type AdminMetrics = z.infer<typeof adminMetricsSchema>;
+
+export async function getAdminMetrics() {
+  const response = await apiClient.get<unknown>("/api/admin/metrics");
+  return adminMetricsSchema.parse(response);
+}
+
 export async function listAdminEvents() {
   const response = await apiClient.get<unknown>("/api/admin/events");
   return eventListSchema.parse(response);

@@ -1,6 +1,8 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from decimal import Decimal
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.bookings.models import Booking
@@ -32,6 +34,32 @@ class BookingRepository:
             .with_for_update()
             .execution_options(populate_existing=True)
         )
+
+    def count_by_status(self, status: str) -> int:
+        return int(
+            self._session.scalar(
+                select(func.count()).select_from(Booking).where(Booking.status == status)
+            )
+            or 0
+        )
+
+    def sum_tickets_by_status(self, status: str) -> int:
+        return int(
+            self._session.scalar(
+                select(func.coalesce(func.sum(Booking.ticket_count), 0)).where(
+                    Booking.status == status
+                )
+            )
+            or 0
+        )
+
+    def sum_total_by_status(self, status: str) -> Decimal:
+        value = self._session.scalar(
+            select(func.coalesce(func.sum(Booking.total_price), 0)).where(
+                Booking.status == status
+            )
+        )
+        return Decimal(value or 0)
 
     def list_for_user(self, user_id: UUID) -> list[tuple[Booking, Event]]:
         rows = self._session.execute(

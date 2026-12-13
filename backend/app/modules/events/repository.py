@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.events.models import Event
@@ -56,16 +56,55 @@ class EventRepository:
             .execution_options(populate_existing=True)
         )
 
-    def list_upcoming(self, now: datetime) -> list[Event]:
-        return list(
-            self._session.scalars(
-                select(Event)
+    def list_upcoming(
+        self, now: datetime, *, offset: int | None = None, limit: int | None = None
+    ) -> list[Event]:
+        query = (
+            select(Event)
+            .where(Event.deleted_at.is_(None), Event.starts_at > now)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+        )
+        if offset is not None:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        return list(self._session.scalars(query).all())
+
+    def count_upcoming(self, now: datetime) -> int:
+        return int(
+            self._session.scalar(
+                select(func.count())
+                .select_from(Event)
                 .where(Event.deleted_at.is_(None), Event.starts_at > now)
-                .order_by(Event.starts_at.asc(), Event.id.asc())
-            ).all()
+            )
+            or 0
         )
 
-    def search(self, filters: EventSearchParams, now: datetime) -> list[Event]:
+    def count_sold_out_upcoming(self, now: datetime) -> int:
+        return int(
+            self._session.scalar(
+                select(func.count())
+                .select_from(Event)
+                .where(
+                    Event.deleted_at.is_(None),
+                    Event.starts_at > now,
+                    Event.available_seats == 0,
+                )
+            )
+            or 0
+        )
+
+    def sum_upcoming_available_seats(self, now: datetime) -> int:
+        return int(
+            self._session.scalar(
+                select(func.coalesce(func.sum(Event.available_seats), 0)).where(
+                    Event.deleted_at.is_(None), Event.starts_at > now
+                )
+            )
+            or 0
+        )
+
+    def _search_query(self, filters: EventSearchParams, now: datetime):
         query = select(Event).where(Event.deleted_at.is_(None), Event.starts_at > now)
         if filters.name:
             query = query.where(
@@ -85,15 +124,47 @@ class EventRepository:
             query = query.where(Event.ticket_price >= filters.min_price)
         if filters.max_price is not None:
             query = query.where(Event.ticket_price <= filters.max_price)
-        return list(
-            self._session.scalars(query.order_by(Event.starts_at.asc(), Event.id.asc())).all()
-        )
+        return query
 
-    def list_all_active(self) -> list[Event]:
-        return list(
-            self._session.scalars(
-                select(Event)
-                .where(Event.deleted_at.is_(None))
-                .order_by(Event.starts_at.asc(), Event.id.asc())
-            ).all()
+    def search(
+        self,
+        filters: EventSearchParams,
+        now: datetime,
+        *,
+        offset: int | None = None,
+        limit: int | None = None,
+    ) -> list[Event]:
+        query = self._search_query(filters, now).order_by(
+            Event.starts_at.asc(), Event.id.asc()
+        )
+        if offset is not None:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        return list(self._session.scalars(query).all())
+
+    def count_search(self, filters: EventSearchParams, now: datetime) -> int:
+        query = self._search_query(filters, now).with_only_columns(
+            func.count(), maintain_column_froms=True
+        )
+        return int(self._session.scalar(query) or 0)
+
+    def list_all_active(self, *, offset: int | None = None, limit: int | None = None) -> list[Event]:
+        query = (
+            select(Event)
+            .where(Event.deleted_at.is_(None))
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+        )
+        if offset is not None:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        return list(self._session.scalars(query).all())
+
+    def count_all_active(self) -> int:
+        return int(
+            self._session.scalar(
+                select(func.count()).select_from(Event).where(Event.deleted_at.is_(None))
+            )
+            or 0
         )
