@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
+from app.core.pagination import MAX_PAGE_SIZE
 from app.modules.events.models import EventCategory
 
 MAX_TICKET_PRICE = Decimal("9999999999.99")
@@ -102,6 +103,8 @@ class EventSearchParams(BaseModel):
     date_to: AwareDatetime | None = None
     min_price: Decimal | None = None
     max_price: Decimal | None = None
+    page: int | None = Field(default=None, ge=1)
+    page_size: int | None = Field(default=None, ge=1, le=MAX_PAGE_SIZE)
 
     @field_validator("name", "venue")
     @classmethod
@@ -134,3 +137,16 @@ class EventResponse(BaseModel):
     image_credit: str | None = None
     is_demo: bool = False
     created_at: datetime
+
+
+class AdminMetrics(BaseModel):
+    """Database-backed administrative summary; no customer identities."""
+
+    active_events: int
+    upcoming_events: int
+    sold_out_events: int
+    confirmed_bookings: int
+    cancelled_bookings: int
+    confirmed_tickets: int
+    upcoming_available_seats: int
+    confirmed_booking_value: Decimal

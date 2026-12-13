@@ -7,6 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 
 from app.modules.auth.exceptions import AuthenticationError
+from app.modules.bookings.exceptions import IdempotencyConflict
 
 logger = logging.getLogger(__name__)
 
@@ -60,10 +61,15 @@ async def http_exception_handler(request: Request, exc: Exception) -> JSONRespon
     """Normalize framework route/method failures without exposing internal details."""
     if not isinstance(exc, StarletteHTTPException):
         raise exc
-    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+    code = {
+        404: "NOT_FOUND",
+        405: "METHOD_NOT_ALLOWED",
+        429: "RATE_LIMIT_EXCEEDED",
+    }.get(exc.status_code, "HTTP_ERROR")
     message = {
         404: "The requested resource is not available.",
         405: "The requested method is not allowed.",
+        429: "Too many requests. Please try again later.",
     }.get(exc.status_code, "The request could not be completed.")
     return JSONResponse(
         status_code=exc.status_code,
@@ -348,4 +354,19 @@ async def invalid_credentials_handler(request: Request, exc: Exception) -> JSONR
             }
         },
         headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+async def idempotency_conflict_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Report key reuse for a different booking intent without internal details."""
+    if not isinstance(exc, IdempotencyConflict):
+        raise exc
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "IDEMPOTENCY_CONFLICT",
+                "message": "This idempotency key was already used for a different request.",
+            }
+        },
     )

@@ -90,7 +90,14 @@ def db_session(test_engine: Engine, clean_users: None) -> Iterator[Session]:
 @pytest.fixture
 def auth_app(integration_settings: Settings, clean_users: None) -> Iterator[FastAPI]:
     test_settings = integration_settings.model_copy(
-        update={"database_url": integration_settings.test_database_url}
+        update={
+            "database_url": integration_settings.test_database_url,
+            # The suite exercises rate-limit behaviour explicitly in
+            # test_operational_enhancements.py; global counters would otherwise
+            # accumulate across hundreds of fixture registrations.
+            "rate_limit_enabled": False,
+            "structured_logging": False,
+        }
     )
     application = create_app(test_settings)
     try:

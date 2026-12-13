@@ -33,6 +33,18 @@ const server = setupServer(
   http.get("http://localhost:8000/api/admin/events", () =>
     HttpResponse.json([event]),
   ),
+  http.get("http://localhost:8000/api/admin/metrics", () =>
+    HttpResponse.json({
+      active_events: 1,
+      upcoming_events: 1,
+      sold_out_events: 0,
+      confirmed_bookings: 0,
+      cancelled_bookings: 0,
+      confirmed_tickets: 0,
+      upcoming_available_seats: 100,
+      confirmed_booking_value: "0.00",
+    }),
+  ),
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));

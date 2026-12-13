@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
 from app.core.db_errors import is_unique_constraint
+from app.core.pagination import Page
 from app.modules.events.exceptions import (
     CapacityBelowAllocatedSeats,
     CapacityIncreaseNotAllowed,
@@ -77,6 +78,31 @@ class EventService:
 
     def list_for_admin(self) -> list[Event]:
         return self._events.list_all_active()
+
+    def list_upcoming_page(
+        self, page: Page, *, now: datetime | None = None
+    ) -> tuple[list[Event], int]:
+        current = now or utc_now()
+        return (
+            self._events.list_upcoming(current, offset=page.offset, limit=page.size),
+            self._events.count_upcoming(current),
+        )
+
+    def search_page(
+        self, filters: EventSearchParams, page: Page, *, now: datetime | None = None
+    ) -> tuple[list[Event], int]:
+        validate_search_ranges(filters)
+        current = now or utc_now()
+        return (
+            self._events.search(filters, current, offset=page.offset, limit=page.size),
+            self._events.count_search(filters, current),
+        )
+
+    def list_for_admin_page(self, page: Page) -> tuple[list[Event], int]:
+        return (
+            self._events.list_all_active(offset=page.offset, limit=page.size),
+            self._events.count_all_active(),
+        )
 
     def add_seats(self, event_id: UUID, seats: int) -> Event:
         event = self._events.get_active_by_id_for_update(event_id)
@@ -158,6 +184,13 @@ class EventService:
     def get_event(self, event_id: UUID) -> Event:
         event = self._events.get_active_by_id(event_id)
         if event is None:
+            raise EventNotFound(event_id)
+        return event
+
+    def get_public_event(self, event_id: UUID, *, now: datetime | None = None) -> Event:
+        """Return an upcoming, non-archived event for anonymous discovery."""
+        event = self._events.get_active_by_id(event_id)
+        if event is None or event.starts_at <= (now or utc_now()):
             raise EventNotFound(event_id)
         return event
 

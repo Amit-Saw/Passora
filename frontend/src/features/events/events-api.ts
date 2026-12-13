@@ -60,17 +60,34 @@ function toQueryString(filters: EventFilters): string {
   return query ? `?${query}` : "";
 }
 
-export async function listEvents(filters: EventFilters = {}) {
+function collectionPath(base: string, filters: EventFilters): string {
   const hasFilters = Object.values(filters).some(Boolean);
-  const path = hasFilters
-    ? `/api/events/search${toQueryString(filters)}`
-    : "/api/events";
-  const response = await apiClient.get<unknown>(path);
+  return hasFilters ? `${base}/search${toQueryString(filters)}` : base;
+}
+
+export async function listEvents(filters: EventFilters = {}) {
+  const response = await apiClient.get<unknown>(
+    collectionPath("/api/events", filters),
+  );
   return eventListSchema.parse(response);
 }
 
 export async function getEvent(eventId: string) {
   const response = await apiClient.get<unknown>(`/api/events/${eventId}`);
+  return eventSchema.parse(response);
+}
+
+export async function listPublicEvents(filters: EventFilters = {}) {
+  const response = await apiClient.get<unknown>(
+    collectionPath("/api/public/events", filters),
+  );
+  return eventListSchema.parse(response);
+}
+
+export async function getPublicEvent(eventId: string) {
+  const response = await apiClient.get<unknown>(
+    `/api/public/events/${eventId}`,
+  );
   return eventSchema.parse(response);
 }
 
@@ -122,6 +139,24 @@ export type EventCreateInput = {
 export type EventUpdateInput = Omit<EventCreateInput, "available_seats"> & {
   total_capacity: number;
 };
+
+export const adminMetricsSchema = z.object({
+  active_events: z.number(),
+  upcoming_events: z.number(),
+  sold_out_events: z.number(),
+  confirmed_bookings: z.number(),
+  cancelled_bookings: z.number(),
+  confirmed_tickets: z.number(),
+  upcoming_available_seats: z.number(),
+  confirmed_booking_value: z.string(),
+});
+
+export type AdminMetrics = z.infer<typeof adminMetricsSchema>;
+
+export async function getAdminMetrics() {
+  const response = await apiClient.get<unknown>("/api/admin/metrics");
+  return adminMetricsSchema.parse(response);
+}
 
 export async function listAdminEvents() {
   const response = await apiClient.get<unknown>("/api/admin/events");

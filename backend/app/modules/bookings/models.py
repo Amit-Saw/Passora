@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    UniqueConstraint,
     desc,
     func,
     text,
@@ -56,6 +57,7 @@ class Booking(Base):
         ),
         Index("ix_bookings_user_id_booked_at_id", "user_id", desc("booked_at"), desc("id")),
         Index("ix_bookings_event_id", "event_id"),
+        UniqueConstraint("user_id", "idempotency_key", name="uq_bookings_user_id_idempotency_key"),
         Index(
             "ix_bookings_event_id_confirmed",
             "event_id",
@@ -75,6 +77,7 @@ class Booking(Base):
         nullable=False,
     )
     ticket_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    idempotency_key: Mapped[UUID | None] = mapped_column(PG_UUID(as_uuid=True), nullable=True)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     status: Mapped[str] = mapped_column(

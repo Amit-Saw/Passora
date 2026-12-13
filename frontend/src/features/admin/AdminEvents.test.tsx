@@ -21,9 +21,23 @@ const event = {
   created_at: "2026-12-11T06:00:00Z",
 };
 
+const metrics = {
+  active_events: 1,
+  upcoming_events: 1,
+  sold_out_events: 0,
+  confirmed_bookings: 2,
+  cancelled_bookings: 1,
+  confirmed_tickets: 3,
+  upcoming_available_seats: 7,
+  confirmed_booking_value: "1500.00",
+};
+
 const server = setupServer(
   http.get("http://localhost:8000/api/admin/events", () =>
     HttpResponse.json([event]),
+  ),
+  http.get("http://localhost:8000/api/admin/metrics", () =>
+    HttpResponse.json(metrics),
   ),
 );
 
@@ -375,5 +389,14 @@ describe("administrative event management", () => {
       await screen.findByText(/capacity cannot be below allocated seats/i),
     ).toBeInTheDocument();
     expect(capacity).toHaveValue(10);
+  });
+
+  it("renders the administrative overview from persisted metrics", async () => {
+    await authenticateAsAdmin();
+
+    const overview = await screen.findByLabelText(/administrative overview/i);
+    expect(overview).toBeInTheDocument();
+    expect(screen.getByText("Confirmed bookings")).toBeInTheDocument();
+    expect(screen.getByText("₹1,500.00")).toBeInTheDocument();
   });
 });
