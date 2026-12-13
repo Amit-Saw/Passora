@@ -40,13 +40,15 @@ export function renderAtmosphere(
   particles: Particle[],
   time: number,
   pointer: PointerOffset,
+  theme: "light" | "dark" = "dark",
 ): void {
   context.clearRect(0, 0, width, height);
 
+  const dark = theme === "dark";
   const base = context.createLinearGradient(0, 0, width, height);
-  base.addColorStop(0, "#090A10");
-  base.addColorStop(0.55, "#12102A");
-  base.addColorStop(1, "#090A10");
+  base.addColorStop(0, dark ? "#090A10" : "#FAF9FF");
+  base.addColorStop(0.55, dark ? "#12102A" : "#EEE9FF");
+  base.addColorStop(1, dark ? "#090A10" : "#FAF9FF");
   context.fillStyle = base;
   context.fillRect(0, 0, width, height);
 
@@ -63,15 +65,15 @@ export function renderAtmosphere(
     width * 0.22 + pointer.x * 18,
     height * 0.3 + pointer.y * 12,
     width * 0.5,
-    `rgba(109, 40, 217, ${(0.18 + breathe * 0.05).toFixed(3)})`,
+    dark ? `rgba(109, 40, 217, ${(0.18 + breathe * 0.05).toFixed(3)})` : `rgba(139, 92, 246, ${(0.12 + breathe * 0.05).toFixed(3)})`,
   );
   glow(
     width * 0.8 - pointer.x * 14,
     height * 0.2 + pointer.y * 10,
     width * 0.42,
-    "rgba(59, 130, 246, 0.12)",
+    dark ? "rgba(59, 130, 246, 0.12)" : "rgba(99, 102, 241, 0.10)",
   );
-  glow(width * 0.6, height * 0.95, width * 0.55, "rgba(167, 139, 250, 0.1)");
+  glow(width * 0.6, height * 0.95, width * 0.55, dark ? "rgba(167, 139, 250, 0.1)" : "rgba(167, 139, 250, 0.16)");
 
   const lighting = beams.map((beam) => {
     const sourceX = width * beam.source;
