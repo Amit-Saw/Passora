@@ -896,14 +896,14 @@ administrator layouts were also inspected from 320px through 1920px._
 
 ## 13. Deployment
 
-The intended deployment architecture is:
+The deployed demo architecture is:
 
 | Component | Target provider | Status |
 |---|---|---|
-| Frontend | Vercel Hobby | Live at https://passora-seven.vercel.app ; initial deployment `CsNxbmCFD4CnNxBaQrtcvSmXCDZw` |
-| Backend | Render Free | Live demo service; deployment `dep-dcf2g7d6e07s73bb7hig`, source `a14783e` |
+| Frontend | Vercel Hobby | Live at https://passora-seven.vercel.app ; verified application deployment `EQHaabRQ1BAHxHFLuW6ZWBv3DNqP`, source `6c00e3e` |
+| Backend | Render Free | Live demo service; verified application deployment `dep-dcf2ql29lscs73fik8v0`, source `6c00e3e` |
 | Database | Neon PostgreSQL | Isolated `passora-demo` project, PostgreSQL 18.7; six migrations at `c1645f90d3e2`; 60 fictional events |
-| CI/CD | GitHub Actions | Demo branch run [49069688590](https://github.com/Amit-Saw/Passora/actions/runs/49069688590) passed, including three browsers |
+| CI/CD | GitHub Actions | Main run [49071815742](https://github.com/Amit-Saw/Passora/actions/runs/49071815742) passed on `6c00e3e`, including all five jobs |
 
 ### Application Links
 
@@ -940,8 +940,8 @@ Required environment variable names:
   `LOG_LEVEL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
   `AWS_ENDPOINT_URL_S3`, `AWS_REGION`.
 - Vercel: `VITE_API_BASE_URL`.
-- One-time administrator provisioning reads `PASSORA_ADMIN_PASSWORD`; do not
-  store it after use.
+- One-time administrator provisioning reads `PASSORA_ADMIN_PASSWORD`; clear
+  the process variable after use and keep the owner copy in a protected vault.
 
 The compromised demo database role password was rotated and both Render
 database URLs were updated. The private Neon `uploads` bucket is branch-scoped
@@ -955,11 +955,15 @@ deployed frontend was verified in Chromium for registration/login, catalogue,
 search, event details, booking/cancellation, demo notice and three theme
 settings; the administrator login and management page were additionally
 verified in headless Chromium, including event creation, inventory adjustment,
-editing, image upload and archival. CORS allows only the exact frontend origin;
-the SPA rewrite serves direct deep links. Firefox and WebKit live landing
-and registration-route smoke checks passed at a mobile viewport; the full
-customer/admin workflow was not repeated in those browsers. CI's local E2E
-matrix passed.
+editing, image upload and archival. After the final merge, `/health` returned
+HTTP 200, exact-origin CORS preflight succeeded, and a Chromium smoke check on
+`6c00e3e` passed landing, administrator login, the 60-event catalogue and
+production card-image loading with no page errors. A later documentation-only
+`main` commit can trigger new hosting deployments without changing runtime
+behaviour. CORS allows only the exact frontend origin; the SPA rewrite serves
+direct deep links. Firefox and WebKit live landing and registration-route
+smoke checks passed at a mobile viewport; the full customer/admin workflow was
+not repeated in those browsers. CI's local E2E matrix passed.
 Render Free cold starts and Neon Free's limited recovery window
 preclude a commercial availability or disaster-recovery guarantee.
 
@@ -1287,10 +1291,11 @@ Performance, scalability, accessibility, and security claims must be supported b
 | Bundle verification | Passed: complete history, 33 refs, tag and `main` at `86c6c42`; fresh clone tree matches, 228 tracked files, 6 migrations, clean `git fsck --full` |
 | Source archive | Not requested |
 | Deployment URLs | Frontend: https://passora-seven.vercel.app ; demo API: https://passora-api.onrender.com |
+| Verified application deployment | `6c00e3e` on both hosting services; Render `dep-dcf2ql29lscs73fik8v0`, Vercel `EQHaabRQ1BAHxHFLuW6ZWBv3DNqP`; documentation-only follow-ups may redeploy a newer `main` SHA |
 
 The annotated tag was published on 2026-12-12; the bundle remains a verified
-local release artifact. Post-release documentation and deployment require
-separate authorization.
+local release artifact. The post-release demo deployment was verified from
+`main` on 2026-12-13 without changing `v1.0.0` or its bundle.
 
 ## 20. Author
 
