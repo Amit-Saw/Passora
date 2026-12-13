@@ -20,7 +20,12 @@ def build_parser() -> argparse.ArgumentParser:
     create_admin = subparsers.add_parser("create-admin", help="Provision an administrator account.")
     create_admin.add_argument("--name", required=True)
     create_admin.add_argument("--email", required=True)
-    subparsers.add_parser("seed-demo-events", help="Insert fictional events into development only.")
+    seed = subparsers.add_parser("seed-demo-events", help="Insert fictional demo events.")
+    seed.add_argument(
+        "--isolated-demo-deployment",
+        action="store_true",
+        help="Permit only the pinned, isolated Neon demo target.",
+    )
     return parser
 
 
@@ -37,7 +42,9 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> int
     resolved_settings = settings or get_settings()
     if args.command == "seed-demo-events":
         try:
-            validate_seed_environment(resolved_settings)
+            validate_seed_environment(
+                resolved_settings, allow_demo_deployment=args.isolated_demo_deployment
+            )
         except ValueError as error:
             print(f"Error: {error}", file=sys.stderr)
             return 1
@@ -47,7 +54,11 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> int
         with session_factory() as session:
             if args.command == "seed-demo-events":
                 try:
-                    count = seed_demo_events(session, resolved_settings)
+                    count = seed_demo_events(
+                        session,
+                        resolved_settings,
+                        allow_demo_deployment=args.isolated_demo_deployment,
+                    )
                 except (ValueError, ValidationError, OSError) as error:
                     print(f"Error: {error}", file=sys.stderr)
                     return 1

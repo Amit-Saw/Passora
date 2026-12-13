@@ -139,7 +139,7 @@ def test_seed_rejects_test_and_production_settings(
                     }
                 ),
                 CATALOGUE,
-                )
+            )
 
 
 def test_explicit_demo_deployment_seed_only_accepts_isolated_neon_target(
