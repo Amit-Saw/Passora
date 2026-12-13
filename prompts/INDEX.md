@@ -94,21 +94,21 @@ Start a new session when moving to a substantially different workstream or when 
 
 | Session ID | Tool | Topic | Task references | Record | Status |
 |---|---|---|---|---|---|
-| AI-001 | ChatGPT | Complete project planning and consolidated documentation | SET-001 | Pending export or share link | PENDING |
-| AI-002 | OpenCode with OpenAI GPT-6 Astra | Repository baseline inspection, approved Git initialization, and documentation corrections | SET-001 | Pending complete session record | PENDING |
-| AI-003 | OpenCode with OpenAI GPT-6 Sol | Inventory capacity, concurrency, and P0 backend readiness audit | INV-001–INV-004; Backend Completion Gate | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc; complete original export pending | PENDING |
+| AI-001 | ChatGPT | Complete project planning and consolidated documentation | SET-001 | Share URL supplied; accessible when signed into ChatGPT; complete export pending | PENDING |
+| AI-002 | OpenCode with OpenAI GPT-6 Astra | Repository baseline inspection, approved Git initialization, and documentation corrections | SET-001 | Exported 2026-12-13; see Section 18 | PENDING |
+| AI-003 | OpenCode with OpenAI GPT-6 Sol | Inventory capacity, concurrency, and P0 backend readiness audit | INV-001–INV-004; Backend Completion Gate | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc; exported 2026-12-13; see Section 18 | PENDING |
 | AI-004 | Copilot SDK in VS Code | UI-001 frontend foundation, tests, CI integration, and task tracking | UI-001 | Session 4f710ef6-7d7c-4dac-8adb-ac1c3d8af035; complete original export pending | PENDING |
 | AI-005 | Copilot SDK in VS Code | UI-002 authentication interface, route guards, session handling, and TDD | UI-002 | Session 4f710ef6-7d7c-4dac-8adb-ac1c3d8af035; complete original export pending | PENDING |
-| AI-006 | OpenCode with OpenAI GPT-6 Sol | Fictional demo catalogue metadata, seed, UI and verification | DEMO-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, final release documentation, and v1.0.0 tag/bundle packaging | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-010 | OpenCode with SubQ Savant 1.4 Free | Release publication verification, Playwright E2E and automated accessibility suite, and production backup/rehearsal planning | REL-002; QA-002; OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-011 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Backup-safety RED/GREEN tests, off-site verification and retention, non-production restore procedure correction | OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-012 | OpenCode with SubQ Savant 1.4 Free | ₹0 demo re-scope, Node 24 frontend/CI baseline, free-host configuration and local verification | OPS-002 preparation | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-013 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Isolated demo credential rotation, guarded remote seed RED/GREEN, Render and Neon configuration, live API QA, Vercel MFA blocker | OPS-002 deployment | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-014 | OpenCode with DeepSeek V4.1 Flash Free | Final live demo browser/API verification, QA cleanup, PR integration and Render/Vercel commit reconciliation | OPS-002 deployment | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
-| AI-015 | OpenCode with SubQ Savant 1.4 Free | Final assessment verification: local backend/frontend checks, live smoke tests with disposable accounts and cleanup, axe scans, keyboard/dialog observation, screenshots, documentation reconciliation and submission audit | OPS-002 completion; QA-002; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); complete original export pending | PENDING |
+| AI-006 | OpenCode with OpenAI GPT-6 Sol | Fictional demo catalogue metadata, seed, UI and verification | DEMO-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-007 | OpenCode with SubQ Savant 1.4 Free | Frontend completion gate, P0 product audit, and release verification | Frontend Completion Gate; QA-001; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-008 | OpenCode with OpenAI GPT-6 Sol | UX redesign, final UI refinements, release readiness and fresh-clone validation | UX-001–UX-009; REL-002 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-009 | OpenCode with DeepSeek V4.1 Flash Free | Original-checkout reconciliation, encrypted PostgreSQL backup/restore tooling and drill, dependency/licence/attribution review, final release documentation, and v1.0.0 tag/bundle packaging | REL-002; QA-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-010 | OpenCode with SubQ Savant 1.4 Free | Release publication verification, Playwright E2E and automated accessibility suite, and production backup/rehearsal planning | REL-002; QA-002; OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-011 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Backup-safety RED/GREEN tests, off-site verification and retention, non-production restore procedure correction | OPS-002 readiness | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-012 | OpenCode with SubQ Savant 1.4 Free | ₹0 demo re-scope, Node 24 frontend/CI baseline, free-host configuration and local verification | OPS-002 preparation | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-013 | OpenCode with OpenAI GPT-6 Sol (openai/gpt-6-sol) | Isolated demo credential rotation, guarded remote seed RED/GREEN, Render and Neon configuration, live API QA, Vercel MFA blocker | OPS-002 deployment | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-014 | OpenCode with DeepSeek V4.1 Flash Free | Final live demo browser/API verification, QA cleanup, PR integration and Render/Vercel commit reconciliation | OPS-002 deployment | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
+| AI-015 | OpenCode with SubQ Savant 1.4 Free | Final assessment verification: local backend/frontend checks, live smoke tests with disposable accounts and cleanup, axe scans, keyboard/dialog observation, screenshots, documentation reconciliation and submission audit | OPS-002 completion; QA-002; REL-001 | OpenCode session ses_d9c0eeb55ffeffh0765OqNOjjc (continuation); exported 2026-12-13; see Section 18 | PENDING |
 
 Release audit note (2026-12-12): no original export, accessible share link, or
 complete verbatim transcript has been verified for AI-001–AI-009. Those three
@@ -116,6 +116,13 @@ remain the approved preservation methods. By explicit project-owner decision,
 conversation preservation is DEFERRED, not complete, and must not block
 development, release preparation, or deployment. Nothing was fabricated to
 fill the gap. Other release gates and human approvals remain in force.
+
+Preservation update (2026-12-13): the OpenCode session underlying AI-002?AI-015
+was exported with the official CLI and a redacted Markdown transcript is
+published at `prompts/OpenCode/ses_d9c0eeb55ffeffh0765OqNOjjc.md` (see
+Section 18). The ChatGPT share link is recorded as an access reference only
+(Section 19), and the Copilot sessions remain unpreserved.
+These records still require owner review; nothing was marked verified.
 
 Legacy attribution audit (2026-12-12): at the audit point, all 236 commits
 across all refs retained Amit-Saw as author. 178 OpenCode trailers used the
@@ -329,7 +336,7 @@ Procedure:
 1. Review the complete conversation for sensitive information.
 2. Create the share link.
 3. Record the actual URL in the conversation register.
-4. Verify accessibility without relying on the owner's authenticated session.
+4. Verify accessibility without relying on an authenticated session.
 5. Confirm that the shared conversation includes all intended messages.
 
 If the conversation continues after creating the link, verify whether the shared record includes subsequent messages.
@@ -627,10 +634,10 @@ see the release audit note in Section 5.
 
 | Metric | Current value |
 |---|---|
-| Registered AI sessions | 11 |
-| Preserved sessions | 0 |
-| Verified sessions | 0 |
-| Pending preservation (including active sessions) | 11 (owner-deferred) |
+| Registered AI sessions | 15 |
+| Preserved sessions | 1 OpenCode session (covers AI-002?AI-015); 0 ChatGPT/Copilot |
+| Verified sessions | 0 (human review pending) |
+| Pending preservation (including active sessions) | AI-001 ChatGPT; AI-004/AI-005 Copilot; owner review of the OpenCode transcript |
 | Recorded implementation commits | Not fully inventoried |
 
 Update these values as actual sessions are recorded.
@@ -642,3 +649,23 @@ The current register is an initial planning baseline, not a verified inventory o
 AI conversation records must accurately reflect how Passora was planned, developed, tested, corrected, and reviewed.
 
 Transparency takes precedence over presenting an artificially perfect development history.
+
+## 18. OpenCode Conversation Archive
+
+Preserved transcript: [ses_d9c0eeb55ffeffh0765OqNOjjc.md](OpenCode/ses_d9c0eeb55ffeffh0765OqNOjjc.md)
+
+- Session ID: `ses_d9c0eeb55ffeffh0765OqNOjjc` ("Passora baseline readiness review").
+- Date range: 2026-12-11 07:11 UTC to 2026-12-13 07:00 UTC (persisted history at export time; the session continued afterwards).
+- Source: official `opencode session export` JSON from OpenCode v2.5.1.
+- Content: user prompts, assistant messages, model switches, context compactions, and tool activity (tool names, statuses, input previews and short results) are represented in chronological order.
+- Long tool output, reasoning and the unredacted originals are retained separately in a private owner archive outside the repository; they are not published here.
+- Redaction: the transcript is redacted for safe review (credentials, tokens, connection strings and personal email addresses); it is 2,677,441 bytes with SHA-256 `d117971fd026b4bf9e2ea87a4378bf7e33f943eda96e30b19ecdf85cff2dc82e`.
+- Completeness: complete for the persisted history at export time. This is not a claim that every historical prompt or tool result is preserved; the ChatGPT and Copilot sessions have no archived transcript.
+
+## 19. ChatGPT Conversation
+
+Access note: [ChatGPT/README.md](ChatGPT/README.md)
+
+- Shared link: https://chatgpt.com/share/6b1e3187-3c40-83ec-8b46-9587cc257ba3
+- The conversation has been accessible while signed into ChatGPT in a regular browser session and may fail to load in private/incognito mode or when signed out.
+- A complete standalone ChatGPT transcript has **not** been preserved in this repository. The link is an access reference, not a verified export.

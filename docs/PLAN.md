@@ -2270,6 +2270,19 @@ remain intact. No record is verified as preserved. Preservation is not a
 development, release-preparation or deployment gate; other acceptance
 conditions and human review still require verification.
 
+Update (2026-12-13): the OpenCode session behind AI-002–AI-015 was exported
+with the official CLI (OpenCode v2.5.1) and a redacted Markdown transcript is
+published at `prompts/OpenCode/ses_d9c0eeb55ffeffh0765OqNOjjc.md` (2,677,441
+bytes; SHA-256 `d117971fd026b4bf9e2ea87a4378bf7e33f943eda96e30b19ecdf85cff2dc82e`),
+documented in `prompts/INDEX.md` Sections 18–19. The unredacted JSON originals
+remain in a private owner archive outside the repository. The owner-supplied
+ChatGPT share link is recorded as an access reference at
+`prompts/ChatGPT/README.md`; it has been accessible when signed into ChatGPT,
+and no complete ChatGPT transcript is archived. The Copilot sessions (AI-004,
+AI-005) remain unpreserved. Human review of the published transcript and the
+remaining records is required; REL-001 remains REVIEW and preservation is not
+complete.
+
 Independent release tasks completed on 2026-12-12:
 - README finalized with actual versions, setup commands, screenshots, test and
   coverage results, trade-offs, AI usage, known limitations and deployment
