@@ -65,7 +65,9 @@ export function renderAtmosphere(
     width * 0.22 + pointer.x * 18,
     height * 0.3 + pointer.y * 12,
     width * 0.5,
-    dark ? `rgba(109, 40, 217, ${(0.18 + breathe * 0.05).toFixed(3)})` : `rgba(139, 92, 246, ${(0.12 + breathe * 0.05).toFixed(3)})`,
+    dark
+      ? `rgba(109, 40, 217, ${(0.18 + breathe * 0.05).toFixed(3)})`
+      : `rgba(139, 92, 246, ${(0.12 + breathe * 0.05).toFixed(3)})`,
   );
   glow(
     width * 0.8 - pointer.x * 14,
@@ -73,7 +75,12 @@ export function renderAtmosphere(
     width * 0.42,
     dark ? "rgba(59, 130, 246, 0.12)" : "rgba(99, 102, 241, 0.10)",
   );
-  glow(width * 0.6, height * 0.95, width * 0.55, dark ? "rgba(167, 139, 250, 0.1)" : "rgba(167, 139, 250, 0.16)");
+  glow(
+    width * 0.6,
+    height * 0.95,
+    width * 0.55,
+    dark ? "rgba(167, 139, 250, 0.1)" : "rgba(167, 139, 250, 0.16)",
+  );
 
   const lighting = beams.map((beam) => {
     const sourceX = width * beam.source;

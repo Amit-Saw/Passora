@@ -73,9 +73,7 @@ export function LandingPage() {
     <>
       <section
         className={`relative isolate overflow-hidden border-b border-border ${
-          isDark
-            ? "bg-[#090A10] text-[#F4F4F5]"
-            : "bg-[#FAF9FF] text-slate-900"
+          isDark ? "bg-[#090A10] text-[#F4F4F5]" : "bg-[#FAF9FF] text-slate-900"
         }`}
       >
         <HeroAtmosphereCanvas theme={resolvedTheme} />
@@ -182,7 +180,9 @@ export function LandingPage() {
                       <span
                         key={label}
                         className={`rounded-full border px-3 py-1 ${
-                          isDark ? "border-white/15" : "border-violet-200 bg-white/60"
+                          isDark
+                            ? "border-white/15"
+                            : "border-violet-200 bg-white/60"
                         }`}
                       >
                         {label}
