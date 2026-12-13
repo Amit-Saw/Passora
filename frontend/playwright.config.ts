@@ -38,6 +38,10 @@ export default defineConfig({
         APP_ENV: "development",
         DATABASE_URL: E2E_DATABASE_URL,
         CORS_ALLOWED_ORIGINS: JSON.stringify([FRONTEND_URL]),
+        // Rate limiting and JSON logging are covered by backend tests; the
+        // E2E suite's repeated logins would otherwise exhaust the auth limits.
+        RATE_LIMIT_ENABLED: "false",
+        STRUCTURED_LOGGING: "false",
       },
     },
     {
