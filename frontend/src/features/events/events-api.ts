@@ -91,6 +91,76 @@ export async function getPublicEvent(eventId: string) {
   return eventSchema.parse(response);
 }
 
+export type EventPage = {
+  items: EventRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+function pagedPath(
+  base: string,
+  filters: EventFilters,
+  page: number,
+  pageSize: number,
+): string {
+  const parameters = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) {
+      parameters.set(key, value);
+    }
+  });
+  parameters.set("page", String(page));
+  parameters.set("page_size", String(pageSize));
+  const hasFilters = Object.values(filters).some(Boolean);
+  return `${base}${hasFilters ? "/search" : ""}?${parameters.toString()}`;
+}
+
+async function fetchEventPage(
+  path: string,
+  page: number,
+  pageSize: number,
+): Promise<EventPage> {
+  const { data, headers } = await apiClient.getWithMetadata<unknown>(path);
+  const items = eventListSchema.parse(data);
+  const total = Number(headers.get("X-Total-Count") ?? items.length);
+  const totalPages = Number(
+    headers.get("X-Total-Pages") ?? Math.max(1, Math.ceil(total / pageSize)),
+  );
+  return {
+    items,
+    total,
+    page: Number(headers.get("X-Page") ?? page),
+    pageSize: Number(headers.get("X-Page-Size") ?? pageSize),
+    totalPages,
+  };
+}
+
+export function listEventsPage(
+  filters: EventFilters,
+  page: number,
+  pageSize: number,
+): Promise<EventPage> {
+  return fetchEventPage(
+    pagedPath("/api/events", filters, page, pageSize),
+    page,
+    pageSize,
+  );
+}
+
+export function listPublicEventsPage(
+  filters: EventFilters,
+  page: number,
+  pageSize: number,
+): Promise<EventPage> {
+  return fetchEventPage(
+    pagedPath("/api/public/events", filters, page, pageSize),
+    page,
+    pageSize,
+  );
+}
+
 export async function getEventImageUrl(eventId: string): Promise<string> {
   const response = await apiClient.get<unknown>(
     `/api/events/${eventId}/image-url`,

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -12,11 +12,21 @@ import { ApiError } from "../../lib/api-client";
 import { EventCard } from "./EventCard";
 import {
   eventCategories,
-  listEvents,
-  listPublicEvents,
+  listEventsPage,
+  listPublicEventsPage,
   type EventCategory,
   type EventFilters,
 } from "./events-api";
+
+export const EVENTS_PAGE_SIZE = 12;
+
+function pageWindow(current: number, total: number): number[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+  const start = Math.max(1, Math.min(current - 2, total - 4));
+  return Array.from({ length: 5 }, (_, index) => start + index);
+}
 
 const categoryLabels: Record<EventCategory, string> = {
   CONCERT: "Concert",
@@ -66,12 +76,28 @@ export function EventDiscoveryPage() {
   const [maxPrice, setMaxPrice] = useState(filters.max_price ?? "");
   const [filterError, setFilterError] = useState<string | null>(null);
 
+  const requestedPage = Number(searchParams.get("page") ?? "1");
+  const page =
+    Number.isInteger(requestedPage) && requestedPage >= 1 ? requestedPage : 1;
   const query = useQuery({
-    queryKey: ["events", filters, isAuthenticated],
+    queryKey: ["events", filters, page, isAuthenticated],
     queryFn: () =>
-      isAuthenticated ? listEvents(filters) : listPublicEvents(filters),
+      isAuthenticated
+        ? listEventsPage(filters, page, EVENTS_PAGE_SIZE)
+        : listPublicEventsPage(filters, page, EVENTS_PAGE_SIZE),
     retry: false,
+    placeholderData: keepPreviousData,
   });
+
+  function goToPage(next: number) {
+    const parameters = new URLSearchParams(searchParams);
+    if (next <= 1) {
+      parameters.delete("page");
+    } else {
+      parameters.set("page", String(next));
+    }
+    setSearchParams(parameters);
+  }
 
   function updateParams(next: EventFilters) {
     const parameters = new URLSearchParams();
@@ -283,7 +309,7 @@ export function EventDiscoveryPage() {
         {hasFilters(filters) ? (
           <div className="mt-6 flex items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              {query.data?.length ?? 0} matching events
+              {query.data?.total ?? 0} matching events
             </p>
             <Button type="button" variant="ghost" onClick={clearFilters}>
               Clear filters
@@ -328,19 +354,32 @@ export function EventDiscoveryPage() {
             </div>
           ) : null}
 
-          {query.isSuccess && query.data.length === 0 ? (
+          {query.isSuccess && query.data.items.length === 0 ? (
             <div className="rounded-2xl border border-border bg-surface p-10 text-center">
               <h2 className="text-lg font-semibold">
-                {hasFilters(filters)
-                  ? "No events match your filters"
-                  : "No upcoming events"}
+                {page > 1
+                  ? "No events on this page"
+                  : hasFilters(filters)
+                    ? "No events match your filters"
+                    : "No upcoming events"}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                {hasFilters(filters)
-                  ? "Try removing a filter to broaden your search."
-                  : "Check back later for new experiences."}
+                {page > 1
+                  ? "This page is past the end of the results."
+                  : hasFilters(filters)
+                    ? "Try removing a filter to broaden your search."
+                    : "Check back later for new experiences."}
               </p>
-              {hasFilters(filters) ? (
+              {page > 1 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-5"
+                  onClick={() => goToPage(1)}
+                >
+                  Go to first page
+                </Button>
+              ) : hasFilters(filters) ? (
                 <Button
                   type="button"
                   variant="outline"
@@ -353,17 +392,59 @@ export function EventDiscoveryPage() {
             </div>
           ) : null}
 
-          {query.isSuccess && query.data.length > 0 ? (
+          {query.isSuccess && query.data.items.length > 0 ? (
             <>
-              <p className="mb-4 text-sm text-muted-foreground">
-                {query.data.length}{" "}
-                {query.data.length === 1 ? "event" : "events"}
+              <p className="mb-4 text-sm text-muted-foreground" role="status">
+                Showing{" "}
+                {Math.min((page - 1) * EVENTS_PAGE_SIZE + 1, query.data.total)}
+                &ndash;
+                {Math.min(page * EVENTS_PAGE_SIZE, query.data.total)} of{" "}
+                {query.data.total} events
               </p>
               <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                {query.data.map((item) => (
+                {query.data.items.map((item) => (
                   <EventCard key={item.id} event={item} />
                 ))}
               </div>
+              {query.data.totalPages > 1 ? (
+                <nav
+                  aria-label="Event pagination"
+                  className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={page <= 1}
+                    onClick={() => goToPage(page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  {pageWindow(page, query.data.totalPages).map((number) => (
+                    <button
+                      key={number}
+                      type="button"
+                      aria-label={`Page ${number}`}
+                      aria-current={number === page ? "page" : undefined}
+                      className={`min-h-11 min-w-11 rounded-xl border px-3 text-sm font-semibold transition-colors ${
+                        number === page
+                          ? "border-primary/40 bg-primary-subtle text-primary"
+                          : "border-border bg-surface text-foreground hover:bg-muted"
+                      }`}
+                      onClick={() => goToPage(number)}
+                    >
+                      {number}
+                    </button>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={page >= query.data.totalPages}
+                    onClick={() => goToPage(page + 1)}
+                  >
+                    Next
+                  </Button>
+                </nav>
+              ) : null}
             </>
           ) : null}
         </div>

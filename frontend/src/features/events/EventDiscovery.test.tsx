@@ -355,4 +355,69 @@ describe("event discovery", () => {
     expect(await screen.findByText(event.name)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /log in/i })).toBeInTheDocument();
   });
+
+  it("paginates discovery with 12 events per page and resets on filter changes", async () => {
+    const pageRequests: string[] = [];
+    const firstPage = Array.from({ length: 12 }, (_, index) => ({
+      ...event,
+      id: `550e8400-e29b-41d4-a716-44665544${1000 + index}`,
+      event_code: `PAGE-${index}`,
+      name: `Paged Event ${index}`,
+    }));
+    server.use(
+      http.get("http://localhost:8000/api/events", ({ request }) => {
+        const url = new URL(request.url);
+        pageRequests.push(url.search);
+        const page = Number(url.searchParams.get("page") ?? "1");
+        return HttpResponse.json(
+          page === 1 ? firstPage : [{ ...event, name: "Second Page Event" }],
+          {
+            headers: {
+              "X-Total-Count": "60",
+              "X-Total-Pages": "5",
+              "X-Page": String(page),
+              "X-Page-Size": "12",
+            },
+          },
+        );
+      }),
+      http.get("http://localhost:8000/api/events/search", () =>
+        HttpResponse.json([], {
+          headers: {
+            "X-Total-Count": "0",
+            "X-Total-Pages": "0",
+            "X-Page": "1",
+            "X-Page-Size": "12",
+          },
+        }),
+      ),
+    );
+    await authenticate();
+
+    expect(
+      await screen.findByText(/showing 1\s*[–-]\s*12 of 60 events/i),
+    ).toBeInTheDocument();
+    expect(pageRequests[0]).toContain("page=1");
+    expect(pageRequests[0]).toContain("page_size=12");
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /next/i }));
+    expect(await screen.findByText("Second Page Event")).toBeInTheDocument();
+    expect(pageRequests.at(-1)).toContain("page=2");
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /page 3/i }));
+    await waitFor(() => expect(pageRequests.at(-1)).toContain("page=3"));
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /^concert$/i }));
+    await waitFor(() =>
+      expect(
+        new URLSearchParams(window.location.search).get("page"),
+      ).toBeNull(),
+    );
+  });
 });
