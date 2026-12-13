@@ -56,7 +56,20 @@ class DemoCatalogue(BaseModel):
         return self
 
 
-def validate_seed_environment(settings: Settings) -> None:
+def validate_seed_environment(settings: Settings, *, allow_demo_deployment: bool = False) -> None:
+    if allow_demo_deployment:
+        target = make_url(settings.database_url)
+        if (
+            settings.app_env != "production"
+            or target.drivername != "postgresql+psycopg"
+            or target.host != "ep-round-field-beye8pkh.c-9.us-east-2.aws.neon.tech"
+            or (target.port or 5432) != 5432
+            or target.database != "passora_demo"
+            or target.username != "passora_demo_owner"
+            or dict(target.query) != {"sslmode": "require", "channel_binding": "require"}
+        ):
+            raise ValueError("Demo deployment seed requires the isolated Neon demo target.")
+        return
     if settings.app_env != "development":
         raise ValueError("Demo events can only be seeded in development.")
     if settings.database_url == settings.test_database_url:
@@ -76,8 +89,9 @@ def seed_demo_events(
     catalogue_path: Path = DEFAULT_CATALOGUE,
     *,
     now: datetime | None = None,
+    allow_demo_deployment: bool = False,
 ) -> int:
-    validate_seed_environment(settings)
+    validate_seed_environment(settings, allow_demo_deployment=allow_demo_deployment)
     catalogue = DemoCatalogue.model_validate(json.loads(catalogue_path.read_text(encoding="utf-8")))
     current_time = now or utc_now()
     if any(event.starts_at <= current_time for event in catalogue.events):

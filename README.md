@@ -8,7 +8,7 @@ The project emphasizes reliable inventory management, secure authentication, tra
 
 > Project status: Planning and development.
 >
-> This document describes implemented functionality and verification results recorded on 2026-12-12. Deployment has not occurred.
+> This document includes implementation results recorded on 2026-12-12 and the isolated demo deployment verified on 2026-12-13. The assessment demo is not a commercial production launch.
 
 ## Table of Contents
 
@@ -900,19 +900,20 @@ The intended deployment architecture is:
 
 | Component | Target provider | Status |
 |---|---|---|
-| Frontend | Vercel | Not deployed |
-| Backend | Render | Not deployed |
-| Database | Neon PostgreSQL | Production project exists (empty); independent backups not provisioned |
-| CI/CD | GitHub Actions | CI configured and passing on main; no deployment |
+| Frontend | Vercel Hobby | Live at https://passora-seven.vercel.app ; initial deployment `CsNxbmCFD4CnNxBaQrtcvSmXCDZw` |
+| Backend | Render Free | Live demo service; deployment `dep-dcf2g7d6e07s73bb7hig`, source `a14783e` |
+| Database | Neon PostgreSQL | Isolated `passora-demo` project, PostgreSQL 18.7; six migrations at `c1645f90d3e2`; 60 fictional events |
+| CI/CD | GitHub Actions | Demo branch run [49069688590](https://github.com/Amit-Saw/Passora/actions/runs/49069688590) passed, including three browsers |
 
 ### Application Links
 
 | Resource | Address |
 |---|---|
 | Source repository | https://github.com/Amit-Saw/Passora — public; main and feature branches published |
-| Live frontend | Not available |
-| Live backend | Not available |
-| Production API documentation | Not available |
+| Live frontend | https://passora-seven.vercel.app |
+| Demo backend API | https://passora-api.onrender.com |
+| Demo health | https://passora-api.onrender.com/health |
+| Demo API documentation | https://passora-api.onrender.com/docs |
 
 Deployment is subject to successful local verification, infrastructure availability, and approved hosting costs.
 
@@ -925,14 +926,12 @@ Production deployment requires:
 - Verified application builds.
 - Production smoke testing.
 
-Deployment configuration is prepared but not applied:
+Deployment configuration and demo operation:
 
-- `render.yaml` defines the backend web service, `/health` check and named
-  environment variables. Applying it provisions Render resources and requires
-  approval.
+- `render.yaml` defines the deployed Render Free web service and `/health` check.
 - `frontend/vercel.json` defines the Vite build and SPA rewrite.
-- Run migrations once as an approved job: `uv run alembic upgrade head` with
-  `APP_ENV=production`; do not run them on every instance start.
+- The isolated demo database is already at migration head; do not run
+  migrations on every instance start.
 
 Required environment variable names:
 
@@ -943,6 +942,26 @@ Required environment variable names:
 - Vercel: `VITE_API_BASE_URL`.
 - One-time administrator provisioning reads `PASSORA_ADMIN_PASSWORD`; do not
   store it after use.
+
+The compromised demo database role password was rotated and both Render
+database URLs were updated. The private Neon `uploads` bucket is branch-scoped
+and its S3 credentials are held only by Render. A dedicated demo QA administrator
+was provisioned; its password is in an owner-machine, DPAPI-protected file
+outside the repository. Never expose it in frontend variables. Live API checks
+covered registration, login, authorization, 60-event catalogue, booking and
+cancellation, admin inventory/edit/archive, and private signed-image retrieval;
+synthetic API and browser QA customer/event/booking/image records were cleaned up. The
+deployed frontend was verified in Chromium for registration/login, catalogue,
+search, event details, booking/cancellation, demo notice and three theme
+settings; the administrator login and management page were additionally
+verified in headless Chromium, including event creation, inventory adjustment,
+editing, image upload and archival. CORS allows only the exact frontend origin;
+the SPA rewrite serves direct deep links. Firefox and WebKit live landing
+and registration-route smoke checks passed at a mobile viewport; the full
+customer/admin workflow was not repeated in those browsers. CI's local E2E
+matrix passed.
+Render Free cold starts and Neon Free's limited recovery window
+preclude a commercial availability or disaster-recovery guarantee.
 
 See [Engineering Documentation](docs/ENGINEERING.md) for deployment and rollback procedures.
 
@@ -1215,7 +1234,8 @@ Implementation confirmed the value of verification over assumption: CI exposed a
 - Measured coverage: backend 95%, frontend 94.07% statements and 84.90%
   branches.
 - Application screenshots are captured in `docs/screenshots/`.
-- Live infrastructure has not been provisioned.
+- Isolated demo backend, database and frontend are live; see the deployed
+  browser verification and remaining limitations in the deployment section.
 - Backend and frontend setup are verified from a fresh clone.
 - AI conversation records remain unpreserved (see above).
 
@@ -1266,7 +1286,7 @@ Performance, scalability, accessibility, and security claims must be supported b
 | Bundle SHA-256 | `459c197da31f284801f53cecf3e3c58c4cf6f86c8e3334e37ab732abd13e2c32` |
 | Bundle verification | Passed: complete history, 33 refs, tag and `main` at `86c6c42`; fresh clone tree matches, 228 tracked files, 6 migrations, clean `git fsck --full` |
 | Source archive | Not requested |
-| Deployment URLs | Not deployed |
+| Deployment URLs | Frontend: https://passora-seven.vercel.app ; demo API: https://passora-api.onrender.com |
 
 The annotated tag was published on 2026-12-12; the bundle remains a verified
 local release artifact. Post-release documentation and deployment require

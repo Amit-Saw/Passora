@@ -2115,6 +2115,37 @@ Do not provision paid resources or activate billing under the ₹0 budget.
 
 If hosting availability or cost prevents deployment, document the limitation and preserve complete local reproducibility.
 
+Update (2026-12-13): **IN_PROGRESS — isolated demo frontend and backend
+live; final main-branch integration and deployment reconciliation remain.** Owner authorized the final demo
+deployment. The compromised demo Neon role password was rotated; Render
+pooled/direct URLs were corrected, and deployment
+`dep-dcf2g7d6e07s73bb7hig` (source `a14783e`) serves `/health` with
+database readiness HTTP 200. Six Alembic migrations remain at
+`c1645f90d3e2` with no drift. The guarded 60-event seed was applied only to
+`passora_demo`; a dedicated QA administrator has a DPAPI-protected
+owner-machine password. The private demo `uploads` bucket and signed image
+flow were verified. Live backend QA passed registration/login, permissions,
+booking/cancellation, inventory restoration, admin management, image upload
+and signed retrieval. Targeted synthetic customer, booking, event and image
+records were removed; the 60-event catalogue remains. Vercel account
+verification completed and the Vite SPA is live at
+`https://passora-seven.vercel.app` (initial deployment
+`CsNxbmCFD4CnNxBaQrtcvSmXCDZw`); exact-origin CORS preflight passed.
+Deployed Chromium QA passed customer registration/login, event search and
+details, booking/cancellation, themes and demo notice. Headless deployed
+administrator QA passed login, event creation/editing, inventory adjustment,
+image upload and archival. Firefox and WebKit passed deployed landing/SPA
+registration-route smoke checks at mobile width; full workflow was not
+repeated there. All targeted QA users, bookings, events and uploaded images
+were cleaned up; demo state is 60 events, one admin and zero bookings.
+Branch `feature/ops002-final`
+has RED/GREEN guarded seed commits; CI run
+[49069688590](https://github.com/Amit-Saw/Passora/actions/runs/49069688590)
+passed all five jobs (backend, frontend and three Playwright browsers).
+Do not mark OPS-002 DONE until final main CI and deployed-commit
+reconciliation pass.
+The 2026-12-12 preparation statement below remains historical.
+
 Status (2026-12-12): **IN_PROGRESS — preparation only.** No Render or
 Vercel resources exist and no deployment occurred. The owner approved the
 demo-only OPS-001 exception and Node 24 baseline migration. Hobby eligibility,
