@@ -7,6 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 
 from app.modules.auth.exceptions import AuthenticationError
+from app.modules.bookings.exceptions import IdempotencyConflict
 
 logger = logging.getLogger(__name__)
 
@@ -353,4 +354,19 @@ async def invalid_credentials_handler(request: Request, exc: Exception) -> JSONR
             }
         },
         headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+async def idempotency_conflict_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Report key reuse for a different booking intent without internal details."""
+    if not isinstance(exc, IdempotencyConflict):
+        raise exc
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": {
+                "code": "IDEMPOTENCY_CONFLICT",
+                "message": "This idempotency key was already used for a different request.",
+            }
+        },
     )

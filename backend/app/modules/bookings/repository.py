@@ -20,6 +20,11 @@ class BookingRepository:
     def get_by_id(self, booking_id: UUID) -> Booking | None:
         return self._session.get(Booking, booking_id)
 
+    def get_by_idempotency_key(self, user_id: UUID, key: UUID) -> Booking | None:
+        return self._session.scalar(
+            select(Booking).where(Booking.user_id == user_id, Booking.idempotency_key == key)
+        )
+
     def get_by_id_for_update(self, booking_id: UUID) -> Booking | None:
         return self._session.scalar(
             select(Booking)

@@ -32,6 +32,9 @@ class EventRepository:
     def get_by_code(self, event_code: str) -> Event | None:
         return self._session.scalar(select(Event).where(Event.event_code == event_code))
 
+    def get_by_id(self, event_id: UUID) -> Event | None:
+        return self._session.get(Event, event_id)
+
     def get_active_by_id(self, event_id: UUID) -> Event | None:
         return self._session.scalar(
             select(Event).where(Event.id == event_id, Event.deleted_at.is_(None))

@@ -2,15 +2,18 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
+from app.core.db_errors import is_unique_constraint
 from app.modules.bookings.exceptions import (
     BookingAlreadyCancelled,
     BookingNotFound,
     BookingOwnershipRequired,
     BookingValueLimitExceeded,
     EventAlreadyStarted,
+    IdempotencyConflict,
     InsufficientSeats,
 )
 from app.modules.bookings.models import Booking, BookingStatus
@@ -100,6 +103,30 @@ class BookingService:
         *,
         now: datetime | None = None,
     ) -> tuple[Booking, Event]:
+        booking, event, _ = self.create_idempotent(event_id, payload, principal_id, now=now)
+        return booking, event
+
+    def create_idempotent(
+        self,
+        event_id: UUID,
+        payload: BookingCreateRequest,
+        principal_id: UUID,
+        *,
+        idempotency_key: UUID | None = None,
+        now: datetime | None = None,
+    ) -> tuple[Booking, Event, bool]:
+        """Create a booking, replaying a matching idempotent request once.
+
+        The key is persisted on the booking in the same transaction, so a failed
+        attempt leaves it available. Concurrent duplicates serialize on the
+        event row or the unique key; the loser rolls back its inventory change
+        before resolving the winner.
+        """
+        if idempotency_key is not None:
+            existing = self._bookings.get_by_idempotency_key(principal_id, idempotency_key)
+            if existing is not None:
+                return self._replay(existing, event_id, payload.tickets)
+
         event = self._events.get_by_id_for_update(event_id)
         if event is None:
             raise EventNotFound(event_id)
@@ -116,8 +143,28 @@ class BookingService:
             total_price=total_price,
             status=BookingStatus.CONFIRMED.value,
             booked_at=current_time,
+            idempotency_key=idempotency_key,
         )
         self._bookings.add(booking)
         event.available_seats -= payload.tickets
-        self._session.commit()
-        return booking, event
+        try:
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            if idempotency_key is not None and is_unique_constraint(
+                error, "uq_bookings_user_id_idempotency_key"
+            ):
+                existing = self._bookings.get_by_idempotency_key(principal_id, idempotency_key)
+                if existing is not None:
+                    return self._replay(existing, event_id, payload.tickets)
+            raise
+        return booking, event, False
+
+    def _replay(
+        self, existing: Booking, event_id: UUID, tickets: int
+    ) -> tuple[Booking, Event, bool]:
+        if existing.event_id != event_id or existing.ticket_count != tickets:
+            raise IdempotencyConflict(existing.id)
+        event = self._events.get_by_id(existing.event_id)
+        assert event is not None  # The RESTRICT foreign key keeps the event row.
+        return existing, event, True

@@ -293,6 +293,34 @@ describe("event details and reservation", () => {
     expect(window.location.pathname).toBe(`/events/${event.id}`);
   });
 
+  it("reuses one idempotency key when retrying the same booking intent", async () => {
+    const keys: string[] = [];
+    let fail = true;
+    server.use(
+      http.post(
+        `http://localhost:8000/api/events/${event.id}/book`,
+        ({ request }) => {
+          keys.push(request.headers.get("Idempotency-Key") ?? "");
+          if (fail) {
+            fail = false;
+            return HttpResponse.error();
+          }
+          return HttpResponse.json(booking, { status: 201 });
+        },
+      ),
+    );
+    await authenticateAndOpenEvent();
+    const reserve = screen.getByRole("button", { name: /reserve tickets/i });
+
+    await userEvent.setup().click(reserve);
+    await screen.findByText(/unable to reach passora/i);
+    await userEvent.setup().click(reserve);
+
+    await waitFor(() => expect(keys).toHaveLength(2));
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
   it("lets guests view public details and redirects booking intent to login", async () => {
     server.use(
       http.get(`http://localhost:8000/api/public/events/${event.id}`, () =>

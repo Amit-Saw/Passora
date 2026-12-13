@@ -26,6 +26,7 @@ from app.core.error_handlers import (
     event_not_found_handler,
     forbidden_handler,
     http_exception_handler,
+    idempotency_conflict_handler,
     insufficient_seats_handler,
     internal_error_handler,
     invalid_credentials_handler,
@@ -51,6 +52,7 @@ from app.modules.bookings.exceptions import (
     BookingOwnershipRequired,
     BookingValueLimitExceeded,
     EventAlreadyStarted,
+    IdempotencyConflict,
     InsufficientSeats,
 )
 from app.modules.events.exceptions import (
@@ -133,6 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(BookingNotFound, booking_not_found_handler)
     application.add_exception_handler(BookingOwnershipRequired, booking_ownership_required_handler)
     application.add_exception_handler(BookingAlreadyCancelled, booking_already_cancelled_handler)
+    application.add_exception_handler(IdempotencyConflict, idempotency_conflict_handler)
     application.include_router(health_router)
     application.include_router(api_health_router)
     application.include_router(api_router)

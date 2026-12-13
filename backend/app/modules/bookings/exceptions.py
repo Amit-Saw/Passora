@@ -38,6 +38,14 @@ class BookingOwnershipRequired(Exception):
         super().__init__(str(booking_id))
 
 
+class IdempotencyConflict(Exception):
+    """Raised when one idempotency key is reused for a different booking intent."""
+
+    def __init__(self, booking_id: UUID) -> None:
+        self.booking_id = booking_id
+        super().__init__(str(booking_id))
+
+
 class BookingAlreadyCancelled(Exception):
     """Raised when a cancellation targets a booking that is not confirmed."""
 

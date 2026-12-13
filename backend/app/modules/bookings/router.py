@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Header, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db_session
@@ -67,8 +67,14 @@ def cancel_booking(
 def create_booking(
     event_id: UUID,
     payload: BookingCreateRequest,
+    response: Response,
     session: Annotated[Session, Depends(get_db_session)],
     principal: Annotated[Principal, Depends(get_current_principal)],
+    idempotency_key: Annotated[UUID | None, Header(alias="Idempotency-Key")] = None,
 ) -> BookingResponse:
-    booking, event = BookingService(session).create(event_id, payload, principal.id)
+    booking, event, replayed = BookingService(session).create_idempotent(
+        event_id, payload, principal.id, idempotency_key=idempotency_key
+    )
+    if replayed:
+        response.status_code = status.HTTP_200_OK
     return booking_response(booking, event)

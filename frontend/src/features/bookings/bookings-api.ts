@@ -26,10 +26,32 @@ export const bookingSchema = z.object({
 
 export type BookingRecord = z.infer<typeof bookingSchema>;
 
-export async function createBooking(eventId: string, tickets: number) {
+export function createIdempotencyKey(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (digit) =>
+    (
+      Number(digit) ^
+      (Math.floor(Math.random() * 256) & (15 >> (Number(digit) / 4)))
+    ).toString(16),
+  );
+}
+
+export async function createBooking(
+  eventId: string,
+  tickets: number,
+  idempotencyKey?: string,
+) {
   const response = await apiClient.post<unknown>(
     `/api/events/${eventId}/book`,
     { tickets },
+    idempotencyKey
+      ? { headers: { "Idempotency-Key": idempotencyKey } }
+      : undefined,
   );
   return bookingSchema.parse(response);
 }
