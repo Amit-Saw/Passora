@@ -60,17 +60,34 @@ function toQueryString(filters: EventFilters): string {
   return query ? `?${query}` : "";
 }
 
-export async function listEvents(filters: EventFilters = {}) {
+function collectionPath(base: string, filters: EventFilters): string {
   const hasFilters = Object.values(filters).some(Boolean);
-  const path = hasFilters
-    ? `/api/events/search${toQueryString(filters)}`
-    : "/api/events";
-  const response = await apiClient.get<unknown>(path);
+  return hasFilters ? `${base}/search${toQueryString(filters)}` : base;
+}
+
+export async function listEvents(filters: EventFilters = {}) {
+  const response = await apiClient.get<unknown>(
+    collectionPath("/api/events", filters),
+  );
   return eventListSchema.parse(response);
 }
 
 export async function getEvent(eventId: string) {
   const response = await apiClient.get<unknown>(`/api/events/${eventId}`);
+  return eventSchema.parse(response);
+}
+
+export async function listPublicEvents(filters: EventFilters = {}) {
+  const response = await apiClient.get<unknown>(
+    collectionPath("/api/public/events", filters),
+  );
+  return eventListSchema.parse(response);
+}
+
+export async function getPublicEvent(eventId: string) {
+  const response = await apiClient.get<unknown>(
+    `/api/public/events/${eventId}`,
+  );
   return eventSchema.parse(response);
 }
 

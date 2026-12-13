@@ -23,9 +23,9 @@ export function AppRoutes() {
         <Route index element={<LandingPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="events" element={<EventDiscoveryPage />} />
+        <Route path="events/:eventId" element={<EventDetailsPage />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="events" element={<EventDiscoveryPage />} />
-          <Route path="events/:eventId" element={<EventDetailsPage />} />
           <Route
             path="bookings/confirmation/:bookingId"
             element={<BookingConfirmationPage />}

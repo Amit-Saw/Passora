@@ -27,6 +27,7 @@ from app.modules.events.service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
+public_router = APIRouter(prefix="/public", tags=["public"])
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 
@@ -65,6 +66,34 @@ def list_upcoming_events(
     _: Annotated[Principal, Depends(get_current_principal)],
 ) -> list[Event]:
     return EventService(session).list_upcoming()
+
+
+@public_router.get("/events", response_model=list[EventResponse])
+def list_public_events(
+    session: Annotated[Session, Depends(get_db_session)],
+) -> list[Event]:
+    """Anonymous read-only discovery; booking remains authenticated."""
+    return EventService(session).list_upcoming()
+
+
+@public_router.get(
+    "/events/search", response_model=list[EventResponse], responses=error_responses(422)
+)
+def search_public_events(
+    filters: Annotated[EventSearchParams, Query()],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> list[Event]:
+    return EventService(session).search(filters)
+
+
+@public_router.get(
+    "/events/{event_id}", response_model=EventResponse, responses=error_responses(404, 422)
+)
+def get_public_event(
+    event_id: UUID,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> Event:
+    return EventService(session).get_public_event(event_id)
 
 
 @admin_router.get(

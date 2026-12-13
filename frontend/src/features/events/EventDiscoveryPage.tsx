@@ -7,11 +7,13 @@ import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
 import { FormField } from "../../components/ui/FormField";
 import { Input } from "../../components/ui/Input";
+import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../../lib/api-client";
 import { EventCard } from "./EventCard";
 import {
   eventCategories,
   listEvents,
+  listPublicEvents,
   type EventCategory,
   type EventFilters,
 } from "./events-api";
@@ -49,6 +51,7 @@ function localDateToUtc(value: string, endOfDay: boolean): string {
 }
 
 export function EventDiscoveryPage() {
+  const { isAuthenticated } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(
     () => filtersFromParams(searchParams),
@@ -64,8 +67,9 @@ export function EventDiscoveryPage() {
   const [filterError, setFilterError] = useState<string | null>(null);
 
   const query = useQuery({
-    queryKey: ["events", filters],
-    queryFn: () => listEvents(filters),
+    queryKey: ["events", filters, isAuthenticated],
+    queryFn: () =>
+      isAuthenticated ? listEvents(filters) : listPublicEvents(filters),
     retry: false,
   });
 

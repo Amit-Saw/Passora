@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, MapPin, Minus, Plus } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
@@ -13,7 +13,8 @@ import {
   formatEventDate,
   toCents,
 } from "../../lib/formatters";
-import { getEvent } from "../events/events-api";
+import { useAuth } from "../auth/useAuth";
+import { getEvent, getPublicEvent } from "../events/events-api";
 import { EventImage } from "../events/EventImage";
 import { createBooking } from "./bookings-api";
 
@@ -27,14 +28,17 @@ type InventoryConflictDetails = {
 
 export function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>();
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [quantity, setQuantity] = useState(1);
   const [operationError, setOperationError] = useState<string | null>(null);
   const [mountedAt] = useState(() => Date.now());
   const query = useQuery({
-    queryKey: ["events", eventId],
-    queryFn: () => getEvent(eventId ?? ""),
+    queryKey: ["events", eventId, isAuthenticated],
+    queryFn: () =>
+      isAuthenticated ? getEvent(eventId ?? "") : getPublicEvent(eventId ?? ""),
     enabled: Boolean(eventId),
   });
 
@@ -282,6 +286,12 @@ export function EventDetailsPage() {
               }
               onClick={() => {
                 setOperationError(null);
+                if (!isAuthenticated) {
+                  navigate(
+                    `/login?from=${encodeURIComponent(location.pathname)}`,
+                  );
+                  return;
+                }
                 mutation.mutate();
               }}
             >

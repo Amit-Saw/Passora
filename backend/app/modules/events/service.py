@@ -161,6 +161,13 @@ class EventService:
             raise EventNotFound(event_id)
         return event
 
+    def get_public_event(self, event_id: UUID, *, now: datetime | None = None) -> Event:
+        """Return an upcoming, non-archived event for anonymous discovery."""
+        event = self._events.get_active_by_id(event_id)
+        if event is None or event.starts_at <= (now or utc_now()):
+            raise EventNotFound(event_id)
+        return event
+
     def upload_image(
         self,
         event_id: UUID,
