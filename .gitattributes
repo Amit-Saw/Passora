@@ -1,0 +1,3 @@
+# Preserve archival AI conversation transcripts byte-for-byte.
+# Mixed line endings inside exported tool output are part of the original record.
+prompts/OpenCode/*.md -text
