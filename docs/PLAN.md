@@ -103,15 +103,15 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 11 — Final Release
-    Current task: OPS-002 — Free-Tier Portfolio/Demo Deployment (demo live; completion review)
-    Task status: IN_PROGRESS
-    Last completed task: REL-002 — Repository and Release Packaging
+    Current task: OPS-002 — Free-Tier Portfolio/Demo Deployment
+    Task status: DONE (owner-approved 2026-12-13)
+    Last completed task: OPS-002 — Free-Tier Portfolio/Demo Deployment
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; `/health` endpoint added; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Production project remains empty; isolated demo project at c1645f90d3e2 with 60 fictional events, a private uploads bucket and six-hour PITR only
-    Test status: Main CI run 49071815742 passed on 6c00e3e with Node 24/npm 11 and Python 3.12.6: 83 frontend unit, 24 three-browser Playwright E2E and 340 backend tests; demo-branch run 49069688590 also passed
-    Deployment status: Demo live; verified application deployments Render dep-dcf2ql29lscs73fik8v0 and Vercel EQHaabRQ1BAHxHFLuW6ZWBv3DNqP both source 6c00e3e; documentation-only follow-ups may redeploy a newer main SHA; v1.0.0 tag and bundle unchanged
-    Next action: Owner reviews OPS-002 acceptance evidence and decides whether to mark DONE
+    Test status: Main CI run 49072710500 passed on 0d2bfaf with Node 24/npm 11 and Python 3.12.6: 83 frontend unit, 24 three-browser Playwright E2E and 340 backend tests; earlier demo-branch run 49069688590 passed
+    Deployment status: Demo live at https://passora-seven.vercel.app; Render health https://passora-api.onrender.com/health; deployed commit 0d2bfaf on Render dep-dcf2vgc0916s739neiag and Vercel D9kr3MDrU; v1.0.0 tag and bundle unchanged
+    Next action: Owner selects the next approved task; QA-002 and deferred enhancements remain unchanged
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
@@ -2115,37 +2115,51 @@ Do not provision paid resources or activate billing under the ₹0 budget.
 
 If hosting availability or cost prevents deployment, document the limitation and preserve complete local reproducibility.
 
-Update (2026-12-13): **IN_PROGRESS — demo deployed and verified from main;
-human completion review remains.** Owner authorized the final demo
-deployment. The compromised demo Neon role password was rotated; Render
-pooled/direct URLs were corrected. Six Alembic migrations remain at
-`c1645f90d3e2` with no drift. The guarded 60-event seed was applied only to
-`passora_demo`; a dedicated QA administrator has a DPAPI-protected
-owner-machine password. The private demo `uploads` bucket and signed image
-flow were verified. Live backend QA passed registration/login, permissions,
-booking/cancellation, inventory restoration, admin management, image upload
-and signed retrieval. Targeted synthetic customer, booking, event and image
-records were removed; the 60-event catalogue remains. Vercel account
-verification completed and the Vite SPA is live at
-`https://passora-seven.vercel.app`.
+Completion (2026-12-13): **DONE — owner-approved ₹0 portfolio/demo
+deployment.**
+
+- Production demo: https://passora-seven.vercel.app
+- Render health: https://passora-api.onrender.com/health (HTTP 200 verified)
+- Deployed commit: `0d2bfaf` on both hosting services
+- CI: [49072710500](https://github.com/Amit-Saw/Passora/actions/runs/49072710500)
+  passed all five jobs on `0d2bfaf`
+
+The compromised demo Neon role password was rotated; Render pooled/direct
+URLs were corrected. Six Alembic migrations remain at `c1645f90d3e2` with no
+drift. The guarded 60-event seed was applied only to `passora_demo`; a
+dedicated QA administrator has a DPAPI-protected owner-machine password. The
+private demo `uploads` bucket and signed image flow were verified. Live
+backend QA passed registration/login, permissions, booking/cancellation,
+inventory restoration, admin management, image upload and signed retrieval.
+Targeted synthetic customer, booking, event and image records were removed;
+the 60-event catalogue remains. Vercel account verification completed and the
+Vite SPA is live at `https://passora-seven.vercel.app`.
+
 Deployed Chromium QA passed customer registration/login, event search and
 details, booking/cancellation, themes and demo notice. Headless deployed
 administrator QA passed login, event creation/editing, inventory adjustment,
-image upload and archival. Firefox and WebKit passed deployed landing/SPA
-registration-route smoke checks at mobile width; full workflow was not
-repeated there. All targeted QA users, bookings, events and uploaded images
-were cleaned up; demo state is 60 events, one admin and zero bookings.
-The guarded seed RED/GREEN commits were merged through PR #1
-(merge commit `6c00e3e`). Main CI run
-[49071815742](https://github.com/Amit-Saw/Passora/actions/runs/49071815742)
-passed all five jobs. Verified application deployments on Render
-(`dep-dcf2ql29lscs73fik8v0`) and Vercel
-(`EQHaabRQ1BAHxHFLuW6ZWBv3DNqP`) served `6c00e3e`. Post-redeploy `/health`
-returned HTTP 200, exact-origin CORS preflight succeeded, and Chromium passed
-landing, administrator login, the 60-event catalogue and production image
-loading with no page errors. A later documentation-only merge can redeploy a
-newer `main` SHA without changing runtime behaviour. OPS-002 remains IN
-PROGRESS pending human completion review.
+image upload and archival. The guarded seed RED/GREEN commits were merged
+through PR #1 (merge commit `6c00e3e`). All targeted QA users, bookings,
+events and uploaded images were cleaned up; demo state is 60 events, one
+admin and zero bookings. Verified deployments on Render
+(`dep-dcf2vgc0916s739neiag`) and Vercel (`D9kr3MDrU`) served `0d2bfaf`.
+Post-redeploy `/health` returned HTTP 200, exact-origin CORS preflight
+succeeded, and Chromium passed landing, administrator login, the 60-event
+catalogue and production image loading with no page errors.
+
+Documented limitations:
+
+- Render Free cold starts delay requests after inactivity.
+- Neon Free provides only a six-hour recovery window and limited free-tier
+  capacity; this is not a commercial availability or disaster-recovery
+  guarantee.
+- Live browser coverage is partial: Chromium was exercised for the full
+  customer and administrator journeys, while Firefox and WebKit received
+  mobile landing/registration smoke checks only. The full live workflow was
+  not repeated in those browsers; CI's local three-browser E2E suite passed.
+- Vercel Hobby is personal/non-commercial; this demo is not a commercial
+  production SLA.
+
 The 2026-12-12 preparation statement below remains historical.
 
 Status (2026-12-12): **IN_PROGRESS — preparation only.** No Render or
@@ -2159,8 +2173,8 @@ statement coverage), Vite production build and 24 Playwright E2E checks
 configuring `endOfLine: auto` and ignoring generated Playwright reports; CI
 passed on Linux. GitHub CI passed on the feature branch (run `49001275100`)
 and after the true merge to main (run `49001961179`, merge `e0dea6f`).
-OPS-002 remains **IN_PROGRESS**: no service was provisioned and no deployment
-occurred. Render Free spins down after 15 minutes (cold starts around one minute), has ephemeral
+OPS-002 was then **IN_PROGRESS**: no service was provisioned and no
+deployment had occurred. Render Free spins down after 15 minutes (cold starts around one minute), has ephemeral
 storage and no one-off jobs; Neon Free has a six-hour PITR window, 1 GB
 database storage, 5 GB object storage, 100 CU-hours and 5 GB public transfer
 per project/month.
@@ -2197,9 +2211,10 @@ object lock, lifecycle and alerts; Neon Launch/PITR upgrade; and the PostgreSQL
 18 Neon recovery rehearsal. The existing backup tooling and
 `docs/PRODUCTION_BACKUP_PROPOSAL.md` /
 `docs/NEON_RESTORE_REHEARSAL.md` remain optional future references. No
-production backup was provisioned or verified; OPS-001 remains TODO and
-OPS-002 is IN_PROGRESS. Do not enable real customer data, accept payments or deploy without
-the remaining approvals.
+production backup was provisioned or verified. OPS-001 remains TODO; OPS-002
+is DONE only for the approved isolated demo scope. Do not enable real
+customer data, accept payments, or treat this demo as a commercial
+production deployment.
 
 ## 16. Phase 11 — Final Release
 
@@ -2823,7 +2838,7 @@ Include only relevant document references in each actual task prompt.
 | EXT-004 | P1 | TODO |
 | QA-002 | P1 | IN PROGRESS |
 | OPS-001 | P1 | TODO |
-| OPS-002 | P1 | IN PROGRESS |
+| OPS-002 | P1 | DONE |
 | REL-001 | P0 | REVIEW |
 | REL-002 | P0 | DONE |
 
@@ -2832,8 +2847,8 @@ Include only relevant document references in each actual task prompt.
 | Category | Total | Completed |
 |---|---:|---:|
 | P0 tasks | 32 | 31 |
-| P1 tasks | 17 | 10 |
-| Planned implementation tasks | 49 | 41 |
+| P1 tasks | 17 | 11 |
+| Planned implementation tasks | 49 | 42 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
@@ -2841,16 +2856,15 @@ P2 backlog items are excluded from the primary completion percentage.
 Counts reconciled on 2026-12-13 against the status tables: REL-002 is DONE
 (published `v1.0.0`); REL-001 remains REVIEW with owner-deferred conversation
 preservation and no preserved records claimed; QA-002 is IN_PROGRESS pending
-manual accessibility review; OPS-001 is TODO and OPS-002 is IN PROGRESS (demo
-live and verified, with human completion review remaining); neither is
-complete; and EXT-001–EXT-004 remain TODO with no implementation evidence.
+manual accessibility review; OPS-001 remains TODO and OPS-002 is DONE for the
+owner-approved ₹0 demo scope; EXT-001–EXT-004 remain TODO with no
+implementation evidence.
 
-The ₹0 demo re-scope and approved OPS-001 exception leave OPS-001 TODO and
-advance OPS-002 to IN PROGRESS without increasing the completion count.
-Backup-safety code and the isolated demo deployment are complete; acceptance
-and completion approval remain human decisions. Paid backup/PITR and Neon
-PostgreSQL 18 rehearsal are explicitly DEFERRED operational enhancements, not
-completed OPS-002 acceptance criteria.
+The ₹0 demo re-scope and approved OPS-001 exception leave OPS-001 TODO while
+completing OPS-002 for the isolated demo. Backup-safety code and the demo
+deployment are complete; paid backup/PITR and Neon PostgreSQL 18 rehearsal
+remain explicitly DEFERRED operational enhancements, not completed OPS-002
+acceptance criteria.
 
 Update task counts when approved tasks are added, removed, or divided.
 
