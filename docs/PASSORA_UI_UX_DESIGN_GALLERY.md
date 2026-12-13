@@ -1844,7 +1844,9 @@ Do not claim full compliance without an actual audit.
 
 Test with keyboard navigation and automated accessibility checks.
 
-Where possible, perform manual screen-reader review before public release.
+Manual screen-reader review is optional and outside the approved assessment
+scope (owner decision 2026-12-13); automated axe scans, keyboard navigation and
+focus management are the recorded accessibility evidence.
 
 ---
 

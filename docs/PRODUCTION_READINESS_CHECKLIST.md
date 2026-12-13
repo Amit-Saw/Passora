@@ -38,16 +38,12 @@ unchecked.
 - [x] Encrypted backup and restore tooling exists and passed a disposable local
       PostgreSQL 17 drill: revision verified, 4 tables, 61 events, 3 users,
       4 bookings, 0 invalid inventory rows, drill database dropped.
-- [x] Backup/rehearsal plans, Option A review, NVDA guide and screen-reader
-      checklist are documented.
+- [x] Backup/rehearsal plans and the Option A review are documented.
 
 ## 2. Mandatory human actions
 
 These cannot be completed by an AI agent:
 
-- [ ] **NVDA screen-reader session.** Not conducted. A human must run
-      `docs/NVDA_SESSION_GUIDE.md` and record findings in
-      `docs/SCREEN_READER_CHECKLIST.md`. No pass may be claimed without it.
 - [ ] **Repository license decision.** The repository currently has no LICENSE
       file. The owner must choose proprietary or an open-source license.
 - [ ] **Pexels image publication approval.** Terms permit free use, but the
@@ -201,14 +197,15 @@ authorized**.
 
 ## 5. Current blockers
 
-1. NVDA session and human accessibility sign-off.
-2. Repository license and Pexels publication decisions.
-3. Backup infrastructure approval, budget, credentials and provisioning.
-4. PostgreSQL 18 Neon restore rehearsal.
-5. Neon paid-plan decision for an adequate PITR window.
-6. Render/Vercel accounts, costs and configuration.
-7. Production secrets and administrator provisioning.
-8. Missing health endpoint (P1).
-9. Final deployment authorization.
+1. Repository license and Pexels publication decisions.
+2. Backup infrastructure approval, budget, credentials and provisioning.
+3. PostgreSQL 18 Neon restore rehearsal.
+4. Neon paid-plan decision for an adequate PITR window.
+5. Render/Vercel accounts, costs and configuration.
+6. Production secrets and administrator provisioning.
+7. Final deployment authorization.
+
+Manual NVDA screen-reader testing was removed from the assessment scope by
+owner approval (2026-12-13); it was not conducted and no pass is claimed.
 
 The `v1.0.0` tag and bundle remain unchanged regardless of deployment status.

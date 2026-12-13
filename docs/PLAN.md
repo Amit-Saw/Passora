@@ -103,21 +103,22 @@ A task must not be marked DONE merely because implementation code exists.
 ## 5. Current Execution State
 
     Current phase: Phase 11 — Final Release
-    Current task: EXT-001–EXT-004 and OPS-001 enhancement batch
-    Task status: DONE (local verification 2026-12-13; branch CI pending publication)
-    Last completed task: OPS-001 — Full-Stack Containers and CI
+    Current task: QA-002 scope reconciliation (owner-approved)
+    Task status: QA-002 DONE under revised criteria; REL-001 REVIEW
+    Last completed task: QA-002 — Automated End-to-End Verification
     Backend status: P0 integrated; production safety and private image storage merged in 1b3b5a6; `/health` endpoint added; encrypted backup/restore tooling prepared
     Frontend status: UI-001–UI-007 and UX-001–UX-009 verified; admin private-image upload merged
     Database status: Production project remains empty; isolated demo project at c1645f90d3e2 with 60 fictional events, a private uploads bucket and six-hour PITR only
     Test status: Local verification 2026-12-13 on feature/ext-completion: 379 backend tests passed, 1 skipped (OpenSSL absent on Windows), and 87 frontend tests passed; the latest published main CI run 49075981945 passed on 94a1609 before this batch
     Deployment status: Demo live at https://passora-seven.vercel.app; Render health https://passora-api.onrender.com/health; deployed commit 0d2bfaf on Render dep-dcf2vgc0916s739neiag (manual deploy); Vercel production passora-hm98hwnko-rcoem.vercel.app is docs-only at 94a1609; v1.0.0 tag and bundle unchanged
-    Next action: Owner review and publication of feature/ext-completion; QA-002 NVDA session, REL-001 records and licensing remain owner-only
+    Next action: Owner review and publication of feature/ext-completion; REL-001 records and licensing remain owner-only
 
 Original AI conversation preservation is explicitly owner-deferred, not
 completed, and does not block development, release preparation or deployment.
 REL-002 is complete under this approved dependency exception. QA-002 is
-IN_PROGRESS: the automated suite passes, and screen-reader testing has not been
-performed.
+DONE under the 2026-12-13 revised scope: automated E2E, axe, keyboard/focus and
+browser checks pass; manual NVDA testing was not conducted and is no longer
+required.
 
 Update this section after each approved task completion.
 
@@ -1973,11 +1974,18 @@ Implementation:
 - Verify authorization and session behaviour.
 - Execute final coverage review.
 
-Acceptance:
+Acceptance (revised 2026-12-13 by owner approval):
 
-- Applicable automated journeys pass against the real application.
-- Failure artifacts are available when configured.
-- Actual results are recorded.
+- Automated Playwright E2E journeys pass against the real application in
+  Chromium, Firefox and WebKit.
+- Axe accessibility scans pass for public, customer, dialog and administrator
+  pages.
+- Keyboard navigation, focus visibility and dialog focus management are
+  verified.
+- Browser behaviour is verified against the deployed application.
+- Failure artifacts are available when configured, and actual results are
+  recorded.
+- Manual NVDA screen-reader testing is not a completion requirement.
 
 Prioritize QA-002 ahead of cosmetic enhancements when time is limited.
 
@@ -1987,9 +1995,8 @@ now runs E2E-01 through E2E-05 against the real backend, frontend and a disposab
 administrator pages. Chromium, Firefox and WebKit projects pass locally (24
 checks), and the GitHub Actions E2E matrix passed in run `48982026324`. The scans
 found two genuine contrast defects on the bookings page, which were corrected.
-Manual screen-reader verification is prepared in
-`docs/SCREEN_READER_CHECKLIST.md` but has not been executed; human review of the
-manual checklist remains outstanding.
+Manual screen-reader verification was prepared but has not been executed; the
+manual checklist was later discontinued by owner approval (2026-12-13).
 
 Update (2026-12-13): automated and directly observable accessibility checks were
 repeated against the deployed demo (`0d2bfaf`), and the three-browser E2E matrix
@@ -2003,12 +2010,13 @@ Escape and restores focus to its trigger. One moderate finding remains:
 registration inputs do not expose `aria-invalid`/`aria-describedby`; their
 error text is `role="alert"` and is announced when it appears, but is not
 re-associated with the field on return. NVDA was not executed: no
-screen-reader environment or human operator is available to this agent.
-`docs/NVDA_SESSION_GUIDE.md` remains the execution checklist (login, discovery,
-booking, cancellation, administrator workflows, session/error states), with
-findings to be recorded in `docs/SCREEN_READER_CHECKLIST.md`. QA-002 remains
-IN_PROGRESS pending that human session and review; automated scans are not a
-substitute for it.
+screen-reader environment or human operator was available to this agent.
+Scope update (2026-12-13): the project owner approved removing manual NVDA
+screen-reader testing from the assessment scope. The manual session guide and
+checklist were discontinued, and the recorded QA-002 evidence is the automated
+Playwright E2E matrix, axe scans, keyboard/focus checks and verified browser
+behaviour. QA-002 is DONE under the revised criteria; manual NVDA testing was
+not conducted and is not claimed as passed.
 
 ## 14A. UI/UX Redesign Workstreams [P1]
 
@@ -2902,7 +2910,7 @@ Include only relevant document references in each actual task prompt.
 | EXT-002 | P1 | DONE |
 | EXT-003 | P1 | DONE |
 | EXT-004 | P1 | DONE |
-| QA-002 | P1 | IN PROGRESS |
+| QA-002 | P1 | DONE |
 | OPS-001 | P1 | DONE |
 | OPS-002 | P1 | DONE |
 | REL-001 | P0 | REVIEW |
@@ -2913,18 +2921,18 @@ Include only relevant document references in each actual task prompt.
 | Category | Total | Completed |
 |---|---:|---:|
 | P0 tasks | 32 | 31 |
-| P1 tasks | 17 | 16 |
-| Planned implementation tasks | 49 | 47 |
+| P1 tasks | 17 | 17 |
+| Planned implementation tasks | 49 | 48 |
 | P2 backlog items | 6 | 0 |
 
 P2 backlog items are excluded from the primary completion percentage.
 
 Counts reconciled on 2026-12-13 against the status tables: REL-002 is DONE
 (published `v1.0.0`); REL-001 remains REVIEW with owner-deferred conversation
-preservation and no preserved records claimed; QA-002 is IN_PROGRESS pending
-manual accessibility review; OPS-002, EXT-001–EXT-004 and OPS-001 are DONE
-(EXT/OPS verified locally on feature/ext-completion; branch CI pending
-publication), and REL-001 remains REVIEW.
+preservation and no preserved records claimed; QA-002 is DONE under the
+owner-approved revised scope (automated E2E, axe, keyboard/focus and browser
+verification; manual NVDA testing was not conducted); OPS-002, EXT-001–EXT-004
+and OPS-001 are DONE.
 
 The ₹0 demo re-scope completed OPS-002 for the isolated demo, and OPS-001's
 container configuration is now implemented and verified locally. Backup-safety code and the demo
